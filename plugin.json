@@ -1,7 +1,7 @@
 {
   "$schema": "https://github.com/gregiteen/total-recall/blob/main/metadata.plugin.schema.json",
   "id": "code-quality",
-  "name": "Code Quality",
+  "name": "Nitpicker",
   "version": "0.2.0",
   "description": "One-shot, fail-closed code-quality gates for any repository: a shared runner and report core, plus a per-repo gate list customized through the Total Recall CLI.",
   "author": "Total Recall contributors",
@@ -15,7 +15,7 @@
     "subcommands": [
       {
         "name": "report",
-        "description": "Print the latest gate report for this repository (never starts a check)"
+        "description": "Print the latest gate report (views: worst, type, file, count, raw, json); never starts a check"
       },
       {
         "name": "gate",
@@ -54,5 +54,125 @@
       "handler": "./commands/report.mjs",
       "description": "Read the latest gate report and whether it is still current."
     }
-  ]
+  ],
+  "ui": {
+    "elements": [
+      {
+        "id": "code-quality-report",
+        "kind": "panel",
+        "tag": "code-quality-report",
+        "module": "ui/code-quality-report.mjs",
+        "description": "Latest gate report with honest status: revision, coverage, skipped gates, timings, stale/missing/infrastructure errors. Data comes from `code-quality report json`.",
+        "props": {
+          "view": {
+            "type": "object",
+            "description": "JSON printed by `total-recall code-quality report json`. Absent view renders as no data, never as passing."
+          }
+        },
+        "events": [
+          "run-check",
+          "reload"
+        ],
+        "optional_tokens": [
+          "font-body",
+          "color-text",
+          "color-border",
+          "color-surface",
+          "color-success",
+          "color-warning",
+          "color-danger",
+          "radius-md",
+          "space-4"
+        ]
+      },
+      {
+        "id": "card",
+        "kind": "card",
+        "tag": "tr-code-quality-card",
+        "module": "ui/card.js",
+        "description": "Code Quality Card Face"
+      }
+    ]
+  },
+  "card_face": {
+    "skin": "winamp-classic",
+    "theme": "vibrant",
+    "headline": "Deterministic Code Gates & Lint",
+    "primary_color": "#06b6d4",
+    "secondary_color": "#164e63",
+    "accent_color": "#22d3ee",
+    "touch_layout": "comfortable",
+    "interactive": true,
+    "quick_actions": [
+      {
+        "subcommand": "report",
+        "label": "REPORT",
+        "icon": "⚙️"
+      },
+      {
+        "subcommand": "gate",
+        "label": "GATE",
+        "icon": "⚙️"
+      },
+      {
+        "subcommand": "config",
+        "label": "CONFIG",
+        "icon": "⚙️"
+      },
+      {
+        "subcommand": "detect",
+        "label": "DETECT",
+        "icon": "⚙️"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "KBPS",
+        "value": "320"
+      },
+      {
+        "label": "VER",
+        "value": "v0.2.0"
+      },
+      {
+        "label": "CH",
+        "value": "STEREO"
+      },
+      {
+        "label": "STATUS",
+        "value": "ONLINE"
+      }
+    ]
+  },
+  "auth": {
+    "plugin": "auth",
+    "methods": [
+      "passkey",
+      "google-oauth2"
+    ],
+    "session_verification": true
+  },
+  "deploy": {
+    "targets": [
+      "ssss-app",
+      "nextjs",
+      "react",
+      "flask"
+    ],
+    "required_ssss_version": ">=0.9.3",
+    "access_grants": [
+      "auth:session:verify",
+      "ssss:vault:read",
+      "ssss:vault:write",
+      "ssss:events:append"
+    ]
+  },
+  "branding": {
+    "name": "Nitpicker",
+    "wordmark": "[NIT//PICKER]",
+    "color": "#eab308",
+    "background": "#0f172a",
+    "accent": "#38bdf8",
+    "badge": "Fail-Closed Gates"
+  }
 }

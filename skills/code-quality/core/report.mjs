@@ -13,6 +13,7 @@
  *   report.mjs file <pattern>  everything matching one path
  *   report.mjs count           totals per code and per check
  *   report.mjs raw <checkId>   raw tool output for one check
+ *   report.mjs json            machine-readable view with honest status (feeds the UI)
  */
 
 import { readFileSync, existsSync, statSync } from 'node:fs';
@@ -29,6 +30,15 @@ const CHECK_CMD = `node ${path.relative(process.cwd(), path.join(__dirname, 'che
 
 const [mode = 'worst', arg] = process.argv.slice(2);
 const MAX_SHOWN = 150;
+
+// `json` is the data feed for the plugin's report UI: the same report, with an
+// honest status, as machine-readable JSON. Exit 0 only when status is clean.
+if (mode === 'json') {
+  const { buildReportView } = await import('./report-data.mjs');
+  const view = buildReportView(REPORT_JSON);
+  console.log(JSON.stringify(view, null, 2));
+  process.exit(view.clean ? 0 : 1);
+}
 
 if (!existsSync(REPORT_JSON)) {
   console.log('📭 No report yet.\n');
