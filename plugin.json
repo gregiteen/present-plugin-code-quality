@@ -1,9 +1,9 @@
 {
   "$schema": "https://github.com/gregiteen/total-recall/blob/main/metadata.plugin.schema.json",
   "id": "code-quality",
-  "name": "Nitpicker",
+  "name": "Code Quality Gates",
   "version": "0.2.0",
-  "description": "One-shot, fail-closed code-quality gates for any repository: a shared runner and report core, plus a per-repo gate list customized through the Total Recall CLI.",
+  "description": "Fail-closed deterministic code-quality gates, lint rules, and test compliance reporting.",
   "author": "Total Recall contributors",
   "license": "MIT",
   "use_cases": [
@@ -16,6 +16,10 @@
       {
         "name": "report",
         "description": "Print the latest gate report (views: worst, type, file, count, raw, json); never starts a check"
+      },
+      {
+        "name": "snapshot",
+        "description": "Copy the exact source under test (git file lists of this repo and linked plugin repos, secrets refused) to the test node, with a SHA-256 manifest"
       },
       {
         "name": "gate",
@@ -35,13 +39,6 @@
       }
     ]
   },
-  "skills": [
-    {
-      "id": "code-quality",
-      "path": "skills/code-quality",
-      "description": "Layered skill: plugin-owned core/, repo-owned SKILL.md and config"
-    }
-  ],
   "commands": [
     {
       "name": "code-quality-check",
@@ -90,7 +87,7 @@
         "kind": "card",
         "tag": "tr-code-quality-card",
         "module": "ui/card.js",
-        "description": "Code Quality Card Face"
+        "description": "Gatekeeper Card Face"
       }
     ]
   },
@@ -106,23 +103,19 @@
     "quick_actions": [
       {
         "subcommand": "report",
-        "label": "REPORT",
-        "icon": "⚙️"
+        "label": "REPORT"
       },
       {
         "subcommand": "gate",
-        "label": "GATE",
-        "icon": "⚙️"
+        "label": "GATE"
       },
       {
         "subcommand": "config",
-        "label": "CONFIG",
-        "icon": "⚙️"
+        "label": "CONFIG"
       },
       {
         "subcommand": "detect",
-        "label": "DETECT",
-        "icon": "⚙️"
+        "label": "DETECT"
       }
     ],
     "metrics": [
@@ -168,11 +161,9 @@
     ]
   },
   "branding": {
-    "name": "Nitpicker",
-    "wordmark": "[NIT//PICKER]",
+    "name": "Code Quality Gates",
     "color": "#eab308",
-    "background": "#18181b",
-    "accent": "#38bdf8",
-    "badge": "Fail-Closed Gates"
+    "badge": "Quality Gate",
+    "font": "'Bricolage Grotesque', sans-serif"
   }
 }

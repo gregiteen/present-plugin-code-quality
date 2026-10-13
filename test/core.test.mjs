@@ -5,9 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { detect } from '../skills/code-quality/core/detect.mjs';
+import { detect } from '../core/detect.mjs';
 
-const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'code-quality', 'core');
+const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'core');
 let root;
 let home;
 let repo;
@@ -17,7 +17,6 @@ function makeRepo({ git = true } = {}) {
   repo = path.join(root, 'repo');
   skillDir = path.join(repo, '.agent', 'skills', 'code-quality');
   fs.mkdirSync(skillDir, { recursive: true });
-  fs.cpSync(CORE, path.join(skillDir, 'core'), { recursive: true });
   fs.writeFileSync(path.join(repo, 'app.mjs'), 'export const ok = 1;\n');
   if (git) {
     spawnSync('git', ['init', '-q'], { cwd: repo });
@@ -30,7 +29,7 @@ function writeConfig(config) {
 }
 
 function runCheck(...args) {
-  const result = spawnSync(process.execPath, [path.join(skillDir, 'core', 'check.mjs'), ...args], {
+  const result = spawnSync(process.execPath, [path.join(CORE, 'check.mjs'), ...args], {
     cwd: repo, encoding: 'utf8', env: { ...process.env, HOME: home },
   });
   const reportFile = path.join(skillDir, 'reports', 'latest.json');
@@ -107,7 +106,7 @@ test('repo env expands ${REPO_ROOT} and ${env:NAME} for command gates', () => {
     checks: [{ id: 'env', cmd: [process.execPath, '-e',
       'const r=require("fs").realpathSync(process.cwd()); process.exit(require("fs").realpathSync(process.env.PROBE_ROOT)===r && process.env.PROBE_PATH.endsWith(":extra") ? 0 : 1)'] }],
   });
-  const result = spawnSync(process.execPath, [path.join(skillDir, 'core', 'check.mjs')], {
+  const result = spawnSync(process.execPath, [path.join(CORE, 'check.mjs')], {
     cwd: repo, encoding: 'utf8', env: { ...process.env, HOME: home, CQ_TEST_EXTRA: 'extra' },
   });
   assert.equal(result.status, 0, result.stderr);
@@ -174,7 +173,7 @@ test('the code-quality command reads the report and refuses what it cannot do', 
 
   const outside = invoke(root, 'report');
   assert.equal(outside.status, 2);
-  assert.match(outside.stderr, /No code-quality skill core/);
+  assert.match(outside.stderr, /No code-quality state/);
 
   makeRepo();
   writeConfig({ checks: [{ id: 'probe', tier: 'fast', cmd: [process.execPath, '-e', 'process.exit(0)'] }] });

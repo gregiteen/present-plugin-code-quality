@@ -10,6 +10,9 @@
     "toolchain": { "type": "string", "minLength": 1, "description": "Primary toolchain label shown in reports (javascript, typescript, python, …)" },
     "repoDescription": { "type": "string", "description": "What quality means in this repo" },
     "repoRoot": { "type": "string", "description": "Override the repo root (default: three levels above the skill)" },
+    "remoteNode": { "type": "string", "minLength": 1, "description": "Mesh node that runs the gates for the pre-push hook" },
+    "remoteRepo": { "type": "string", "minLength": 1, "description": "Absolute path of the source snapshot on that node (see `code-quality snapshot`)" },
+    "remotePath": { "type": "string", "description": "PATH prefix to use on that node, e.g. /opt/homebrew/bin" },
     "globalLock": { "type": "boolean", "default": true, "description": "Take the machine-wide lock so only one check runs per host" },
     "timeoutSeconds": { "type": "integer", "minimum": 1, "description": "Default per-check timeout" },
     "memory": {

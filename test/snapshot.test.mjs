@@ -1,0 +1,86 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import snapshot, { buildSnapshot, isDenied, manifestOf, resolveTarget, PLUGINS_REL } from '../commands/snapshot.mjs';
+
+function repo(t, files, ignore = '') {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cq-snap-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const git = (...a) => execFileSync('git', ['-C', dir, ...a], { stdio: 'pipe' });
+  git('init', '-q');
+  git('config', 'user.email', 't@t'); git('config', 'user.name', 't');
+  if (ignore) fs.writeFileSync(path.join(dir, '.gitignore'), ignore);
+  for (const [rel, body] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), body);
+  }
+  return { dir, git };
+}
+
+test('ships tracked and untracked source, never ignored private files, and skips deleted files', (t) => {
+  const r = repo(t, { 'src/a.mjs': 'a', '.env': 'SECRET=1', '.env.example': 'SECRET=', 'gone.txt': 'x', '.agent/skills/total-recall/config/secrets.enc': 'x' }, '.env\n.agent/\n');
+  r.git('add', 'src/a.mjs', '.env.example', 'gone.txt', '.gitignore'); r.git('commit', '-qm', 'init');
+  fs.rmSync(path.join(r.dir, 'gone.txt'));
+  fs.writeFileSync(path.join(r.dir, 'src', 'new.mjs'), 'n');
+  const { entries, denied } = buildSnapshot(r.dir);
+  const rels = entries.map((e) => e.rel).sort();
+  assert.deepEqual(rels, ['.env.example', '.gitignore', 'src/a.mjs', 'src/new.mjs']);
+  assert.deepEqual(denied, []);
+});
+
+test('adds git-ignored files the npm package ships, still deny-checked', (t) => {
+  const r = repo(t, { 'package.json': JSON.stringify({ name: 'p', version: '1.0.0', files: ['bin', 'scaffold'] }), 'bin/x.mjs': 'x', 'scaffold/.agent/skills/total-recall/plugins/auth/plugin.json': '{}', '.env': 'K=1' }, '.agent/\n.env\n');
+  r.git('add', 'package.json', 'bin', '.gitignore'); r.git('commit', '-qm', 'init');
+  const rels = buildSnapshot(r.dir).entries.map((e) => e.rel.split(path.sep).join('/'));
+  assert.ok(rels.includes('scaffold/.agent/skills/total-recall/plugins/auth/plugin.json'));
+  assert.ok(!rels.includes('.env'));
+  fs.mkdirSync(path.join(r.dir, 'scaffold', 'k'), { recursive: true });
+  fs.writeFileSync(path.join(r.dir, 'scaffold', 'k', 'server.pem'), 'x');
+  assert.ok(buildSnapshot(r.dir).denied.includes(path.join('scaffold', 'k', 'server.pem')));
+});
+
+test('follows linked plugin repositories through their own git file lists', (t) => {
+  const plugin = repo(t, { 'plugin.json': '{}', 'src/p.mjs': 'p', '.env': 'K=1' }, '.env\nnode_modules/\n');
+  plugin.git('add', '.'); plugin.git('commit', '-qm', 'p');
+  fs.mkdirSync(path.join(plugin.dir, 'node_modules', 'x'), { recursive: true });
+  fs.writeFileSync(path.join(plugin.dir, 'node_modules', 'x', 'i.js'), 'x');
+  const core = repo(t, { 'bin/x.mjs': 'x' }, '.agent/\n');
+  core.git('add', '.'); core.git('commit', '-qm', 'c');
+  fs.mkdirSync(path.join(core.dir, PLUGINS_REL), { recursive: true });
+  fs.symlinkSync(plugin.dir, path.join(core.dir, PLUGINS_REL, 'demo'));
+  fs.symlinkSync(path.join(core.dir, 'missing'), path.join(core.dir, PLUGINS_REL, 'broken'));
+  const { entries, warnings } = buildSnapshot(core.dir);
+  const rels = entries.map((e) => e.rel.split(path.sep).join('/')).sort();
+  assert.ok(rels.includes('.agent/skills/total-recall/plugins/demo/src/p.mjs'));
+  assert.ok(!rels.some((r) => r.includes('node_modules') || r.endsWith('/.env')));
+  assert.match(warnings.join('\n'), /broken: link target is missing/);
+});
+
+test('refuses the whole snapshot when a secret-looking file is tracked anyway', (t) => {
+  const r = repo(t, { 'src/a.mjs': 'a', '.env': 'SECRET=1' });
+  r.git('add', '-f', '.'); r.git('commit', '-qm', 'oops');
+  assert.throws(() => snapshot(['--dry-run'], { root: r.dir }), /Refusing to snapshot[\s\S]*\.env/);
+});
+
+test('deny list catches the private patterns and allows examples', () => {
+  for (const p of ['.env', 'a/.env.local', 'tr.env', 'x/secrets.enc', 'k.pem', 'id_ed25519', '.agent/skills/total-recall/browser-profile/Default/Cookies', '.agent/skills/total-recall/logs/a.jsonl']) assert.equal(isDenied(p), true, p);
+  for (const p of ['.env.example', 'src/env.mjs', 'docs/keys.md', 'scaffold/.agent/skills/total-recall/memory-vault/invariants/x.md']) assert.equal(isDenied(p), false, p);
+});
+
+test('manifest lists a sha256 per file in path order', (t) => {
+  const r = repo(t, { 'b.txt': 'b', 'a.txt': 'a' });
+  const m = manifestOf([{ src: path.join(r.dir, 'b.txt'), rel: 'b.txt' }, { src: path.join(r.dir, 'a.txt'), rel: 'a.txt' }]);
+  assert.match(m, /^[0-9a-f]{64} {2}a\.txt\n[0-9a-f]{64} {2}b\.txt\n$/);
+});
+
+test('target comes from recorded mesh access or an explicit user@host, never a guess', () => {
+  const access = () => ({ status: 0, stdout: 'noise\n{\n  "user": "u",\n  "host": "100.64.0.9",\n  "port": 22,\n  "identity_file": "/k"\n}\n' });
+  assert.deepEqual(resolveTarget(['--node', 'mini'], access), { user: 'u', host: '100.64.0.9', port: 22, identity: '/k' });
+  assert.throws(() => resolveTarget(['--node', 'x'], () => ({ status: 1, stdout: 'No mesh node' })), /No recorded mesh access/);
+  assert.throws(() => resolveTarget([]), /--node/);
+  assert.throws(() => resolveTarget(['--host', 'bad host']), /user@host/);
+  assert.deepEqual(resolveTarget(['--host', 'me@h.example.com', '--port', '2200']), { user: 'me', host: 'h.example.com', port: 2200, identity: null });
+});

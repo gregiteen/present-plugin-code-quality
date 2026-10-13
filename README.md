@@ -12,42 +12,38 @@ One-shot, fail-closed code-quality gates for any repository. The plugin ships a 
 
 ## Install into a repository
 
-Requires Total Recall with layered-skill and `skill config` support, and a project brain in the target repository (`total-recall init --project`).
+Requires Total Recall and a project brain in the target repository (`total-recall init --project`). There is no skill to deploy: the runner stays in this plugin and the repository keeps only its state.
 
 ```bash
 total-recall plugin install https://github.com/gregiteen/tr-plugin-code-quality
-total-recall skill register .agent/skills/total-recall/plugins/code-quality/skills/code-quality
-total-recall skill deploy code-quality --repo .
 total-recall code-quality detect            # review the proposal
 total-recall code-quality detect --apply    # or: init (prompts for missing fields)
 total-recall code-quality gate add id=types tier=fast cmd='["npx","tsc","--noEmit"]' parser=tsc
-total-recall code-quality check             # contract, drift, and gate-command checks
+total-recall code-quality config check      # contract, drift, and gate-command checks
 ```
-
-`total-recall code-quality` is the plugin's command. Its config verbs are the same as `total-recall skill config code-quality …`, which works without the plugin installed.
 
 ```bash
 total-recall code-quality gate list
+total-recall code-quality-check --tier fast # run the gates once; background job
 total-recall code-quality report            # latest report; never starts a check
 total-recall code-quality report file src/  # findings for one path
 ```
 
-Checks run once, as a background job. Generate a repo command for them, or run the core directly:
+## Running on a test node
 
 ```bash
-total-recall command create code-quality-check --from-plugin .agent/skills/total-recall/plugins/code-quality
-total-recall code-quality-check --tier full
-node .agent/skills/code-quality/core/check.mjs --tier fast
+total-recall code-quality config set remoteNode macmini
+total-recall code-quality snapshot --node macmini --name my-repo --install
 ```
 
-A repository that already has a code-quality skill keeps its `SKILL.md`, config, hooks and notes. Deploying adds `core/`, and `total-recall skill config code-quality import` records the existing `config.json`.
+`snapshot` copies the exact source (git file lists of the repo and its linked plugins, secrets refused) plus the gate config, with a SHA-256 manifest. `--install` runs `npm ci` beside it. On the node, run `node .agent/skills/total-recall/plugins/code-quality/core/check.mjs`.
 
-## Layers
+## Where things live
 
-| Path | Owner | On upgrade |
-|:--|:--|:--|
-| `.agent/skills/code-quality/core/` | this plugin | replaced |
-| `SKILL.md`, `config.json`, `hooks/`, `learnings/`, repo scripts | the repository | never written |
+| Path | Owner |
+|:--|:--|
+| `core/` (runner, report reader, detector, config contract) | this plugin |
+| `.agent/skills/code-quality/config.json`, `reports/`, lock | the repository (state only, no skill content) |
 
 The canonical gate list is a `skill_config` record in the repository's Total Recall project vault. `config.json` is regenerated from it, and hand edits are reported as drift.
 

@@ -78,7 +78,7 @@ export function detect({ repoRoot }) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
   const { scripts, ...facts } = detectFacts(repoRoot);
-  console.log(`\n🔎 code-quality detect — ${repoRoot}\n`);
+  console.log(`\n code-quality detect — ${repoRoot}\n`);
   for (const [k, v] of Object.entries(facts)) {
     const val = Array.isArray(v) ? (v.length ? v.join(', ') : '—') : v === true ? 'yes' : v === false ? 'no' : (v ?? '—');
     console.log(`  ${k.padEnd(16)} ${val}`);

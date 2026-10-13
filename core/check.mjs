@@ -35,10 +35,11 @@ import {
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { stateDir } from './state.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const SKILL_DIR = path.resolve(__dirname, '..');
+const SKILL_DIR = stateDir();
 // Lock identity: the tail of the path this run was launched through, so a repo
 // shim (scripts/check.mjs importing core/check.mjs) and a direct core launch
 // are each recognized by the process that holds the lock.
@@ -121,7 +122,7 @@ function loadConfig() {
 }
 
 function fail(msg, code = 1) {
-  console.error(`❌ [code-quality] ${msg}`);
+  console.error(` [code-quality] ${msg}`);
   process.exit(code);
 }
 
@@ -211,11 +212,11 @@ function acquireLock(lockPath, label) {
       3
     );
   } else if (STEAL_LOCK) {
-    console.error(`⚠️  [code-quality] --steal-lock: taking ${label} lock from pid ${held?.pid ?? '?'} (state=${state}).`);
+    console.error(`  [code-quality] --steal-lock: taking ${label} lock from pid ${held?.pid ?? '?'} (state=${state}).`);
   } else if (state === 'dead' || state === 'recycled') {
-    console.error(`🧹 [code-quality] Clearing stale ${label} lock (pid ${held?.pid ?? '?'}, state=${state}).`);
+    console.error(` [code-quality] Clearing stale ${label} lock (pid ${held?.pid ?? '?'}, state=${state}).`);
   } else if (state === 'unverifiable' && expired) {
-    console.error(`🧹 [code-quality] Clearing ${label} lock: unverifiable and older than ${STALE_AFTER_MS / 60000}min.`);
+    console.error(` [code-quality] Clearing ${label} lock: unverifiable and older than ${STALE_AFTER_MS / 60000}min.`);
   } else {
     fail(
       `A check is already running (${label} lock, pid ${held?.pid ?? '?'}, state=${state}, ` +
@@ -266,7 +267,7 @@ process.on('exit', releaseLocks);
 process.on('SIGINT', () => shutdown(130));
 process.on('SIGTERM', () => shutdown(143));
 process.on('uncaughtException', (err) => {
-  console.error(`❌ [code-quality] ${err.stack || err.message}`);
+  console.error(` [code-quality] ${err.stack || err.message}`);
   shutdown(1);
 });
 
@@ -463,7 +464,7 @@ function grepScopeFiles(check) {
   } catch {
     // Cannot resolve the baseline — fail safe by checking everything rather
     // than silently checking nothing.
-    console.error(`⚠️  [code-quality] ${check.id}: baseline "${baseline}" unresolvable; falling back to full scope.`);
+    console.error(`  [code-quality] ${check.id}: baseline "${baseline}" unresolvable; falling back to full scope.`);
     return all;
   }
   return all.filter((f) => changed.has(f));
@@ -483,11 +484,11 @@ function applyFallbackViolationBaseline(check, findings) {
   try {
     baseline = JSON.parse(readFileSync(path.resolve(SKILL_DIR, check.fallbackViolationBaseline), 'utf8'));
   } catch (err) {
-    console.error(`⚠️  [code-quality] ${check.id}: fallback violation baseline unreadable (${err.message}); retaining every finding.`);
+    console.error(`  [code-quality] ${check.id}: fallback violation baseline unreadable (${err.message}); retaining every finding.`);
     return findings;
   }
   if (baseline?.schema !== 1 || baseline?.rule !== check.patterns?.[0]?.code || !baseline?.files || typeof baseline.files !== 'object') {
-    console.error(`⚠️  [code-quality] ${check.id}: fallback violation baseline has an invalid schema; retaining every finding.`);
+    console.error(`  [code-quality] ${check.id}: fallback violation baseline has an invalid schema; retaining every finding.`);
     return findings;
   }
   const grouped = new Map();
@@ -663,7 +664,7 @@ async function main() {
       .filter((c) => (TIER_ORDER[c.tier || 'fast'] ?? 1) > wantTier)
       .map((c) => `${c.id}(${c.tier})`)
       .join(', ');
-    console.error(`ℹ️  [code-quality] tier=${TIER}: skipping ${skipped} higher-tier check(s): ${names}`);
+    console.error(`ℹ  [code-quality] tier=${TIER}: skipping ${skipped} higher-tier check(s): ${names}`);
   }
 
   if (config.globalLock !== false && !NO_GLOBAL_LOCK) {
@@ -675,7 +676,7 @@ async function main() {
 
   const startedAt = new Date().toISOString();
   const startedMs = Date.now();
-  console.error(`🔍 [code-quality] ${config.toolchain} — ${checks.length} check(s) in ${REPO_ROOT}`);
+  console.error(` [code-quality] ${config.toolchain} — ${checks.length} check(s) in ${REPO_ROOT}`);
 
   const results = [];
   for (const check of checks) {
@@ -684,7 +685,7 @@ async function main() {
       : (check.cmd || []).join(' ');
     console.error(`   → ${check.id}: ${label}`);
     const r = await runCheck(check);
-    // Mirror the exit contract: ✅ means nothing here blocks a push. Warnings
+    // Mirror the exit contract:  means nothing here blocks a push. Warnings
     // are counted separately so a green gate with warnings does not read as
     // failing, and a failing gate never reads as green.
     const soft = r.findings.filter((f) => f.severity === 'warning' || f.severity === 'info').length;
@@ -692,7 +693,7 @@ async function main() {
     const note = r.spawnError ? `spawn failed: ${r.spawnError}`
       : r.timedOut ? 'TIMED OUT'
       : `${hard} error(s)${soft ? `, ${soft} warning(s)` : ''}, exit ${r.exitCode}`;
-    console.error(`     ${r.ok && !hard ? '✅' : '⚠️ '} ${note} (${(r.durationMs / 1000).toFixed(1)}s)`);
+    console.error(`     ${r.ok && !hard ? '' : ' '} ${note} (${(r.durationMs / 1000).toFixed(1)}s)`);
     results.push(r);
   }
 
@@ -723,7 +724,7 @@ async function main() {
   writeFileSync(REPORT_TXT, results.map((r) => `# ${r.id}\n${r.raw.trim()}`).join('\n\n'));
 
   console.error(
-    `📊 [code-quality] ${report.totalFindings} finding(s) in ${(report.durationMs / 1000).toFixed(1)}s ` +
+    ` [code-quality] ${report.totalFindings} finding(s) in ${(report.durationMs / 1000).toFixed(1)}s ` +
     `— read with: node ${path.relative(process.cwd(), path.join(__dirname, 'report.mjs'))}`
   );
 
@@ -751,6 +752,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error(`❌ [code-quality] ${err.stack || err.message}`);
+  console.error(` [code-quality] ${err.stack || err.message}`);
   shutdown(1);
 });

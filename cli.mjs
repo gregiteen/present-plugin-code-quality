@@ -2,6 +2,7 @@
  * `total-recall code-quality <verb>` for the repository you run it from.
  *
  *   report [view] [arg]      read the latest gate report; never starts a check
+ *   snapshot --node <name>   put the exact source under test on the test node (git file list only)
  *   gate list|add|remove     edit the repo's gate list
  *   config get|set|…, detect [--apply], init
  *                            the rest of the repo-layer config verbs
@@ -14,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { findSkillDir, runCore } from './commands/run-core.mjs';
+import { CORE_DIR, findSkillDir, runCore } from './commands/run-core.mjs';
 
 const SHORTHAND = new Set(['get', 'set', 'unset', 'validate', 'schema', 'rebuild', 'import', 'check']);
 
@@ -43,6 +44,17 @@ export async function run(argv = []) {
   const args = argv.slice(3);
   const [verb, ...rest] = args;
 
+  if (verb === 'snapshot') {
+    try {
+      const { default: snapshot } = await import('./commands/snapshot.mjs');
+      const r = snapshot(rest);
+      console.log(rest.includes('--json') ? JSON.stringify(r) : `${r.dryRun ? 'Would copy' : 'Copied'} ${r.files} files${r.node ? ` to ${r.node}:${r.dest} (manifest sha256 ${r.manifestSha256})` : ''}${r.warnings.length ? `\n  ${r.warnings.join('\n  ')}` : ''}`);
+    } catch (err) {
+      fail(err.message, 1);
+    }
+    return;
+  }
+
   if (verb === 'report') {
     try {
       const { exitCode } = runCore('report.mjs', rest);
@@ -58,13 +70,10 @@ export async function run(argv = []) {
     return fail('Run this through the total-recall CLI: config verbs need a Total Recall install with skill config support.', 2);
   }
   const skillDir = findSkillDir();
-  if (!skillDir) {
-    return fail('No code-quality skill core in this repository. Deploy it: total-recall skill deploy code-quality', 2);
-  }
   const repoRoot = path.resolve(skillDir, '..', '..', '..');
   const { runSkillConfig } = await import(moduleUrl);
   const configArgs = SHORTHAND.has(verb) ? ['config', ...args] : args;
-  const result = await runSkillConfig('code-quality', configArgs, { repoRoot, prefix: 'total-recall code-quality' });
+  const result = await runSkillConfig('code-quality', configArgs, { repoRoot, prefix: 'total-recall code-quality', coreDir: CORE_DIR });
   if (!verb || verb === 'help' || args.includes('--help')) console.log('  total-recall code-quality report [worst [skip]|type|file <pattern>|count|raw <checkId>]');
   return result;
 }
