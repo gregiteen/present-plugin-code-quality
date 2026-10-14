@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import snapshot, { buildSnapshot, isDenied, manifestOf, resolveTarget, PLUGINS_REL } from '../commands/snapshot.mjs';
 
 function repo(t, files, ignore = '') {
@@ -74,6 +74,28 @@ test('manifest lists a sha256 per file in path order', (t) => {
   const r = repo(t, { 'b.txt': 'b', 'a.txt': 'a' });
   const m = manifestOf([{ src: path.join(r.dir, 'b.txt'), rel: 'b.txt' }, { src: path.join(r.dir, 'a.txt'), rel: 'a.txt' }]);
   assert.match(m, /^[0-9a-f]{64} {2}a\.txt\n[0-9a-f]{64} {2}b\.txt\n$/);
+});
+
+test('preserves source timestamps so snapshot order cannot invalidate a current bundle', (t) => {
+  const r = repo(t, { 'frontend/src/a.js': 'source', 'frontend/dist/a.js': 'bundle' });
+  const source = path.join(r.dir, 'frontend/src/a.js');
+  const bundle = path.join(r.dir, 'frontend/dist/a.js');
+  fs.utimesSync(source, new Date('2024-01-01'), new Date('2024-01-01'));
+  fs.utimesSync(bundle, new Date('2024-01-02'), new Date('2024-01-02'));
+  let checked = false;
+  const run = (cmd, args, options) => {
+    if (cmd === 'ssh') return { status: 0 };
+    if (cmd === 'rsync') {
+      const stage = args.at(-2);
+      assert.equal(fs.statSync(path.join(stage, 'frontend/src/a.js')).mtimeMs, fs.statSync(source).mtimeMs);
+      assert.equal(fs.statSync(path.join(stage, 'frontend/dist/a.js')).mtimeMs, fs.statSync(bundle).mtimeMs);
+      checked = true;
+      return { status: 0 };
+    }
+    return spawnSync(cmd, args, options);
+  };
+  snapshot(['--host', 'test@build.example', '--name', 'timestamp-regression'], { root: r.dir, run });
+  assert.equal(checked, true);
 });
 
 test('target comes from recorded mesh access or an explicit user@host, never a guess', () => {

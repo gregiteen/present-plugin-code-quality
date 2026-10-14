@@ -135,7 +135,11 @@ export default function snapshot(args = [], { root = process.cwd(), run = spawnS
       const out = path.join(stage, e.rel);
       fs.mkdirSync(path.dirname(out), { recursive: true });
       fs.copyFileSync(e.src, out);
-      fs.chmodSync(out, fs.statSync(e.src).mode & 0o777);
+      const sourceStat = fs.statSync(e.src);
+      fs.chmodSync(out, sourceStat.mode & 0o777);
+      // Freshness gates compare source and bundle times. Copying in path order
+      // must not make a current bundle appear older than its sources.
+      fs.utimesSync(out, sourceStat.atime, sourceStat.mtime);
     }
     const manifest = manifestOf(entries);
     fs.writeFileSync(path.join(stage, 'source.sha256'), manifest);
