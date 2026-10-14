@@ -1,7 +1,6 @@
 {
   "name": "tr-plugin-code-quality",
   "version": "0.2.0",
-  "private": true,
   "type": "module",
   "description": "Total Recall code-quality plugin: shared gate runner core and per-repo gate configuration.",
   "license": "MIT",
@@ -16,5 +15,17 @@
   },
   "devDependencies": {
     "total-recall-brain": "3.39.1"
+  },
+  "files": [
+    "cli.mjs",
+    "plugin.json",
+    "README.md",
+    "LICENSE",
+    "core/",
+    "commands/",
+    "ui/"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

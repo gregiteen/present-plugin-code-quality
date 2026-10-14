@@ -32,8 +32,8 @@ total-recall code-quality report file src/  # findings for one path
 ## Running on a test node
 
 ```bash
-total-recall code-quality config set remoteNode macmini
-total-recall code-quality snapshot --node macmini --name my-repo --install
+total-recall code-quality config set remoteNode build-box
+total-recall code-quality snapshot --node build-box --name my-repo --install
 ```
 
 `snapshot` copies the exact source (git file lists of the repo and its linked plugins, secrets refused) plus the gate config, with a SHA-256 manifest. `--install` runs `npm ci` beside it. On the node, run `node .agent/skills/total-recall/plugins/code-quality/core/check.mjs`.

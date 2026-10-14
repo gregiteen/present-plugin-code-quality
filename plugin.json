@@ -157,5 +157,9 @@
   "status": {
     "command": "report",
     "refresh_seconds": 30
+  },
+  "distribution": {
+    "tier": "official",
+    "license": "open"
   }
 }
