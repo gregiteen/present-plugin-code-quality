@@ -1,6 +1,6 @@
 ---
 name: push
-description: Use this skill before pushing tr-plugin-code-quality to GitHub. Pushing main is a release, because `total-recall plugin install <git url>` clones the default branch. Runs the tests, the white-label scan and the manifest check, keeps versions in step, tags, pushes and reads CI.
+description: Use this skill before pushing tr-plugin-code-quality to GitHub. Pushing main is a release, because `total-recall plugin install <git url>` clones the default branch. Runs the tests, the white-label scan and the manifest check, keeps versions in step, tags, and pushes.
 repo_scoped: true
 ---
 
@@ -44,15 +44,6 @@ git tag v<version>                      # only when the version changed
 git push origin main --follow-tags
 ```
 
-## 4. Read CI
-
-```bash
-gh run list --repo gregiteen/tr-plugin-code-quality --limit 3
-gh run view <id> --repo gregiteen/tr-plugin-code-quality
-```
-
-If a run failed, read the failing step before anything else. A run that never started ("account is locked due to a billing issue") is a GitHub account problem, not a test failure: report it, and rely on the local `npm test` result from pre-flight.
-
-## 5. Adopters
+## 4. Adopters
 
 Repositories that deployed the core keep their copy until someone redeploys. After a core change, redeploy in each adopting repository with `total-recall skill deploy code-quality --repo <repo>` and run that repository's own gate; its push procedure then applies.
