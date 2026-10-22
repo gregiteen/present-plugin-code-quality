@@ -1,6 +1,6 @@
 {
   "name": "tr-plugin-code-quality",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "description": "Total Recall code-quality plugin: shared gate runner core and per-repo gate configuration.",
   "license": "MIT",
@@ -14,7 +14,7 @@
     "@gregiteen/ssss-cli": "0.11.2"
   },
   "devDependencies": {
-    "total-recall-brain": "3.40.1"
+    "total-recall-brain": "3.40.3"
   },
   "files": [
     "cli.mjs",
