@@ -1,0 +1,64 @@
+# CODE_QUALITY_CARD — Development Plan
+
+> **Project Prefix**: `CODE_QUALITY_CARD`
+> **Kanban State**: 🏗️ In Progress
+> **Author**: Antigravity
+> **Date**: 2026-10-25
+> **Based on audit**: `CODE_QUALITY_CARD_AUDIT.md` (Complete, `3e658f716b7d8b8aa5f9a35b1eec874a2b9a27b2`)
+
+---
+
+## 1. Plan Overview
+This plan implements the complete architectural overhaul of `tr-code-quality-card`, addressing all findings from `CODE_QUALITY_CARD_AUDIT.md` across four execution phases.
+
+## 2. Phased Execution
+
+### Phase 1: Tokenization & Shadow DOM Reset
+- Eliminate all 20 raw hex color literals from `ui/card.js`.
+- Bind standard dashboard custom properties (`--text-primary`, `--border`, `--card-accent`, `--tone-ok`, `--tone-danger`, `--tone-warn`).
+- Implement `prefers-reduced-motion` media queries across all transitions.
+- Enforce 44px minimum touch targets on all interactive buttons.
+
+### Phase 2: Bespoke Gate Health Matrix
+- Remove the copied `.telemetry-row` 3-metric strip.
+- Build the bespoke Gate Health Matrix rendering individual check cards.
+- Parse real gate status, duration, and exit codes directly from `reports/latest.json`.
+- Render fail-closed `—` characters when no reports exist.
+
+### Phase 3: Structured Violation Browser
+- Delete `<pre id="card-out">` and `.terminal-readout` elements entirely.
+- Implement expandable finding rows grouping violations by severity, file path, line numbers, and rule tags.
+- Add an interactive filter toggle to isolate critical errors from warnings.
+
+### Phase 4: Drift Detection & Execution Controls
+- Implement worktree drift comparison displaying stale status when source files change after report generation.
+- Implement interactive tier execution triggers (`Fast Tier`, `Full Suite`, `Remote Node`) wired directly to `host.run()`.
+- Add unit tests verifying card parsing, error states, and DOM output.
+- Validate via `record.mjs` ensuring 0 errors and 0 warnings.
+
+## Transferred from Total Recall core, 2026-11-05
+
+Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-launch-plan/ECOSYSTEM_HARNESS_INTEGRATION`. This repository owns this work (Greg, 2026-11-05); the core launch plan tracks only whether it gates launch.
+
+### Review diagnostics
+1. Add the flag and generator.
+2. Test it with passing, failing and stale reports.
+
+## Repository isolation repair (A-005, A-006)
+
+1. Complete the source audit and background Mini baseline before changing the resolver.
+2. Bound `stateDir` to the owning repository, handling worktree `.git` files, home boundaries, missing state and explicit overrides.
+3. Add fixture regressions for ancestor contamination and native plugin initialization; initialize only test repositories through the existing SSSS configuration route.
+4. Run the focused state/core tests in background on the Mini, inspect their real logs/exit codes, clean all fixtures, and record evidence. The parent Meta Harness coordinator configures its actual repository and owns final ecosystem gates.
+
+### Explicit verification detection (A-007)
+
+1. Capture the current Meta Harness detector output and verify the false launcher proposal.
+2. Restrict SSSS discovery to verification names and reject help/version commands in the owning detector.
+3. Test the detector with both a genuine validation script and misleading launcher/action scripts. Read back the current owner proposal without changing configuration.
+
+## Code Quality CLI and runtime acceptance — 2026-11-05
+
+1. Repair the flag/effect contract and implement the existing transferred review-diagnostics task through the cached reader.
+2. Verify clean, failing, missing, stale, truncated-output and spawn-failure reports on the Mac mini, including nested repository/worktree isolation. Reproduce with the same CLI dispatch the host uses.
+3. Run a one-shot background gate in an isolated checkout, verify lock cleanup and compare the card with the resulting report.

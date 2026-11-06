@@ -1,0 +1,104 @@
+# CODE_QUALITY_CARD — Architecture
+
+> **Project Prefix**: `CODE_QUALITY_CARD`
+> **Kanban State**: 🏗️ In Progress
+> **Author**: Antigravity
+> **Date**: 2026-10-25
+> **Based on audit**: `CODE_QUALITY_CARD_AUDIT.md` (Complete, `3e658f716b7d8b8aa5f9a35b1eec874a2b9a27b2`)
+
+---
+
+## 1. System Overview
+The Code Quality Card (`<tr-code-quality-card>`) runs inside an isolated iframe sandbox managed by Total Recall. It communicates with the host system via the asynchronous `host.run()` messaging protocol, receiving structured JSON payloads from CLI operations.
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│ Total Recall Host (PluginPanel iframe sandbox)              │
+│                                                             │
+│  <tr-code-quality-card> Custom Element                      │
+│  ┌─────────────────────────┐  ┌──────────────────────────┐  │
+│  │ Gate Matrix View        │  │ Violation Tree Inspector │  │
+│  │ (Status, Duration, Exit)│  │ (File, Line, Severity)   │  │
+│  └────────────┬────────────┘  └─────────────┬────────────┘  │
+│               │                             │               │
+│  ┌────────────┴────────────┐  ┌─────────────┴────────────┐  │
+│  │ Tier Run Controller     │  │ Drift & Freshness Gauge  │  │
+│  │ (Fast, Full, Remote)    │  │ (Dirty Worktree Delta)   │  │
+│  └────────────┬────────────┘  └─────────────┬────────────┘  │
+└───────────────┼─────────────────────────────┼───────────────┘
+                │ host.run('report', ['--json'])
+                ▼
+┌─────────────────────────────────────────────────────────────┐
+│ Total Recall CLI / Plugin Core Runner                       │
+│  - core/check.mjs (Executes deterministic gate suite)       │
+│  - core/report.mjs (Reads and formats latest.json)          │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## 2. Component Structure
+The Web Component encapsulation uses open Shadow DOM:
+1. **Brand Header:** Bespoke SVG vector badge ("NITPICKER"), active tier chip, and overall repository pass/fail verdict badge.
+2. **Gate Roster:** Grid of individual gate rows (`Syntax`, `Typecheck`, `Lint`, `Tests`, `Format`, `Rules`). Each row renders status icons, check names, execution milliseconds, and individual rerun action buttons.
+3. **Structured Finding Inspector:** Interactive disclosure elements displaying each error or warning. Clicking a violation expands syntax context and exact file line coordinates.
+4. **Execution Deck:** Interactive tier selection buttons (`Fast Tier`, `Full Suite`, `Remote Node`) triggering `host.run()` with live progress states.
+
+## 3. Data Flow & Contract Parsing
+The card fetches state via:
+```javascript
+const report = await this.host.run('report', ['--json']);
+```
+The incoming JSON schema follows:
+```typescript
+interface GateReport {
+  timestamp: string;
+  tier: 'fast' | 'full' | 'remote';
+  clean: boolean;
+  duration_ms: number;
+  checks: Array<{
+    id: string;
+    name: string;
+    status: 'passed' | 'failed' | 'warning' | 'skipped';
+    duration_ms: number;
+    exit_code: number;
+    findings: Array<{
+      file: string;
+      line: number;
+      column: number;
+      severity: 'error' | 'warning' | 'info';
+      message: string;
+      rule_id?: string;
+    }>;
+  }>;
+}
+```
+If `report` returns empty or fails, the interface renders authentic fail-closed dashes (`—`) without fabricating mock findings.
+
+## 4. Design System Tokens
+All styling binds directly to standard theme properties:
+- Background: `var(--bg-secondary, #0f172a)`
+- Text Primary: `var(--text-primary, #f8fafc)`
+- Text Secondary: `var(--text-secondary, #94a3b8)`
+- Border Line: `var(--border, #334155)`
+- Accent Brand: `var(--card-accent, #38bdf8)`
+- Pass Tone: `var(--tone-ok, #10b981)`
+- Fail Tone: `var(--tone-danger, #ef4444)`
+- Warning Tone: `var(--tone-warn, #f59e0b)`
+All interactive elements maintain 44px minimum touch targets and respond to `prefers-reduced-motion` media queries.
+
+## Transferred from Total Recall core, 2026-11-05
+
+Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-launch-plan/ECOSYSTEM_HARNESS_INTEGRATION`. This repository owns this work (Greg, 2026-11-05); the core launch plan tracks only whether it gates launch.
+
+Add a generator that reads the latest report. It reports staleness rather than presenting an old report as current, and never includes secret values.
+
+## Repository state ownership (FR-5, FR-6)
+
+`core/state.mjs` remains the single resolver shared by CLI and runner. An explicit environment override wins. Otherwise resolution inspects ancestors within the nearest Git working tree, checking the repository's candidate before stopping at its `.git` marker. A marker may be a directory or file. The home directory is a boundary and its global skill is selected only when home itself is the requested start, or through an explicit override. A missing candidate returns the repository's own expected state path rather than borrowing another project.
+
+Initialization continues through the existing native `runSkillConfig` route with this plugin's schema/detector supplied as `coreDir`. Canonical configuration uses its SSSS writer; this repair introduces no second configuration writer or checker. Tests use isolated temporary roots and never read a live global configuration.
+
+`core/detect.mjs` admits explicit SSSS verification names (`validate`, `verify`, `check`, `conformance`, `test` or `lint`, with optional qualified suffix) and ignores empty, bare or help/version commands. Detection remains a read-only proposal.
+
+## Code Quality CLI and runtime acceptance — 2026-11-05
+
+Keep configuration in the host's scoped SSSS writer, execution in the single plugin runner and display in the cached report reader. Normalize machine output at the CLI boundary while retaining existing positional clients. Gate coverage, diagnostic severity, data freshness and final exit are independent fields. The card and reviewer consume the owner report.

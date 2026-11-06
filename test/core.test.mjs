@@ -165,6 +165,23 @@ test('detect proposes gates without touching the repository', () => {
   assert.deepEqual(fs.readdirSync(py).sort(), before, 'detect must not create files');
 });
 
+test('detect includes SSSS verification scripts but excludes launchers, help and export', () => {
+  makeRepo();
+  fs.writeFileSync(path.join(repo, 'package.json'), JSON.stringify({ scripts: {
+    ssss: 'ssss',
+    'ssss:validate': 'node scripts/verify-ssss.mjs --target .',
+    'ssss:conformance': 'ssss conformance --engine',
+    'ssss:check:launcher': 'npx ssss',
+    'ssss:check:help': 'ssss primitive validate --help',
+    'ssss:export': 'ssss export vault',
+    test: 'node --test',
+  } }));
+  const checks = detect({ repoRoot: repo }).checks;
+  assert.deepEqual(checks.map(check => check.id), ['ssss-validate', 'ssss-conformance', 'test']);
+  assert.deepEqual(checks[0].cmd, ['npm', 'run', 'ssss:validate']);
+  assert.equal(checks[0].tier, 'fast');
+});
+
 test('the code-quality command reads the report and refuses what it cannot do', () => {
   const cli = pathToFileURL(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'cli.mjs')).href;
   const invoke = (cwd, ...args) => spawnSync(process.execPath, ['--input-type=module', '-e',
@@ -185,4 +202,46 @@ test('the code-quality command reads the report and refuses what it cannot do', 
   const config = invoke(repo, 'gate', 'list');
   assert.equal(config.status, 2);
   assert.match(config.stderr, /through the total-recall CLI/);
+});
+
+test('the report CLI returns one truthful JSON document and reads real cached gate diagnostics', () => {
+  makeRepo();
+  const cli = pathToFileURL(path.resolve(CORE, '..', 'cli.mjs')).href;
+  const invoke = (...args) => spawnSync(process.execPath, ['--input-type=module', '-e',
+    `const { run } = await import(${JSON.stringify(cli)}); await run(['node', 'total-recall', 'code-quality', 'report', ...${JSON.stringify(args)}]);`,
+  ], { cwd: repo, encoding: 'utf8', env: { ...process.env, HOME: home } });
+  const missing = invoke('--json');
+  assert.equal(missing.status, 1);
+  assert.equal(JSON.parse(missing.stdout).status, 'missing');
+
+  const app = path.join(repo, 'app.mjs');
+  fs.writeFileSync(app, '// @ts-nocheck\n');
+  assert.equal(spawnSync('git', ['add', 'app.mjs'], { cwd: repo }).status, 0);
+  assert.equal(spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-qm', 'base'], { cwd: repo }).status, 0);
+  writeConfig({ checks: [{ id: 'no-nocheck', kind: 'grep-forbid', ignorePaths: ['^\\.agent/'], patterns: [{ pattern: '@ts-nocheck', code: 'NO-NOCHECK', message: 'Remove the directive' }] }] });
+  assert.equal(runCheck().status, 1);
+  const reportFile = path.join(skillDir, 'reports', 'latest.json');
+  const cached = fs.readFileSync(reportFile, 'utf8');
+  const failure = invoke('--review-diagnostics', '--json');
+  assert.equal(failure.status, 1, failure.stderr);
+  const view = JSON.parse(failure.stdout);
+  assert.equal(view.status, 'failed');
+  assert.equal(view.failedGates[0].id, 'no-nocheck');
+  assert.deepEqual([view.diagnostics[0].file, view.diagnostics[0].line, view.diagnostics[0].snippet], ['app.mjs', 1, '// @ts-nocheck']);
+  assert.equal(fs.readFileSync(reportFile, 'utf8'), cached);
+
+  fs.writeFileSync(app, 'export const ok = 1;\n');
+  assert.equal(runCheck().status, 0);
+  const clean = invoke('json');
+  assert.equal(clean.status, 0, clean.stderr);
+  assert.equal(JSON.parse(clean.stdout).status, 'clean');
+  const later = new Date(Date.now() + 60_000);
+  fs.utimesSync(app, later, later);
+  const stale = invoke('--review-diagnostics', '--json');
+  assert.equal(stale.status, 1);
+  assert.equal(JSON.parse(stale.stdout).status, 'stale');
+  fs.writeFileSync(reportFile, '{ malformed');
+  const invalid = invoke('--json');
+  assert.equal(invalid.status, 1);
+  assert.equal(JSON.parse(invalid.stdout).status, 'unreadable');
 });
