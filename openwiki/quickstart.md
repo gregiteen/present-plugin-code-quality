@@ -3,9 +3,6 @@ type: guide
 title: Quickstart Guide
 description: A routing map and links to major domains in OpenWiki
 tags: [getting-started]
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-10-31T00:55:12.846Z
 sources:
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md

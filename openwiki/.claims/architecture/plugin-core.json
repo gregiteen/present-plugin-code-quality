@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:8b6acbf98eac54113a216a7277f72655625aa86413c0bc992e9b6cd9920e884c",
+  "claims": [
+    {
+      "id": "claim_a78e3a77455e4afeb4986440f06b9565",
+      "statement": "The code quality plugin provides automated code quality checks and reporting through core components including check runner, report generator, and configuration.",
+      "evidence": [
+        {
+          "resource": "repo://core/check.mjs",
+          "version": "repo-file-v1:sha256:7b8dee6a88a961b18b1afa3288f83bf96e45c4f01c23439ac2285e93c5f26662"
+        },
+        {
+          "resource": "repo://core/config.schema.json",
+          "version": "repo-file-v1:sha256:d0e975e9216b05f45549b85f7b651149a9bab5648c4ec080a20b94f6380bb041"
+        },
+        {
+          "resource": "repo://core/report.mjs",
+          "version": "repo-file-v1:sha256:606d9e226ccafee104deb633502946adab5bb93405bc8b4d96e5c852ea067327"
+        }
+      ]
+    },
+    {
+      "id": "claim_db22c50eeed346d8887ea2c056d7e5ac",
+      "statement": "check.mjs implements one-shot execution of code quality checks to ensure reports reflect the current state after changes.",
+      "evidence": [
+        {
+          "resource": "repo://core/check.mjs",
+          "version": "repo-file-v1:sha256:7b8dee6a88a961b18b1afa3288f83bf96e45c4f01c23439ac2285e93c5f26662"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c38ca138f9846b78ccc12c9d1c956c5",
+      "statement": "The plugin supports configurable check types with properties for execution, reporting, resource constraints and coverage scope.",
+      "evidence": [
+        {
+          "resource": "repo://core/config.schema.json",
+          "version": "repo-file-v1:sha256:d0e975e9216b05f45549b85f7b651149a9bab5648c4ec080a20b94f6380bb041"
+        }
+      ]
+    },
+    {
+      "id": "claim_9da58a8b5e6a4f3dbb5f5acc41c4b873",
+      "statement": "report.mjs provides multiple views of check results including file-based, type-based, raw output and machine-readable formats.",
+      "evidence": [
+        {
+          "resource": "repo://core/report.mjs",
+          "version": "repo-file-v1:sha256:606d9e226ccafee104deb633502946adab5bb93405bc8b4d96e5c852ea067327"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-11-07T21:30:52.563Z"
+  }
+}

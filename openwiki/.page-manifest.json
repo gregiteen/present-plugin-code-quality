@@ -1,12 +1,19 @@
 {
   "schemaVersion": 1,
   "pages": {
+    "/openwiki/architecture/plugin-core.md": {
+      "pageVersion": "sha256:8b6acbf98eac54113a216a7277f72655625aa86413c0bc992e9b6cd9920e884c",
+      "completedBy": "openwiki/0.7.3",
+      "completedRunId": "7fa0bc41-e6c3-4bca-95a0-75ec5f971940",
+      "gitHead": "dc660876e4f2647c36c93b4728656f94e8e0e182",
+      "sourceFingerprint": "sha256:7ca100f6f25768e468c28c9399f626aa943469d1481e8ffb0b32f73fbc28370e"
+    },
     "/openwiki/quickstart.md": {
+      "gitHead": "b089bf21cff70db120cc154605943ed64eb2e792",
+      "sourceFingerprint": "sha256:44828cd7894adf86f39bf49cdde7cff814f7db486587fd469c8964c87fd73db6",
       "pageVersion": "sha256:c77af2cd31a7f1f84bc9d4c87b9df645577d4f18a728b18f28d01ec3f9c1510d",
       "completedBy": "openwiki/0.7.3",
-      "completedRunId": "e8c6c4ce-7318-41e0-9862-f038e1e77349",
-      "gitHead": "b089bf21cff70db120cc154605943ed64eb2e792",
-      "sourceFingerprint": "sha256:44828cd7894adf86f39bf49cdde7cff814f7db486587fd469c8964c87fd73db6"
+      "completedRunId": "e8c6c4ce-7318-41e0-9862-f038e1e77349"
     }
   }
 }

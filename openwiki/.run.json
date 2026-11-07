@@ -84,7 +84,8 @@
           "/openwiki/architecture/plugin-workflows.md"
         ],
         "instructions": [],
-        "status": "pending"
+        "status": "complete",
+        "completedBy": "openwiki/0.7.3"
       },
       {
         "id": "f5629d3f-b007-46be-ace7-525eb0b452a3",
