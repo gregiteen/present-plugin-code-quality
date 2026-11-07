@@ -72,6 +72,49 @@ test('grep findings exit 1; a gate that scans nothing never reports clean', () =
   assert.deepEqual(codes, ['CQ-EMPTY-SCOPE', 'NO-NOCHECK']);
 });
 
+test('a pattern list file catches a leak, and a repository without the list still runs', () => {
+  makeRepo();
+  fs.writeFileSync(path.join(repo, 'bad.mjs'), 'const host = "Private.Example";\nconst other = "privateXexample";\n');
+  spawnSync('git', ['add', '.'], { cwd: repo });
+  writeConfig({ checks: [
+    { id: 'names', kind: 'grep-forbid', ignorePaths: ['^\\.agent/'], patterns: [{ patternFile: 'private/names.txt', flags: 'i', code: 'NAMES', message: 'no' }] },
+  ] });
+
+  const absent = runCheck();
+  assert.equal(absent.status, 0, absent.stderr);
+  assert.match(absent.stderr, /private\/names\.txt/);
+  assert.equal(absent.report.totalFindings, 0);
+
+  fs.mkdirSync(path.join(repo, 'private'));
+  fs.writeFileSync(path.join(repo, 'private', 'names.txt'), '# who must not be named\n\nprivate.example\n');
+  const caught = runCheck();
+  assert.equal(caught.status, 1);
+  // Terms are literal, so the dot matches a dot and the second line stays clean.
+  assert.deepEqual(caught.report.findings.map((f) => [f.code, f.line]), [['NAMES', 1]]);
+});
+
+test('an empty pattern list fails, because a rule that can match nothing proves nothing', () => {
+  makeRepo();
+  fs.mkdirSync(path.join(repo, 'private'));
+  fs.writeFileSync(path.join(repo, 'private', 'names.txt'), '# nothing here\n\n');
+  writeConfig({ checks: [
+    { id: 'names', kind: 'grep-forbid', ignorePaths: ['^\\.agent/'], patterns: [{ patternFile: 'private/names.txt', code: 'NAMES', message: 'no' }] },
+  ] });
+  const run = runCheck();
+  assert.equal(run.status, 1);
+  assert.deepEqual(run.report.findings.map((f) => f.code), ['CQ-EMPTY-LIST']);
+});
+
+test('a pattern needs exactly one of pattern and patternFile', () => {
+  makeRepo();
+  for (const pattern of [{ code: 'NONE' }, { pattern: 'x', patternFile: 'names.txt' }]) {
+    writeConfig({ checks: [{ id: 'names', kind: 'grep-forbid', patterns: [pattern] }] });
+    const run = runCheck();
+    assert.notEqual(run.status, 0);
+    assert.match(run.stderr + run.stdout, /exactly one of "pattern" and "patternFile"/);
+  }
+});
+
 test('scope:changed with an empty diff is clean; a rule that can never match still fails', () => {
   makeRepo();
   spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-qm', 'base'], { cwd: repo });

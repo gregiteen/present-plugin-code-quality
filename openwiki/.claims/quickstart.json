@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:c77af2cd31a7f1f84bc9d4c87b9df645577d4f18a728b18f28d01ec3f9c1510d",
+  "claims": [
+    {
+      "id": "claim_3035e8cef7b14f87be02205166a74751",
+      "statement": "The Quickstart Guide provides a routing map and links to major domains in OpenWiki.",
+      "evidence": [
+        {
+          "resource": "repo://README.md",
+          "version": "repo-file-v1:sha256:44c882d7b5a3d7cd0b5c2ecc08193899a54a87b484124041ec97af414d127aaf"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-10-31T00:55:12.846Z"
+  }
+}
