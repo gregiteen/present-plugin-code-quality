@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8b6acbf98eac54113a216a7277f72655625aa86413c0bc992e9b6cd9920e884c",
+  "pageVersion": "sha256:c4af1851aac74c32484fc469c7cee5aa04ce021d4a189e7029f1cbb989680a17",
   "claims": [
     {
       "id": "claim_a78e3a77455e4afeb4986440f06b9565",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://core/check.mjs",
-          "version": "repo-file-v1:sha256:7b8dee6a88a961b18b1afa3288f83bf96e45c4f01c23439ac2285e93c5f26662"
+          "version": "repo-file-v1:sha256:6cd45ef45fa158b9f0f45d6a0097b0e7e13ce5c698451b250a2e23fd4e668769"
         },
         {
           "resource": "repo://core/config.schema.json",
@@ -16,7 +16,7 @@
         },
         {
           "resource": "repo://core/report.mjs",
-          "version": "repo-file-v1:sha256:606d9e226ccafee104deb633502946adab5bb93405bc8b4d96e5c852ea067327"
+          "version": "repo-file-v1:sha256:ee98b67eee301650cfdaa212655d17cb2f10ca0c9fe64abf19e444e8fdec8663"
         }
       ]
     },
@@ -26,7 +26,7 @@
       "evidence": [
         {
           "resource": "repo://core/check.mjs",
-          "version": "repo-file-v1:sha256:7b8dee6a88a961b18b1afa3288f83bf96e45c4f01c23439ac2285e93c5f26662"
+          "version": "repo-file-v1:sha256:6cd45ef45fa158b9f0f45d6a0097b0e7e13ce5c698451b250a2e23fd4e668769"
         }
       ]
     },
@@ -46,7 +46,7 @@
       "evidence": [
         {
           "resource": "repo://core/report.mjs",
-          "version": "repo-file-v1:sha256:606d9e226ccafee104deb633502946adab5bb93405bc8b4d96e5c852ea067327"
+          "version": "repo-file-v1:sha256:ee98b67eee301650cfdaa212655d17cb2f10ca0c9fe64abf19e444e8fdec8663"
         }
       ]
     }

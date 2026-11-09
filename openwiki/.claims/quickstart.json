@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c77af2cd31a7f1f84bc9d4c87b9df645577d4f18a728b18f28d01ec3f9c1510d",
+  "pageVersion": "sha256:f0be91110c375bf1d05a6fdcad46a68aeca51d4e0c086e069ea2841e8d2546d4",
   "claims": [
     {
       "id": "claim_3035e8cef7b14f87be02205166a74751",
-      "statement": "The Quickstart Guide provides a routing map and links to major domains in OpenWiki.",
+      "statement": "The Quickstart Guide provides instructions for installing and configuring the Code Quality plugin, including gate setup and report checking.",
       "evidence": [
         {
-          "resource": "repo://README.md",
-          "version": "repo-file-v1:sha256:44c882d7b5a3d7cd0b5c2ecc08193899a54a87b484124041ec97af414d127aaf"
+          "resource": "repo://README.md#L13-L28",
+          "version": "repo-lines-v1:sha256:1253dae3f1806276cf476e6df650c35b1d12d9efca6aeeb18698577cfc85f2ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMjNmOTdjZWVmZTViYWQyZjY2ZmQyY2FlMGNiZGM1MTQwMmVjOGU5NjUzOTA1OWNmODE2Yzk4ZDFhNjhlM2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmN2Y5MDk4OThhZDJjZDFkNzEwMGQzYTdiNjY4ZGE2YWMyNjU0MDA3ZDYwM2UzZmU2YWU0NDJkNzIwMzM4YjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwODZhZmMwMjMxNzRhMzE0MWZjZDliMTcyMGNiYmRkMzVjODZhYTBiNDhhMzYwMmFjYTMyOGIyMDkzZmViZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlYzliNzc3MDY5ZmQxNjRhNThhZWIzMmEwNjY0NzIxZTVlMGM1ODY4OTEwMGJkMGRhZjZhZWQwMGI0NmUzNWUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-10-31T00:55:12.846Z"
+    "at": "2026-11-07T21:30:52.563Z"
   }
 }
