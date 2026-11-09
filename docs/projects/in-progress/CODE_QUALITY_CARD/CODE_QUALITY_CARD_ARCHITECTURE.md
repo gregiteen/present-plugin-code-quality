@@ -102,3 +102,7 @@ Initialization continues through the existing native `runSkillConfig` route with
 ## Code Quality CLI and runtime acceptance — 2026-11-05
 
 Keep configuration in the host's scoped SSSS writer, execution in the single plugin runner and display in the cached report reader. Normalize machine output at the CLI boundary while retaining existing positional clients. Gate coverage, diagnostic severity, data freshness and final exit are independent fields. The card and reviewer consume the owner report.
+
+## REPORT-BINDING-01 — Each report belongs to its own repository
+
+Record repository root and HEAD in each report; `report` refuses a mismatch and stops ancestor lookup at the repository root; `detect --apply` for code repositories without configuration.

@@ -64,3 +64,7 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 **CQ-R1 (CQ-B01).** Report machine output parses as JSON and explicitly distinguishes fresh clean, failing, stale, missing and infrastructure failure. Keep the existing positional JSON caller compatible. The requested review diagnostics surface reads cached evidence without starting a checker.
 
 **CQ-R2 (CQ-B02).** A repository must initialize its own validated configuration, execute its declared checks once under the local and machine ownership guards, and produce observed coverage and current source identity. The card shows the same verdict and separately identifies missing or stale evidence.
+
+## REPORT-BINDING-01 — Each report belongs to its own repository
+
+A report is bound to its repository identity and source revision; a report from another repository is refused; repositories that need gates get repository-owned configuration; missing required tiers are run and read.

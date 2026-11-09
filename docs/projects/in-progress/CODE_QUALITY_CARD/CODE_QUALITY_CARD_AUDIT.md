@@ -119,13 +119,13 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 
 ## Repository state boundary audit — 2026-11-05
 
-**Status: Complete.** Requested as Meta Harness foundation finding A-046. Source inspection covered `core/state.mjs`, `commands/run-core.mjs`, `cli.mjs`, the native host's `skill-config` resolution/writer, and existing fixture tests. Background baseline on `Gregorys-Mac-mini.local`: `node --test test/core.test.mjs`, exit 0, 9 passed, zero failed; raw log `/tmp/code-quality-state-baseline-20261105.log`.
+**Status: Complete.** Requested as Metaharness foundation finding A-046. Source inspection covered `core/state.mjs`, `commands/run-core.mjs`, `cli.mjs`, the native host's `skill-config` resolution/writer, and existing fixture tests. Background baseline on `Gregorys-Mac-mini.local`: `node --test test/core.test.mjs`, exit 0, 9 passed, zero failed; raw log `/tmp/code-quality-state-baseline-20261105.log`.
 
 | ID | Severity | Verified finding | Disposition |
 |---|---|---|---|
 | A-005 | P1 | `stateDir()` walks above repository roots into the user's global skill directory. A repository without state can therefore read or execute another repository's configured gates. Both CLI configuration and the checker consume this resolver. | Stop at the nearest `.git` boundary (directory or worktree file), never implicitly inherit the home global state, and retain only the explicit `TR_CODE_QUALITY_STATE` override. |
 | A-006 | P2 | Supported plugin initialization already passes its native `coreDir`, allowing the host to create missing repository state. Its inferred repository root is currently derived from the unsafe resolver, so initialization can target an ancestor instead. | Verify `total-recall code-quality init --yes --json` through the plugin's native configuration route on an unconfigured fixture, then confirm repository-local SSSS state and projection without executing any gates. |
-| A-007 | P1 | Current read-only `total-recall code-quality detect --json` in the Meta Harness owner proposes full-tier `npm run ssss` from its bare CLI launcher. The installed CLI help distinguishes invocation from validation. The prior owner configuration removed the false gate locally while the detector continued to propose it. | Admit explicit verification script names under `ssss:`, excluding launcher and help/version commands. Verify a fixture containing a launcher, a real validation script and a non-verification action. |
+| A-007 | P1 | Current read-only `total-recall code-quality detect --json` in the Metaharness owner proposes full-tier `npm run ssss` from its bare CLI launcher. The installed CLI help distinguishes invocation from validation. The prior owner configuration removed the false gate locally while the detector continued to propose it. | Admit explicit verification script names under `ssss:`, excluding launcher and help/version commands. Verify a fixture containing a launcher, a real validation script and a non-verification action. |
 
 Current official contract verified 2026-11-05: [Git repository layout](https://git-scm.com/docs/gitrepository-layout.html) documents both a `.git` directory and a `.git` file for linked worktrees/submodules. No provider, credential, deployment or release change is involved. This extends the earlier card-only audit scope solely to repository state resolution and initialization; existing unfinished work remains open.
 
@@ -138,3 +138,7 @@ Current Mac mini baseline from a disposable copy of the working source (base `3e
 **CQ-B02 (P1)**. `cli.mjs:67–77` resolves the installed host for configuration. `core/check.mjs:670–675` takes machine and repository locks. `plugin.json` has no `capability` declaration. Repository fixture results do not prove clean host install, real target gate coverage or standalone vendoring. Preserve the existing A-005–A-007 boundary and verification detection fixes.
 
 Reviewed [Node process exit and output](https://nodejs.org/api/process.html) and [Git repository layout](https://git-scm.com/docs/gitrepository-layout.html) on November 5.
+
+## REPORT-BINDING-01 — Each report belongs to its own repository (2026-11-09)
+
+F18: of 69 registered projects, 15 read a report from another repository (an ancestor `.agent/skills/code-quality/reports/latest.json`, for example ~/github/.agent belongs to ultrachat-ai-powered), 43 have no report, 10 are stale, one failed. Code-quality was switched off in the Total Recall repository during the audit (switched on 2026-11-09 20:31Z).

@@ -73,7 +73,7 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 - [ ] Add `report --review-diagnostics [--json]`.
 - [ ] Test it with passing, failing and stale reports.
 
-## Repository isolation repair (A-005, A-006; Meta Harness A-046)
+## Repository isolation repair (A-005, A-006; Metaharness A-046)
 
 - [x] Complete source audit and focused baseline: 9 passed, zero failed, exit 0 on the Mini.
 - [x] Stop repository state resolution at Git/home boundaries; preserve explicit overrides.
@@ -85,12 +85,23 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 
 - [x] Confirm current detector proposes the bare SSSS CLI launcher.
 - [x] Implement and test explicit verification script discovery.
-- [x] Verify the current Meta Harness proposal through the owning CLI.
+- [x] Verify the current Metaharness proposal through the owning CLI.
 
 ## Code Quality CLI and runtime acceptance — 2026-11-05
 
 - [x] CQ-B01. Reconcile `report --json` with `report json` and the transferred review-diagnostics contract. Check both output and exit for passing, failing, stale, missing and malformed reports.
 - [ ] CQ-B02. Prove configuration, real check execution and cached report consumption through an installed owner on the Mac mini. Verify lock release and source/coverage evidence before card acceptance.
+
+## Dependency restore before gates (A-008, 2026-11-09)
+
+- [x] A-008: the scheduled disk cleanup removes `node_modules` from repositories idle 7+ days, and gates then failed on imports (Metaharness SSSS gate, 2026-11-09). `core/check.mjs` now installs exactly what the lockfile pins (`npm ci`, `pnpm install --frozen-lockfile`, `yarn install --frozen-lockfile`) when the installed tree is missing or older than the lockfile, records `dependencies` in the report, and fails as infrastructure (exit 2, no gate run) when the install fails. `installDependencies: false` in config opts out.
+- [ ] Sync the bundled copy into Total Recall core and verify through the installed `code-quality-check`.
+
+## REPORT-BINDING-01 — Each report belongs to its own repository
+- [ ] Reports carry repository root and revision
+- [ ] Foreign and ancestor reports refused
+- [ ] Gates configured where required
+- [ ] Missing tiers run and read
 
 ## Action Log
 
@@ -112,3 +123,5 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 | 2026-11-05T22:29:09Z | Codex | Audited the current plugin backend and CLI, ran the owner suite on the Mac mini, and updated the five project documents in order | 26 Node tests passed, exit 0. Runtime acceptance remains open. | [Audit](CODE_QUALITY_CARD_AUDIT.md) |
 | 2026-11-05T23:48:21Z | Codex | Implemented both cached JSON forms and review diagnostics. Exercise missing, failed, stale, malformed and clean gate reports without writes from the reader. | Code Quality 0.2.4, disposable Mac mini `npm test` exit 0. 27 tests passed. Installed lock and application acceptance remain open. | `core/report-data.mjs`, `test/core.test.mjs` |
 | 2026-11-07T06:11:09Z | Claude Opus 5.5 (Claude Code, Mac mini) | Added `patternFile` to `grep-forbid` patterns, so a published config can forbid words it must not contain, for Total Recall core P-109. Tests written first and seen failing. Version 0.2.5. | Absent list: the rule reports it did not run and exits 0. Empty list: `CQ-EMPTY-LIST`, exit 1. Terms are literal. Owner suite 30 passed, 0 failed, after restoring dev dependencies with `npm install`. Not committed. |
+| 2026-11-09T18:45Z | Claude Code (Opus 5.5), Mac mini | A-008: dependency restore before gates in `core/check.mjs`; two tests (restore, present, broken lockfile; no lockfile) | `npm test` 32/32 on the Mac mini | `core/check.mjs`, `test/core.test.mjs` |
+- `2026-11-09T21:50Z` — Claude Code (Opus 5.5), Mac mini. REPORT-BINDING-01 added from the Total Recall unused-features audit (core TOTAL_RECALL_LAUNCH_PLAN/evidence/unused-features-2026-11-09.md) and Greg's review. Audit, PRD, architecture, plan and tracker written. No code yet.

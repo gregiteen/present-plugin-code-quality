@@ -49,11 +49,11 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 1. Complete the source audit and background Mini baseline before changing the resolver.
 2. Bound `stateDir` to the owning repository, handling worktree `.git` files, home boundaries, missing state and explicit overrides.
 3. Add fixture regressions for ancestor contamination and native plugin initialization; initialize only test repositories through the existing SSSS configuration route.
-4. Run the focused state/core tests in background on the Mini, inspect their real logs/exit codes, clean all fixtures, and record evidence. The parent Meta Harness coordinator configures its actual repository and owns final ecosystem gates.
+4. Run the focused state/core tests in background on the Mini, inspect their real logs/exit codes, clean all fixtures, and record evidence. The parent Metaharness coordinator configures its actual repository and owns final ecosystem gates.
 
 ### Explicit verification detection (A-007)
 
-1. Capture the current Meta Harness detector output and verify the false launcher proposal.
+1. Capture the current Metaharness detector output and verify the false launcher proposal.
 2. Restrict SSSS discovery to verification names and reject help/version commands in the owning detector.
 3. Test the detector with both a genuine validation script and misleading launcher/action scripts. Read back the current owner proposal without changing configuration.
 
@@ -62,3 +62,7 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 1. Repair the flag/effect contract and implement the existing transferred review-diagnostics task through the cached reader.
 2. Verify clean, failing, missing, stale, truncated-output and spawn-failure reports on the Mac mini, including nested repository/worktree isolation. Reproduce with the same CLI dispatch the host uses.
 3. Run a one-shot background gate in an isolated checkout, verify lock cleanup and compare the card with the resulting report.
+
+## REPORT-BINDING-01 — Each report belongs to its own repository
+
+1. Bind reports to root and revision. 2. Refuse foreign reports. 3. Configure gates for code repositories without them. 4. Run and read missing tiers.
