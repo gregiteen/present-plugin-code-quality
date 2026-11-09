@@ -62,3 +62,11 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 1. Repair the flag/effect contract and implement the existing transferred review-diagnostics task through the cached reader.
 2. Verify clean, failing, missing, stale, truncated-output and spawn-failure reports on the Mac mini, including nested repository/worktree isolation. Reproduce with the same CLI dispatch the host uses.
 3. Run a one-shot background gate in an isolated checkout, verify lock cleanup and compare the card with the resulting report.
+
+## REPORT-BINDING-01
+
+1. Add fixture specs for root ownership, ancestor refusal, explicit state overrides, nested directories, path aliases, linked worktrees, revision changes and missing identity.
+2. Validate ownership in the cached reader before using report paths. Share this validation with human and raw views.
+3. Capture the tested revision before checks start. Verify a revision change during a fixture check.
+4. Add missing configuration guidance through `total-recall code-quality detect --apply`. Verify reads make no changes.
+5. Run in-place `npm test` in the background. Inspect the results and exit code. Record evidence and other repository configuration work in the tracker. Do not commit or push.

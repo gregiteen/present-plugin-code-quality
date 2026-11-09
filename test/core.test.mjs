@@ -236,6 +236,7 @@ test('the code-quality command reads the report and refuses what it cannot do', 
   assert.match(outside.stderr, /No code-quality state/);
 
   makeRepo();
+  assert.equal(spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-qm', 'base'], { cwd: repo, env: { ...process.env, HOME: home } }).status, 0);
   writeConfig({ checks: [{ id: 'probe', tier: 'fast', cmd: [process.execPath, '-e', 'process.exit(0)'] }] });
   assert.equal(runCheck().status, 0);
   const report = invoke(repo, 'report', 'count');

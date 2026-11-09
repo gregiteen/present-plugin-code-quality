@@ -64,3 +64,12 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 **CQ-R1 (CQ-B01).** Report machine output parses as JSON and explicitly distinguishes fresh clean, failing, stale, missing and infrastructure failure. Keep the existing positional JSON caller compatible. The requested review diagnostics surface reads cached evidence without starting a checker.
 
 **CQ-R2 (CQ-B02).** A repository must initialize its own validated configuration, execute its declared checks once under the local and machine ownership guards, and produce observed coverage and current source identity. The card shows the same verdict and separately identifies missing or stale evidence.
+
+## REPORT-BINDING-01
+
+- Bind each report to the current repository root and the revision tested when the run starts.
+- Refuse foreign and ancestor reports in machine, review, human and raw views. Explicit state selection must not bypass report ownership.
+- Accept nested directories and canonical path aliases of the same repository. Keep separate repositories and linked worktrees isolated, even at the same revision.
+- Mark changed revisions stale. Missing revision or unreadable Git identity must never produce a clean report.
+- Give `total-recall code-quality detect --apply` guidance when configuration is absent. Report reads must not write configuration or start checks.
+- Use disposable fixtures for all specs. Run the full repository test command. List other repository configuration work in the tracker without changing those repositories.

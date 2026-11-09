@@ -102,3 +102,9 @@ Initialization continues through the existing native `runSkillConfig` route with
 ## Code Quality CLI and runtime acceptance — 2026-11-05
 
 Keep configuration in the host's scoped SSSS writer, execution in the single plugin runner and display in the cached report reader. Normalize machine output at the CLI boundary while retaining existing positional clients. Gate coverage, diagnostic severity, data freshness and final exit are independent fields. The card and reviewer consume the owner report.
+
+## REPORT-BINDING-01
+
+The cached reader resolves the expected root from the caller's working tree, independently of the report and state override. Compare canonical absolute paths before reading Git or exposing report findings. Missing root identity and foreign roots fail closed. Git freshness reads use only the expected root. A missing revision gives unknown freshness. A revision mismatch gives stale evidence.
+
+Human and raw views use the same validation and freshness result as machine and review views. Refused reports expose no findings or raw output. The runner captures `gitHead` before executing checks. The reader then detects revision changes during or after a run. Missing configuration guidance uses the existing detector command. No second configuration writer is added.
