@@ -16,8 +16,8 @@
     "/openwiki/secrets.md",
     "/openwiki/skills.md"
   ],
-  "sourceFingerprint": "sha256:9c9aba375ca7eb8c1a6ccc002dfd8442a9c8fff347826929270b0b86cd8f0590",
-  "targetGitHead": "f29f8a91f7f7f8027755cc502dafbfe2ace46452",
+  "sourceFingerprint": "sha256:3fc74c592380388f0844aa9f1466ffd77c18eb9cae9461f3c2adb65a13116bec",
+  "targetGitHead": "adf843f58c74268f102a185d7ee80e44ae75eaf4",
   "actor": {
     "producerActor": "openwiki/0.7.3",
     "metadataModel": "deepseek/deepseek-chat"
@@ -71,86 +71,62 @@
   "plan": {
     "pages": [
       {
-        "id": "16f69682-196b-41dd-9d45-19b0fe1cf5d2",
+        "id": "087ff93a-2523-4fea-82fa-a29cc618cc4c",
         "path": "/openwiki/architecture/core.md",
         "title": "Core Architecture",
-        "purpose": "Overview of the core architecture including the gate runner, report reader, and config contract.",
+        "purpose": "Document the core components and their interactions within the Code Quality plugin.",
         "seedPaths": [
           "core/check.mjs",
-          "core/config.schema.json",
-          "core/report.mjs"
+          "core/config.schema.json"
         ],
         "relatedPages": [
           "/openwiki/quickstart.md",
-          "/openwiki/testing/core-tests.md",
-          "/openwiki/workflows/gate-execution.md"
+          "/openwiki/workflows/gates.md"
         ],
-        "instructions": [
-          "Describe the core components and their interactions.",
-          "Include diagrams if possible to illustrate the architecture."
-        ],
-        "status": "skipped"
-      },
-      {
-        "id": "e29948bc-858a-4400-94be-31703cc3a831",
-        "path": "/openwiki/testing/core-tests.md",
-        "title": "Core Tests",
-        "purpose": "Documentation of the test suite for the core functionality, including test cases and coverage.",
-        "seedPaths": [
-          "test/core.test.mjs",
-          "test/state.test.mjs"
-        ],
-        "relatedPages": [
-          "/openwiki/architecture/core.md",
-          "/openwiki/quickstart.md",
-          "/openwiki/workflows/gate-execution.md"
-        ],
-        "instructions": [
-          "Include any known gaps or areas needing additional coverage.",
-          "List the major test cases and their purposes."
-        ],
+        "instructions": [],
         "status": "pending"
       },
       {
-        "id": "3f11f6aa-1e22-4be5-aa7d-478387465b48",
-        "path": "/openwiki/workflows/gate-execution.md",
-        "title": "Gate Execution Workflow",
-        "purpose": "Detailed explanation of how gates are executed, including the background job and report generation.",
+        "id": "4d470b81-ea9c-4bbf-93d7-a46954df0518",
+        "path": "/openwiki/architecture/plugin-core.md",
+        "title": "Plugin Core",
+        "purpose": "Reconcile stale or unresolved Claims and update this page from current repository evidence while preserving unaffected accurate content.",
         "seedPaths": [
-          "commands/check.mjs",
-          "core/check.mjs",
-          "core/report.mjs"
+          "core/check.mjs"
         ],
-        "relatedPages": [
-          "/openwiki/architecture/core.md",
-          "/openwiki/quickstart.md",
-          "/openwiki/testing/core-tests.md"
-        ],
-        "instructions": [
-          "Highlight any critical paths or failure modes.",
-          "Outline the steps from gate initiation to report generation."
-        ],
+        "relatedPages": [],
+        "instructions": [],
         "status": "pending"
       },
       {
-        "id": "ed9665c3-50a4-43d5-95ce-1c1bdd4b38ff",
-        "path": "/openwiki/quickstart.md",
-        "title": "Quickstart",
-        "purpose": "Guide to navigate the OpenWiki structure and understand the repository's major systems and workflows.",
+        "id": "9146f502-4fb8-491a-9666-634ebc37031c",
+        "path": "/openwiki/workflows/gates.md",
+        "title": "Gate Workflows",
+        "purpose": "Detail the workflows for adding, configuring, and running code quality gates.",
         "seedPaths": [
           "README.md",
-          "package.json",
-          "plugin.json"
+          "core/config.schema.json"
         ],
         "relatedPages": [
           "/openwiki/architecture/core.md",
-          "/openwiki/testing/core-tests.md",
-          "/openwiki/workflows/gate-execution.md"
+          "/openwiki/quickstart.md"
         ],
-        "instructions": [
-          "Focus on routing readers to the most relevant pages for understanding the repository's architecture and workflows.",
-          "Include links to key architectural and workflow pages."
+        "instructions": [],
+        "status": "pending"
+      },
+      {
+        "id": "ce410f38-8d14-4d38-af43-aa6286f0ddbc",
+        "path": "/openwiki/quickstart.md",
+        "title": "Quickstart",
+        "purpose": "Guide users through setting up and using the Code Quality plugin in their repository.",
+        "seedPaths": [
+          "README.md"
         ],
+        "relatedPages": [
+          "/openwiki/architecture/core.md",
+          "/openwiki/workflows/gates.md"
+        ],
+        "instructions": [],
         "status": "pending"
       }
     ],

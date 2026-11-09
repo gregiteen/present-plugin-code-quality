@@ -66,3 +66,9 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 ## REPORT-BINDING-01 — Each report belongs to its own repository
 
 1. Bind reports to root and revision. 2. Refuse foreign reports. 3. Configure gates for code repositories without them. 4. Run and read missing tiers.
+## REPORT-BINDING-01
+1. Add fixture specs for root ownership, ancestor refusal, explicit state overrides, nested directories, path aliases, linked worktrees, revision changes and missing identity.
+2. Validate ownership in the cached reader before using report paths. Share this validation with human and raw views.
+3. Capture the tested revision before checks start. Verify a revision change during a fixture check.
+4. Add missing configuration guidance through `total-recall code-quality detect --apply`. Verify reads make no changes.
+5. Run in-place `npm test` in the background. Inspect the results and exit code. Record evidence and other repository configuration work in the tracker. Do not commit or push.

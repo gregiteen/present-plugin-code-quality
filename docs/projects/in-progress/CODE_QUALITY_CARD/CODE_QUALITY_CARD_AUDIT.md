@@ -142,3 +142,11 @@ Reviewed [Node process exit and output](https://nodejs.org/api/process.html) and
 ## REPORT-BINDING-01 — Each report belongs to its own repository (2026-11-09)
 
 F18: of 69 registered projects, 15 read a report from another repository (an ancestor `.agent/skills/code-quality/reports/latest.json`, for example ~/github/.agent belongs to ultrachat-ai-powered), 43 have no report, 10 are stale, one failed. Code-quality was switched off in the Total Recall repository during the audit (switched on 2026-11-09 20:31Z).
+## REPORT-BINDING-01 — 2026-11-09
+**Audit Status: Complete.** The operator supplied this item, but the five plan files did not contain it. This section records the supplied scope before implementation.
+- `core/report-data.mjs` trusts `report.repoRoot` for Git reads. A foreign report can claim a clean result for another repository. A missing `gitHead` does not prevent a clean result.
+- `core/report.mjs` has a separate freshness reader. It does not compare revisions. It can print `FRESH` for an old revision and expose foreign raw output.
+- `core/check.mjs` records the revision after checks finish. A revision change during a check can bind results to an untested revision.
+- Missing report guidance starts a checker even when no configuration exists. Use `total-recall code-quality detect --apply` guidance in that case.
+- Baseline: in-place `npm test`, exit 0, 30 passed, zero failed. Shared runtime check reports ready. No repository gate configuration exists in this checkout.
+- Official contracts checked: [Git revision and working tree identity](https://git-scm.com/docs/git-rev-parse), [Node canonical paths](https://nodejs.org/api/fs.html#fsrealpathsyncpath-options). No agent harness integration changes are required.

@@ -102,8 +102,16 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 - [ ] Foreign and ancestor reports refused
 - [ ] Gates configured where required
 - [ ] Missing tiers run and read
+## REPORT-BINDING-01
+- [x] Refuse foreign and ancestor reports across all report views.
+- [x] Bind reports to the tested revision; reject missing identity and detect revision changes.
+- [x] Verify nested directories, path aliases, linked worktrees and explicit state overrides with fixtures.
+- [x] Give `detect --apply` guidance without configuring repositories.
+- [x] Run all specs and record full suite evidence.
+Other repository configuration work: the Metaharness owner was previously listed as needing its own gates (A-007). Its coordinator owns that work. The operator named no additional target repositories. No other repository was inspected or configured for this item.
 
 ## Action Log
+
 
 | Timestamp (UTC) | Agent | Action / files or commands | Result | Evidence |
 | --- | --- | --- | --- | --- |
@@ -125,3 +133,7 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 | 2026-11-07T06:11:09Z | Claude Opus 5.5 (Claude Code, Mac mini) | Added `patternFile` to `grep-forbid` patterns, so a published config can forbid words it must not contain, for Total Recall core P-109. Tests written first and seen failing. Version 0.2.5. | Absent list: the rule reports it did not run and exits 0. Empty list: `CQ-EMPTY-LIST`, exit 1. Terms are literal. Owner suite 30 passed, 0 failed, after restoring dev dependencies with `npm install`. Not committed. |
 | 2026-11-09T18:45Z | Claude Code (Opus 5.5), Mac mini | A-008: dependency restore before gates in `core/check.mjs`; two tests (restore, present, broken lockfile; no lockfile) | `npm test` 32/32 on the Mac mini | `core/check.mjs`, `test/core.test.mjs` |
 - `2026-11-09T21:50Z` — Claude Code (Opus 5.5), Mac mini. REPORT-BINDING-01 added from the Total Recall unused-features audit (core TOTAL_RECALL_LAUNCH_PLAN/evidence/unused-features-2026-11-09.md) and Greg's review. Audit, PRD, architecture, plan and tracker written. No code yet.
+| 2026-11-09T20:43:07Z | Codex | Read all five plan files, report and runner source, local skills and owner CLI help. Ran Total Recall recall, startup check, Git status/root and read-only detector. Read official Git and Node docs. Ran baseline `npm test`. | REPORT-BINDING-01 was absent. Recorded the supplied scope in five-file order. Runtime ready; baseline 30 passed, zero failed, exit 0. This checkout has no gate config. No other repository changed. | `core/report-data.mjs`, `core/report.mjs`, `core/check.mjs`; baseline process 2262 |
+| 2026-11-09T20:47:09Z | Codex | Implemented root validation, shared human freshness, start revision capture and missing config guidance. Added fixture specs. Ran `npm test` and Total Recall Git diff checks. | First run: 29 passed, 9 failed, exit 1. Fixture setup called the development dependency's CLI, which reports `Unknown command: git` under isolated HOME. Changed fixture setup to the existing suite's direct Git fixture pattern. No machine registry or credentials loaded. Diff whitespace check passed. | `test/report-binding.test.mjs`, `test/core.test.mjs`; test process 1839 |
+| 2026-11-09T20:48:43Z | Codex | Ran the full suite after fixture repair. Reviewed source diff and added direct report entry coverage, disabled Git inspection coverage and checker guidance for absent configuration. Removed an unrelated deleted-file freshness change before the final run. | Suite passed 38/38, exit 0, 6.72 seconds before these final refinements. Started final full suite. Existing source inspection limitation: freshness ignores deleted tracked files when stat fails. This is outside root/revision binding and remains unchanged. | Test process 12752; `core/report-data.mjs` freshness stat catch; final test process 48980 |
+| 2026-11-09T20:49:06Z | Codex | Read final full test results and reviewed scoped changes with Total Recall Git diff/status. Marked only REPORT-BINDING-01 items complete. | Final in-place `npm test`: 38 passed, zero failed, zero skipped, exit 0, 3.73 seconds. Whitespace check passed. All test jobs finished and fixtures cleaned. No checker was run against live machine configuration. No other repository was configured. No commit or push. | Test process 48980; `test/report-binding.test.mjs`; `total-recall git diff --check` |
