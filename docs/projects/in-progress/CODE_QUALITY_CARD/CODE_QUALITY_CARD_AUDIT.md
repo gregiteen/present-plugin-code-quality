@@ -119,13 +119,13 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 
 ## Repository state boundary audit — 2026-11-05
 
-**Status: Complete.** Requested as Meta Harness foundation finding A-046. Source inspection covered `core/state.mjs`, `commands/run-core.mjs`, `cli.mjs`, the native host's `skill-config` resolution/writer, and existing fixture tests. Background baseline on `Gregorys-Mac-mini.local`: `node --test test/core.test.mjs`, exit 0, 9 passed, zero failed; raw log `/tmp/code-quality-state-baseline-20261105.log`.
+**Status: Complete.** Requested as Metaharness foundation finding A-046. Source inspection covered `core/state.mjs`, `commands/run-core.mjs`, `cli.mjs`, the native host's `skill-config` resolution/writer, and existing fixture tests. Background baseline on `Gregorys-Mac-mini.local`: `node --test test/core.test.mjs`, exit 0, 9 passed, zero failed; raw log `/tmp/code-quality-state-baseline-20261105.log`.
 
 | ID | Severity | Verified finding | Disposition |
 |---|---|---|---|
 | A-005 | P1 | `stateDir()` walks above repository roots into the user's global skill directory. A repository without state can therefore read or execute another repository's configured gates. Both CLI configuration and the checker consume this resolver. | Stop at the nearest `.git` boundary (directory or worktree file), never implicitly inherit the home global state, and retain only the explicit `TR_CODE_QUALITY_STATE` override. |
 | A-006 | P2 | Supported plugin initialization already passes its native `coreDir`, allowing the host to create missing repository state. Its inferred repository root is currently derived from the unsafe resolver, so initialization can target an ancestor instead. | Verify `total-recall code-quality init --yes --json` through the plugin's native configuration route on an unconfigured fixture, then confirm repository-local SSSS state and projection without executing any gates. |
-| A-007 | P1 | Current read-only `total-recall code-quality detect --json` in the Meta Harness owner proposes full-tier `npm run ssss` from its bare CLI launcher. The installed CLI help distinguishes invocation from validation. The prior owner configuration removed the false gate locally while the detector continued to propose it. | Admit explicit verification script names under `ssss:`, excluding launcher and help/version commands. Verify a fixture containing a launcher, a real validation script and a non-verification action. |
+| A-007 | P1 | Current read-only `total-recall code-quality detect --json` in the Metaharness owner proposes full-tier `npm run ssss` from its bare CLI launcher. The installed CLI help distinguishes invocation from validation. The prior owner configuration removed the false gate locally while the detector continued to propose it. | Admit explicit verification script names under `ssss:`, excluding launcher and help/version commands. Verify a fixture containing a launcher, a real validation script and a non-verification action. |
 
 Current official contract verified 2026-11-05: [Git repository layout](https://git-scm.com/docs/gitrepository-layout.html) documents both a `.git` directory and a `.git` file for linked worktrees/submodules. No provider, credential, deployment or release change is involved. This extends the earlier card-only audit scope solely to repository state resolution and initialization; existing unfinished work remains open.
 
@@ -171,3 +171,15 @@ The manifest points Home and the report panel at separate modules and the root d
 The separate native report panel emits `run-check` and `reload` events, but the current dashboard bridge only provides the owner command runner. The report therefore stays empty and its gate controls have no effect. The real check implementation already has a bounded one-shot process and per-repository lock. The default Home correctly parses structured reports even when the command exits nonzero.
 
 The owner suite reproduced a fresh live lock being taken with `--steal-lock` when the sandbox denies process inspection. PID liveness succeeds and command-line verification fails. The explicit steal branch bypasses the runner's fail-closed policy for an unverifiable holder.
+
+## REPORT-BINDING-01 — Each report belongs to its own repository (2026-11-09)
+
+F18: of 69 registered projects, 15 read a report from another repository (an ancestor `.agent/skills/code-quality/reports/latest.json`, for example ~/github/.agent belongs to ultrachat-ai-powered), 43 have no report, 10 are stale, one failed. Code-quality was switched off in the Total Recall repository during the audit (switched on 2026-11-09 20:31Z).
+## REPORT-BINDING-01 — 2026-11-09
+**Audit Status: Complete.** The operator supplied this item, but the five plan files did not contain it. This section records the supplied scope before implementation.
+- `core/report-data.mjs` trusts `report.repoRoot` for Git reads. A foreign report can claim a clean result for another repository. A missing `gitHead` does not prevent a clean result.
+- `core/report.mjs` has a separate freshness reader. It does not compare revisions. It can print `FRESH` for an old revision and expose foreign raw output.
+- `core/check.mjs` records the revision after checks finish. A revision change during a check can bind results to an untested revision.
+- Missing report guidance starts a checker even when no configuration exists. Use `total-recall code-quality detect --apply` guidance in that case.
+- Baseline: in-place `npm test`, exit 0, 30 passed, zero failed. Shared runtime check reports ready. No repository gate configuration exists in this checkout.
+- Official contracts checked: [Git revision and working tree identity](https://git-scm.com/docs/git-rev-parse), [Node canonical paths](https://nodejs.org/api/fs.html#fsrealpathsyncpath-options). No agent harness integration changes are required.

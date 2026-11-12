@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:7122e44999552f640071bec7206591869bf486c9157ed1666de83a1de6823a8b",
+  "claims": [
+    {
+      "id": "claim_78e28b72eb814fc1908ae7aaac607e51",
+      "statement": "The testing workflow includes core components such as Check Runner, Report Generator, and State Management.",
+      "evidence": [
+        {
+          "resource": "repo://test/core.test.mjs",
+          "version": "repo-file-v1:sha256:b9d5cd621153432ce4f05926a6e0dda0e899dd6a151b635f534899699a9e9139"
+        },
+        {
+          "resource": "repo://test/report-binding.test.mjs",
+          "version": "repo-file-v1:sha256:7d3966ef178b0c7fd6fe1bac76dde519e28d0acf579f477077724dcf1ba64d69"
+        },
+        {
+          "resource": "repo://test/state.test.mjs",
+          "version": "repo-file-v1:sha256:16c70688e1faab77ae780e6fdbd29ac5a923281bfaeca1e085372f4ca8f21eaa"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a0a2086ebfc431d90e9957d7ca90a7a",
+      "statement": "Key testing strategies include one-shot execution, automated dependency restoration, and isolated test environments.",
+      "evidence": [
+        {
+          "resource": "repo://test/core.test.mjs",
+          "version": "repo-file-v1:sha256:b9d5cd621153432ce4f05926a6e0dda0e899dd6a151b635f534899699a9e9139"
+        }
+      ]
+    },
+    {
+      "id": "claim_f2581f984a9c473cbacef4672a038c12",
+      "statement": "The testing process involves test initialization, check execution, and result verification.",
+      "evidence": [
+        {
+          "resource": "repo://test/core.test.mjs",
+          "version": "repo-file-v1:sha256:b9d5cd621153432ce4f05926a6e0dda0e899dd6a151b635f534899699a9e9139"
+        },
+        {
+          "resource": "repo://test/report-binding.test.mjs",
+          "version": "repo-file-v1:sha256:7d3966ef178b0c7fd6fe1bac76dde519e28d0acf579f477077724dcf1ba64d69"
+        }
+      ]
+    },
+    {
+      "id": "claim_f002fe91336643fdb5391d37ade9d1f3",
+      "statement": "Reporting mechanisms include file-based reports and configuration management.",
+      "evidence": [
+        {
+          "resource": "repo://test/report-binding.test.mjs",
+          "version": "repo-file-v1:sha256:7d3966ef178b0c7fd6fe1bac76dde519e28d0acf579f477077724dcf1ba64d69"
+        },
+        {
+          "resource": "repo://test/state.test.mjs",
+          "version": "repo-file-v1:sha256:16c70688e1faab77ae780e6fdbd29ac5a923281bfaeca1e085372f4ca8f21eaa"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-11-10T19:01:06.120Z"
+  }
+}

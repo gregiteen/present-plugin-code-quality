@@ -122,3 +122,10 @@ Use the root design for both owner panels. The manifest advertises the native Ho
 Use the existing checker through a distinct write-scoped `run` operation with validated tier options. Its runner and lock remain authoritative. The report panel uses the existing authenticated `report` read and only runs the checker on an explicit click.
 
 The same liveness protection applies to the manual steal option. Missing process inspection evidence protects a fresh lock until the existing staleness interval elapses.
+
+## REPORT-BINDING-01 — Each report belongs to its own repository
+
+Record repository root and HEAD in each report; `report` refuses a mismatch and stops ancestor lookup at the repository root; `detect --apply` for code repositories without configuration.
+## REPORT-BINDING-01
+The cached reader resolves the expected root from the caller's working tree, independently of the report and state override. Compare canonical absolute paths before reading Git or exposing report findings. Missing root identity and foreign roots fail closed. Git freshness reads use only the expected root. A missing revision gives unknown freshness. A revision mismatch gives stale evidence.
+Human and raw views use the same validation and freshness result as machine and review views. Refused reports expose no findings or raw output. The runner captures `gitHead` before executing checks. The reader then detects revision changes during or after a run. Missing configuration guidance uses the existing detector command. No second configuration writer is added.

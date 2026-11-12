@@ -11,3 +11,8 @@ okf_version: "0.2"
 - [OpenWiki](README.md)
 - [Secrets & API keys](secrets.md)
 - [Skills](skills.md)
+
+# Directories
+
+- [architecture](architecture/)
+- [workflows](workflows/)

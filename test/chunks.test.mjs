@@ -46,7 +46,8 @@ function verifiedStatusFields() {
       checks: [{ id: 'syntax', ok: false, exitCode: 1, durationMs: 10, scanned: 3 }],
       findings: [{ check: 'syntax', file: 'a.mjs', line: 1, code: 'E1', message: 'bad' }], totalFindings: 1,
     }));
-    return Object.keys(buildReportView(file, { inspectGit: false }));
+    // The view refuses a report from another repository; the fixture directory is this report's own.
+    return Object.keys(buildReportView(file, { inspectGit: false, cwd: dir }));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

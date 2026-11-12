@@ -82,3 +82,14 @@ Ship the existing authenticated Home, report panel, root design, and six operati
 The detailed report loads through the owner bridge. It can explicitly run the selected repository's fast or full gates, then read back the real report. A rejected or failed run is distinguishable from a fresh run that found issues.
 
 Refuse a manual steal while a holder is live, foreign, or newly unverifiable. Keep recovery for confirmed stale locks.
+
+## REPORT-BINDING-01 — Each report belongs to its own repository
+
+A report is bound to its repository identity and source revision; a report from another repository is refused; repositories that need gates get repository-owned configuration; missing required tiers are run and read.
+## REPORT-BINDING-01
+- Bind each report to the current repository root and the revision tested when the run starts.
+- Refuse foreign and ancestor reports in machine, review, human and raw views. Explicit state selection must not bypass report ownership.
+- Accept nested directories and canonical path aliases of the same repository. Keep separate repositories and linked worktrees isolated, even at the same revision.
+- Mark changed revisions stale. Missing revision or unreadable Git identity must never produce a clean report.
+- Give `total-recall code-quality detect --apply` guidance when configuration is absent. Report reads must not write configuration or start checks.
+- Use disposable fixtures for all specs. Run the full repository test command. List other repository configuration work in the tracker without changing those repositories.

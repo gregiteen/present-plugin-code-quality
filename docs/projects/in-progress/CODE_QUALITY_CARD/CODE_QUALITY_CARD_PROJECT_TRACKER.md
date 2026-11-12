@@ -73,7 +73,7 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 - [ ] Add `report --review-diagnostics [--json]`.
 - [ ] Test it with passing, failing and stale reports.
 
-## Repository isolation repair (A-005, A-006; Meta Harness A-046)
+## Repository isolation repair (A-005, A-006; Metaharness A-046)
 
 - [x] Complete source audit and focused baseline: 9 passed, zero failed, exit 0 on the Mini.
 - [x] Stop repository state resolution at Git/home boundaries; preserve explicit overrides.
@@ -85,7 +85,7 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 
 - [x] Confirm current detector proposes the bare SSSS CLI launcher.
 - [x] Implement and test explicit verification script discovery.
-- [x] Verify the current Meta Harness proposal through the owning CLI.
+- [x] Verify the current Metaharness proposal through the owning CLI.
 
 ## Code Quality CLI and runtime acceptance — 2026-11-05
 
@@ -104,7 +104,26 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 - [ ] CQ-C08. Host check: confirm the dashboard host handles the card's `run-check` event (the card no longer calls `host.run('check')`) and passes `view` to `code-quality-home`.
 - [ ] CQ-C09. Save the chunk contract and the `check`→`config check` routing finding to Total Recall memory (`total-recall remember`); not possible in a session without a shell.
 
+## Dependency restore before gates (A-008, 2026-11-09)
+
+- [x] A-008: the scheduled disk cleanup removes `node_modules` from repositories idle 7+ days, and gates then failed on imports (Metaharness SSSS gate, 2026-11-09). `core/check.mjs` now installs exactly what the lockfile pins (`npm ci`, `pnpm install --frozen-lockfile`, `yarn install --frozen-lockfile`) when the installed tree is missing or older than the lockfile, records `dependencies` in the report, and fails as infrastructure (exit 2, no gate run) when the install fails. `installDependencies: false` in config opts out.
+- [ ] Sync the bundled copy into Total Recall core and verify through the installed `code-quality-check`.
+
+## REPORT-BINDING-01 — Each report belongs to its own repository
+- [ ] Reports carry repository root and revision
+- [ ] Foreign and ancestor reports refused
+- [ ] Gates configured where required
+- [ ] Missing tiers run and read
+## REPORT-BINDING-01
+- [x] Refuse foreign and ancestor reports across all report views.
+- [x] Bind reports to the tested revision; reject missing identity and detect revision changes.
+- [x] Verify nested directories, path aliases, linked worktrees and explicit state overrides with fixtures.
+- [x] Give `detect --apply` guidance without configuring repositories.
+- [x] Run all specs and record full suite evidence.
+Other repository configuration work: the Metaharness owner was previously listed as needing its own gates (A-007). Its coordinator owns that work. The operator named no additional target repositories. No other repository was inspected or configured for this item.
+
 ## Action Log
+
 
 | Timestamp (UTC) | Agent | Action / files or commands | Result | Evidence |
 | --- | --- | --- | --- | --- |
@@ -139,3 +158,10 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 2026-11-08T23:31Z · Codex · Owner run reached 33/34 after using a temporary npm cache. The remaining lock test proved a fresh live holder could be overridden when process inspection is blocked. The five files now record the repair before changing the lock.
 
 2026-11-08T23:34Z · Codex · CQ-RUN verified. The native report opened with missing state, ran one actual configured syntax gate in a disposable checkout, and rendered the persisted passing gate. The new runner refuses lock override flags. The owner suite passed 34/34 after protecting fresh unverifiable and foreign holders. The installed catalog accepts seven blocks, all seven operations and 17 bindings. The dashboard's project brain routing remains independently owned.
+
+| 2026-11-09T18:45Z | Claude Code (Opus 5.5), Mac mini | A-008: dependency restore before gates in `core/check.mjs`; two tests (restore, present, broken lockfile; no lockfile) | `npm test` 32/32 on the Mac mini | `core/check.mjs`, `test/core.test.mjs` |
+- `2026-11-09T21:50Z` — Claude Code (Opus 5.5), Mac mini. REPORT-BINDING-01 added from the Total Recall unused-features audit (core TOTAL_RECALL_LAUNCH_PLAN/evidence/unused-features-2026-11-09.md) and Greg's review. Audit, PRD, architecture, plan and tracker written. No code yet.
+| 2026-11-09T20:43:07Z | Codex | Read all five plan files, report and runner source, local skills and owner CLI help. Ran Total Recall recall, startup check, Git status/root and read-only detector. Read official Git and Node docs. Ran baseline `npm test`. | REPORT-BINDING-01 was absent. Recorded the supplied scope in five-file order. Runtime ready; baseline 30 passed, zero failed, exit 0. This checkout has no gate config. No other repository changed. | `core/report-data.mjs`, `core/report.mjs`, `core/check.mjs`; baseline process 2262 |
+| 2026-11-09T20:47:09Z | Codex | Implemented root validation, shared human freshness, start revision capture and missing config guidance. Added fixture specs. Ran `npm test` and Total Recall Git diff checks. | First run: 29 passed, 9 failed, exit 1. Fixture setup called the development dependency's CLI, which reports `Unknown command: git` under isolated HOME. Changed fixture setup to the existing suite's direct Git fixture pattern. No machine registry or credentials loaded. Diff whitespace check passed. | `test/report-binding.test.mjs`, `test/core.test.mjs`; test process 1839 |
+| 2026-11-09T20:48:43Z | Codex | Ran the full suite after fixture repair. Reviewed source diff and added direct report entry coverage, disabled Git inspection coverage and checker guidance for absent configuration. Removed an unrelated deleted-file freshness change before the final run. | Suite passed 38/38, exit 0, 6.72 seconds before these final refinements. Started final full suite. Existing source inspection limitation: freshness ignores deleted tracked files when stat fails. This is outside root/revision binding and remains unchanged. | Test process 12752; `core/report-data.mjs` freshness stat catch; final test process 48980 |
+| 2026-11-09T20:49:06Z | Codex | Read final full test results and reviewed scoped changes with Total Recall Git diff/status. Marked only REPORT-BINDING-01 items complete. | Final in-place `npm test`: 38 passed, zero failed, zero skipped, exit 0, 3.73 seconds. Whitespace check passed. All test jobs finished and fixtures cleaned. No checker was run against live machine configuration. No other repository was configured. No commit or push. | Test process 48980; `test/report-binding.test.mjs`; `total-recall git diff --check` |

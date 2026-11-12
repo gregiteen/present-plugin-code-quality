@@ -75,6 +75,43 @@ test('the native run command executes configured gates and rejects lock bypass f
   assert.deepEqual(report.ranChecks, ['syntax']);
 });
 
+test('restores locked dependencies a disk cleanup removed, before any gate runs', () => {
+  makeRepo();
+  fs.mkdirSync(path.join(repo, 'dep'));
+  fs.writeFileSync(path.join(repo, 'dep', 'package.json'), JSON.stringify({ name: 'dep', version: '1.0.0' }));
+  fs.writeFileSync(path.join(repo, 'dep', 'index.js'), 'module.exports = 42;\n');
+  fs.writeFileSync(path.join(repo, 'package.json'), JSON.stringify({ name: 'fixture', version: '1.0.0', dependencies: { dep: 'file:./dep' } }));
+  const lock = spawnSync('npm', ['install', '--package-lock-only', '--no-audit', '--no-fund'], { cwd: repo, encoding: 'utf8', env: { ...process.env, HOME: home } });
+  assert.equal(lock.status, 0, lock.stderr);
+  writeConfig({ checks: [{ id: 'needs-dep', tier: 'fast', cmd: [process.execPath, '-e', "require('dep') === 42 || process.exit(1)"] }] });
+
+  const first = runCheck();
+  assert.equal(first.status, 0, first.stderr);
+  assert.equal(first.report.dependencies.action, 'installed');
+  assert.equal(first.report.dependencies.manager, 'npm');
+  assert.deepEqual(first.report.ranChecks, ['needs-dep']);
+
+  const second = runCheck();
+  assert.equal(second.status, 0, second.stderr);
+  assert.equal(second.report.dependencies.action, 'present');
+
+  fs.rmSync(path.join(repo, 'node_modules'), { recursive: true, force: true });
+  fs.writeFileSync(path.join(repo, 'package-lock.json'), '{ not json');
+  const broken = runCheck();
+  assert.equal(broken.status, 2, broken.stderr);
+  assert.equal(broken.report.dependencies.action, 'failed');
+  assert.equal(broken.report.infrastructureFailure, true);
+  assert.deepEqual(broken.report.ranChecks, []);
+});
+
+test('a repository without a lockfile runs its gates and installs nothing', () => {
+  makeRepo();
+  writeConfig({ checks: [{ id: 'probe', tier: 'fast', cmd: [process.execPath, '-e', 'process.exit(0)'] }] });
+  const run = runCheck();
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(run.report.dependencies.action, 'none');
+});
+
 test('grep findings exit 1; a gate that scans nothing never reports clean', () => {
   makeRepo();
   fs.writeFileSync(path.join(repo, 'bad.mjs'), '// @ts-nocheck\n');
@@ -253,6 +290,7 @@ test('the code-quality command reads the report and refuses what it cannot do', 
   assert.match(outside.stderr, /No code-quality state/);
 
   makeRepo();
+  assert.equal(spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-qm', 'base'], { cwd: repo, env: { ...process.env, HOME: home } }).status, 0);
   writeConfig({ checks: [{ id: 'probe', tier: 'fast', cmd: [process.execPath, '-e', 'process.exit(0)'] }] });
   assert.equal(runCheck().status, 0);
   const report = invoke(repo, 'report', 'count');
