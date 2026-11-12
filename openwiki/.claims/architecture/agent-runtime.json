@@ -1,15 +1,11 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c2a998b18d0b6e2e814507a80a14c1905f446290987c2189c161a79d9a22ea34",
+  "pageVersion": "sha256:d5706e07d0f6d8af30e52262f87b4dc7df210d806110fe3418e7ed4dc40cc752",
   "claims": [
     {
-      "id": "claim_a360844fab5047baa3cfe86deaec9da2",
-      "statement": "The Agent Runtime manages the lifecycle and execution context for agents in the Total Recall platform",
+      "id": "claim_07263a56fb1b406596b67d893799cb34",
+      "statement": "The configuration subsystem provides strongly-typed configuration management, validation, persistence, and inspection capabilities",
       "evidence": [
-        {
-          "resource": "repo://cli.mjs",
-          "version": "repo-file-v1:sha256:75a0acb4fee0574273ae2c20609b7661bab43fd3e7db8b4edb17ed97d677459d"
-        },
         {
           "resource": "repo://core/config.schema.json",
           "version": "repo-file-v1:sha256:d0e975e9216b05f45549b85f7b651149a9bab5648c4ec080a20b94f6380bb041"
@@ -17,58 +13,28 @@
       ]
     },
     {
-      "id": "claim_d556f30ed77c4b29a5e8b52086fc19fb",
-      "statement": "The runtime core components include execution environment, configuration subsystem, command processing, and UI integration",
+      "id": "claim_e64ced850a7f44c4832e4ab6f8b5a987",
+      "statement": "The runtime manages agent lifecycle phases including initialization, execution, and termination",
       "evidence": [
-        {
-          "resource": "repo://cli.mjs",
-          "version": "repo-file-v1:sha256:75a0acb4fee0574273ae2c20609b7661bab43fd3e7db8b4edb17ed97d677459d"
-        },
         {
           "resource": "repo://core/config.schema.json",
           "version": "repo-file-v1:sha256:d0e975e9216b05f45549b85f7b651149a9bab5648c4ec080a20b94f6380bb041"
-        },
-        {
-          "resource": "repo://plugin.json",
-          "version": "repo-file-v1:sha256:3d3c287f9734fc895ecc0ce894ea98c91020a78d6e3aedc0441102f800e1e3e1"
         }
       ]
     },
     {
-      "id": "claim_422b8249aa694d0a9ea74b5322719697",
-      "statement": "The runtime manages agent lifecycle phases of initialization, execution, and termination",
+      "id": "claim_bbed6da62fc642da974a79db716bc517",
+      "statement": "Key integration interfaces include configuration schema, event hooks, and data persistence",
       "evidence": [
-        {
-          "resource": "repo://cli.mjs",
-          "version": "repo-file-v1:sha256:75a0acb4fee0574273ae2c20609b7661bab43fd3e7db8b4edb17ed97d677459d"
-        },
-        {
-          "resource": "repo://plugin.json",
-          "version": "repo-file-v1:sha256:3d3c287f9734fc895ecc0ce894ea98c91020a78d6e3aedc0441102f800e1e3e1"
-        }
-      ]
-    },
-    {
-      "id": "claim_372d9ccc0c5e4f979954dcc6586e77df",
-      "statement": "Key integration interfaces include configuration schema, CLI command interface, UI elements, event hooks, and data persistence",
-      "evidence": [
-        {
-          "resource": "repo://cli.mjs",
-          "version": "repo-file-v1:sha256:75a0acb4fee0574273ae2c20609b7661bab43fd3e7db8b4edb17ed97d677459d"
-        },
         {
           "resource": "repo://core/config.schema.json",
           "version": "repo-file-v1:sha256:d0e975e9216b05f45549b85f7b651149a9bab5648c4ec080a20b94f6380bb041"
-        },
-        {
-          "resource": "repo://plugin.json",
-          "version": "repo-file-v1:sha256:3d3c287f9734fc895ecc0ce894ea98c91020a78d6e3aedc0441102f800e1e3e1"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-12T20:58:41.007Z"
+    "at": "2026-11-12T21:00:59.371Z"
   }
 }

@@ -8,9 +8,14 @@ sources:
     resource: repo://test/core.test.mjs
   - id: openwiki-source-1c5722d2631d26ae9449cdef
     resource: repo://test/report-binding.test.mjs
+  - id: openwiki-source-915bbcdc1ed2441c8f2fc176
+    resource: repo://test/snapshot.test.mjs
   - id: openwiki-source-823a1b25a9cb585677aca9fc
     resource: repo://test/state.test.mjs
 generated: { by: "openwiki/0.7.3", at: "2026-11-10T03:01:51.822Z" }
+verified:
+  - by: openwiki/0.7.3
+    at: 2026-11-12T21:00:59.371Z
 ---
 
 ## Testing Workflow
