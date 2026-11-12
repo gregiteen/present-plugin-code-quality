@@ -138,3 +138,36 @@ Current Mac mini baseline from a disposable copy of the working source (base `3e
 **CQ-B02 (P1)**. `cli.mjs:67–77` resolves the installed host for configuration. `core/check.mjs:670–675` takes machine and repository locks. `plugin.json` has no `capability` declaration. Repository fixture results do not prove clean host install, real target gate coverage or standalone vendoring. Preserve the existing A-005–A-007 boundary and verification detection fixes.
 
 Reviewed [Node process exit and output](https://nodejs.org/api/process.html) and [Git repository layout](https://git-scm.com/docs/gitrepository-layout.html) on November 5.
+
+## SSSS UI chunks and Home audit — 2026-11-08
+
+**Status: Complete (source inspection only).** Scope: `plugin.json`, `package.json`, `cli.mjs`, `commands/*.mjs`, `core/report-data.mjs`, `ui/card.js`, `ui/code-quality-report.mjs`, `ui/DESIGN.md`, `test/card-logic.test.mjs`, this project's documents. Worktree `tr-plugin-code-quality-sssschunks`, base `f29f8a9`, clean.
+
+Limits stated up front: this session has file tools only, no shell. `npm test`, `total-recall code-quality report --json` and the SSSS validator were **not** run. The worktree has no `node_modules`, and no `ui-chunk` schema exists in this worktree or the Total Recall skill tree, so the chunk contract is taken verbatim from the operator task (2026-11-08) and is unverified against an SSSS schema.
+
+Declared operations (`plugin.json` `cli.subcommands`): `report` (read), `snapshot`, `gate`, `config`, `detect`, `init` (write). Composed commands `code-quality-check` and `code-quality-report` are separate verbs. `status.command` is `report`.
+
+Verified public status fields, from `buildReportView` (`core/report-data.mjs:113–136`; the missing/unreadable early returns at `:54–67` carry only `reportFile`, `status`, `reasons`): `reportFile`, `status`, `reasons`, `clean`, `toolchain`, `repoRoot`, `tier`, `gitHead`, `currentHead`, `startedAt`, `finishedAt`, `ageMs`, `durationMs`, `sourceFileCount`, `ranChecks`, `skippedChecks`, `gates`, `totalFindings`, `blockingFindings`, `changedSinceRun`, `findings`, `findingsTruncated`. Gate rows carry `id`, `ok`, `exitCode`, `durationMs`, `scanned`, `spawnError`, `timedOut`, `findings`, or `id`, `skipped`, `tier` (`:73–83`).
+
+| ID | Severity | Verified finding | Evidence | Disposition |
+|---|---|---|---|---|
+| A-008 | P1 | The card reads `status`, `exit_code` and `duration_ms` on gates; the view never emits them. Every gate, including failed ones, renders as "passed", exit 0. Fail-open. | `ui/card.js:501–511` vs `core/report-data.mjs:73–83` | Fix in this workstream |
+| A-009 | P1 | The card's Run button calls `host.run('check', …)`. `check` is not a declared subcommand; `cli.mjs:21,84` routes it to `config check`, so the button validates config instead of running gates (`code-quality-check`, `plugin.json:54`). | `ui/card.js:64` | Fix: emit the report panel's `run-check` contract |
+| A-010 | P2 | The card counts only `severity === 'error'`; the adapter treats every finding that is not a warning or info as blocking. A failed run with unlabelled findings shows "0 Errors". | `ui/card.js:101`, `core/report-data.mjs:71` | Fix: use `blockingFindings` |
+| A-011 | P2 | With no report the card shows three invented gates ("Syntax & Types", "Unit Tests", "Lint & Imports"). Simulated state. | `ui/card.js:512–534` | Fix: render no gates |
+| A-012 | P3 | Card subtitle hardcodes `v0.2.2`; package is `0.2.6`. | `ui/card.js:478`, `package.json:3` | Fix: drop the literal |
+| A-013 | P2 | No `ui.home`, no root `DESIGN.md`, no `ui/chunks/`. Brand colour conflict: `card_face.primary_color` `#06b6d4` vs `branding.color` and `ui/DESIGN.md` `#eab308`. | `plugin.json:65–108,157`, `ui/DESIGN.md:7` | Add Home, root DESIGN.md and chunks; root tokens follow `branding`/`ui/DESIGN.md`. `card_face` left unchanged and recorded. |
+| A-014 | P3 | `test/card-logic.test.mjs:23` asserts `wordmark-badge`, which now exists only as an unused CSS rule after the 2026-11-05 badge removal. | `ui/card.js:163` | Recorded; not changed |
+| A-015 | P2 | Found while repairing: the card's tier buttons and Run label showed the report's tier, while Run used the selected tier, so the label could name a different tier from the one run. Findings showed `rule_id`, which the view never emits (it emits `code`). The empty findings box said "passes clean" for any non-null report, including stale or missing. | `ui/card.js` (pre-repair 87, 488–494, 556, 562) | Fixed in this workstream |
+
+Decisions: Home is a new bespoke panel `code-quality-home` fed by the same status view; the existing card and report panel stay. One chunk per declared subcommand (six). Only `report` produces status data, so only its chunk binds `status:` pointers, and it binds every verified top-level field.
+
+## CQ-RETIRE · Legacy card retirement
+
+The manifest points Home and the report panel at separate modules and the root design. The card module and the older design are referenced only by the card declaration, historical documentation, and legacy tests. The six operation blocks reference the Home or report panel.
+
+### CQ-RUN, 2026-11-08
+
+The separate native report panel emits `run-check` and `reload` events, but the current dashboard bridge only provides the owner command runner. The report therefore stays empty and its gate controls have no effect. The real check implementation already has a bounded one-shot process and per-repository lock. The default Home correctly parses structured reports even when the command exits nonzero.
+
+The owner suite reproduced a fresh live lock being taken with `--steal-lock` when the sandbox denies process inspection. PID liveness succeeds and command-line verification fails. The explicit steal branch bypasses the runner's fail-closed policy for an unverifiable holder.

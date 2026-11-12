@@ -58,6 +58,23 @@ test('passing command and grep gates exit 0 and write a report', () => {
   assert.equal(run.report.totalFindings, 0);
 });
 
+test('the native run command executes configured gates and rejects lock bypass flags', () => {
+  makeRepo();
+  writeConfig({ checks: [{ id: 'syntax', tier: 'fast', cmd: [process.execPath, '--check', 'app.mjs'] }] });
+  const entry = pathToFileURL(path.join(CORE, '..', 'cli.mjs')).href;
+  const invoke = (...args) => spawnSync(process.execPath, ['--input-type=module', '-e',
+    `const { run } = await import(${JSON.stringify(entry)}); await run(['node', 'owner', 'code-quality', ...process.argv.slice(1)])`,
+    'run', ...args, '--json'], { cwd: repo, encoding: 'utf8', env: { ...process.env, HOME: home } });
+  const denied = invoke('--no-global-lock');
+  assert.equal(denied.status, 2);
+  assert.equal(JSON.parse(denied.stdout).ok, false);
+  const result = invoke('--tier', 'fast');
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), { ok: true, exitCode: 0, tier: 'fast' });
+  const report = JSON.parse(fs.readFileSync(path.join(skillDir, 'reports', 'latest.json'), 'utf8'));
+  assert.deepEqual(report.ranChecks, ['syntax']);
+});
+
 test('grep findings exit 1; a gate that scans nothing never reports clean', () => {
   makeRepo();
   fs.writeFileSync(path.join(repo, 'bad.mjs'), '// @ts-nocheck\n');
