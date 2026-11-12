@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "runId": "4f106383-4733-41eb-b66a-d632d35245d7",
+  "mode": "update",
+  "phase": "generating",
+  "startedAt": "2026-11-12T21:00:59.371Z",
+  "language": "en",
+  "languageChanged": false,
+  "requiredRewritePages": [],
+  "initialPages": [
+    "/openwiki/architecture.md",
+    "/openwiki/architecture/agent-runtime.md",
+    "/openwiki/architecture/plugin-core.md",
+    "/openwiki/ide.md",
+    "/openwiki/memory.md",
+    "/openwiki/quickstart.md",
+    "/openwiki/README.md",
+    "/openwiki/secrets.md",
+    "/openwiki/skills.md",
+    "/openwiki/workflows/testing.md"
+  ],
+  "sourceFingerprint": "sha256:fe4bfc218ee6040204c1ba58a61c36a88c24ff3147f380a0ee699917173990f8",
+  "targetGitHead": "d18286b0ebe3d71362328e181a36c7bf87532558",
+  "actor": {
+    "producerActor": "openwiki/0.7.3",
+    "metadataModel": "deepseek/deepseek-chat"
+  },
+  "previousLastUpdate": {
+    "updatedAt": "2026-11-12T21:00:10.459Z",
+    "command": "update",
+    "gitHead": "99bd5f64c246068c4870ad811952777abfd0b881",
+    "model": "deepseek/deepseek-chat",
+    "status": "interrupted",
+    "language": "en"
+  },
+  "baseGitHead": "99bd5f64c246068c4870ad811952777abfd0b881",
+  "beforeContentSnapshot": "b5f100f0280a0f35e5e84e1e071bb3d10dc2294d9a0d41208e0591a3986b5457",
+  "preparedWiki": {
+    "generatedProvenance": [
+      {
+        "page": "/openwiki/README.md",
+        "bodyHash": "8b39ed4143a150b74647c4761d4831c2e117c3d6dc548089d52d458e1cdd8c82"
+      },
+      {
+        "page": "/openwiki/architecture.md",
+        "bodyHash": "cee283aa62f6726e430f91c7c8626356d9993086ec6f52d551c0146ed224013d"
+      },
+      {
+        "page": "/openwiki/architecture/agent-runtime.md",
+        "bodyHash": "2dd056d02ae32c0be216bedc6df091aee17e89d7af51258ee307ddee4b58c281",
+        "generated": {
+          "by": "openwiki/0.7.3",
+          "at": "2026-11-10T19:01:06.120Z"
+        }
+      },
+      {
+        "page": "/openwiki/architecture/plugin-core.md",
+        "bodyHash": "96471e40413855411f8576f5219167ccde2a68d97e5dd6240507c7ccc84e5669",
+        "generated": {
+          "by": "openwiki/0.7.3",
+          "at": "2026-11-07T21:30:52.563Z"
+        }
+      },
+      {
+        "page": "/openwiki/ide.md",
+        "bodyHash": "4bcbd0506c9350e9b149ad43ceb26821b645a38b60190dde96b1a46464c7506c"
+      },
+      {
+        "page": "/openwiki/memory.md",
+        "bodyHash": "24036de2f62b10cd71403cc1c88116f0453213023fc6946bb6b11973a7d1733b"
+      },
+      {
+        "page": "/openwiki/quickstart.md",
+        "bodyHash": "2aa61772f31b7a1e6aa40b7c4c35c39ea1e82c20e37fd5192661c60476e050f9",
+        "generated": {
+          "by": "openwiki/0.7.3",
+          "at": "2026-10-31T00:55:12.846Z"
+        }
+      },
+      {
+        "page": "/openwiki/secrets.md",
+        "bodyHash": "09834e9c14293cb7538454d53e6f62968d8f55a7132c78cf771789815eff0b63"
+      },
+      {
+        "page": "/openwiki/skills.md",
+        "bodyHash": "373f9646917ae5d728b07274e113b0525679ff039b1b7caaed471c1b42754fe2"
+      },
+      {
+        "page": "/openwiki/workflows/testing.md",
+        "bodyHash": "22878a617e42e2b290971f5754e7e98dc6585ac61c9c8854279f544d8ade2ca2",
+        "generated": {
+          "by": "openwiki/0.7.3",
+          "at": "2026-11-10T03:01:51.822Z"
+        }
+      }
+    ]
+  },
+  "plan": {
+    "pages": [
+      {
+        "id": "258e6f7e-aca4-44ad-ae6b-4fe17686220e",
+        "path": "/openwiki/architecture/core.md",
+        "title": "Core Architecture",
+        "purpose": "Overview of the core components including the gate runner, report reader, and config contract.",
+        "seedPaths": [
+          "core/check.mjs",
+          "core/config.schema.json",
+          "core/report.mjs"
+        ],
+        "relatedPages": [
+          "/openwiki/quickstart.md",
+          "/openwiki/workflows/gate-management.md"
+        ],
+        "instructions": [],
+        "status": "skipped"
+      },
+      {
+        "id": "b7acebb6-40af-44db-9860-5d16db7c1f15",
+        "path": "/openwiki/testing/validation.md",
+        "title": "Testing and Validation",
+        "purpose": "Details on testing the plugin, including unit tests and conformance checks.",
+        "seedPaths": [
+          "test/core.test.mjs",
+          "test/snapshot.test.mjs",
+          "test/state.test.mjs"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/core.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      },
+      {
+        "id": "2daaea46-3de0-47d9-a0a6-b15d89405268",
+        "path": "/openwiki/workflows/gate-management.md",
+        "title": "Gate Management",
+        "purpose": "How to add, list, and manage gates in a repository, including configuration and validation.",
+        "seedPaths": [
+          "commands/run-core.mjs",
+          "commands/snapshot.mjs",
+          "core/config.schema.json"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/core.md",
+          "/openwiki/quickstart.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      },
+      {
+        "id": "32345db8-6d7b-49cc-b79f-3ce88c125c68",
+        "path": "/openwiki/quickstart.md",
+        "title": "Quickstart",
+        "purpose": "Get started with the Code Quality plugin, including installation, basic commands, and key workflows.",
+        "seedPaths": [
+          "README.md",
+          "package.json"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/core.md",
+          "/openwiki/workflows/gate-management.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      }
+    ],
+    "deletePages": []
+  }
+}

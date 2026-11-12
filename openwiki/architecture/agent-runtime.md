@@ -5,7 +5,7 @@ description: Implements and manages agent lifecycle, execution, and integration 
 tags: [runtime, agent]
 verified:
   - by: openwiki/0.7.3
-    at: 2026-11-10T19:01:06.120Z
+    at: 2026-11-12T20:58:41.007Z
 sources:
   - id: openwiki-source-6e6e0516c7e2cc93dd718b69
     resource: repo://cli.mjs

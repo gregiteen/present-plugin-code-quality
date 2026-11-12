@@ -11,9 +11,6 @@ sources:
   - id: openwiki-source-823a1b25a9cb585677aca9fc
     resource: repo://test/state.test.mjs
 generated: { by: "openwiki/0.7.3", at: "2026-11-10T03:01:51.822Z" }
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-10T19:01:06.120Z
 ---
 
 ## Testing Workflow

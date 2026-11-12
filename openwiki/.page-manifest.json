@@ -2,32 +2,32 @@
   "schemaVersion": 1,
   "pages": {
     "/openwiki/architecture/agent-runtime.md": {
-      "pageVersion": "sha256:355acf1d03845d09cd2155495bae3946ade68721a734319c63c7af0d9b6d91b6",
+      "pageVersion": "sha256:c2a998b18d0b6e2e814507a80a14c1905f446290987c2189c161a79d9a22ea34",
       "completedBy": "openwiki/0.7.3",
-      "completedRunId": "d2dc8ab9-5b9e-4cb9-9dac-7693a4651dbf",
-      "gitHead": "99bd5f64c246068c4870ad811952777abfd0b881",
-      "sourceFingerprint": "sha256:978f734e97118d19325ccf488ebb2baba829f838d533c3bd594489307284779e"
+      "completedRunId": "e540e391-ff35-40da-b10f-2587a15c7b1d",
+      "gitHead": "d18286b0ebe3d71362328e181a36c7bf87532558",
+      "sourceFingerprint": "sha256:fe4bfc218ee6040204c1ba58a61c36a88c24ff3147f380a0ee699917173990f8"
     },
     "/openwiki/architecture/plugin-core.md": {
-      "pageVersion": "sha256:0ecd62f5abc26681d0e399b9306cfaa355c05b83a4b5ff31d0739a4208f747de",
+      "pageVersion": "sha256:8f95e9de434bd1e232176801da3221802cf6aadb39fc230674270c5426e7f650",
       "completedBy": "openwiki/0.7.3",
-      "completedRunId": "7fa0bc41-e6c3-4bca-95a0-75ec5f971940",
-      "gitHead": "756854d8f1ea9063ecf913ac295076cc32071a25",
-      "sourceFingerprint": "sha256:19c438186869ea92290f1a7f61a18969984ef1477f480fc7a51ebf7f86455bd3"
+      "completedRunId": "e540e391-ff35-40da-b10f-2587a15c7b1d",
+      "gitHead": "d18286b0ebe3d71362328e181a36c7bf87532558",
+      "sourceFingerprint": "sha256:fe4bfc218ee6040204c1ba58a61c36a88c24ff3147f380a0ee699917173990f8"
     },
     "/openwiki/quickstart.md": {
+      "gitHead": "99bd5f64c246068c4870ad811952777abfd0b881",
+      "sourceFingerprint": "sha256:978f734e97118d19325ccf488ebb2baba829f838d533c3bd594489307284779e",
       "pageVersion": "sha256:d507f13f59a1e5aefc2778bb292f531628b2fb4b8686fdad6882168da7538789",
       "completedBy": "openwiki/0.7.3",
-      "completedRunId": "d2dc8ab9-5b9e-4cb9-9dac-7693a4651dbf",
-      "gitHead": "99bd5f64c246068c4870ad811952777abfd0b881",
-      "sourceFingerprint": "sha256:978f734e97118d19325ccf488ebb2baba829f838d533c3bd594489307284779e"
+      "completedRunId": "d2dc8ab9-5b9e-4cb9-9dac-7693a4651dbf"
     },
     "/openwiki/workflows/testing.md": {
+      "gitHead": "99bd5f64c246068c4870ad811952777abfd0b881",
+      "sourceFingerprint": "sha256:978f734e97118d19325ccf488ebb2baba829f838d533c3bd594489307284779e",
       "pageVersion": "sha256:7122e44999552f640071bec7206591869bf486c9157ed1666de83a1de6823a8b",
       "completedBy": "openwiki/0.7.3",
-      "completedRunId": "d2dc8ab9-5b9e-4cb9-9dac-7693a4651dbf",
-      "gitHead": "99bd5f64c246068c4870ad811952777abfd0b881",
-      "sourceFingerprint": "sha256:978f734e97118d19325ccf488ebb2baba829f838d533c3bd594489307284779e"
+      "completedRunId": "d2dc8ab9-5b9e-4cb9-9dac-7693a4651dbf"
     }
   }
 }
