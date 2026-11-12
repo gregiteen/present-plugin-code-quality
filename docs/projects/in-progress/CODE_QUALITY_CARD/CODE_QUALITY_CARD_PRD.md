@@ -65,6 +65,24 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 
 **CQ-R2 (CQ-B02).** A repository must initialize its own validated configuration, execute its declared checks once under the local and machine ownership guards, and produce observed coverage and current source identity. The card shows the same verdict and separately identifies missing or stale evidence.
 
+## SSSS UI chunks and Home — 2026-11-08
+
+- **CQ-R3 (A-013).** `plugin.json` declares `ui.home` naming one panel element. That panel is bespoke, renders only the status view printed by `code-quality report --json`, never renders passing without a `clean` view, and offers the existing `run-check` and `reload` events.
+- **CQ-R4 (A-013).** A root `DESIGN.md` carries YAML design tokens for the plugin's own brand. The existing `ui/DESIGN.md`, card and report panel stay.
+- **CQ-R5.** One hand-authored `ui/chunks/<id>.md` per declared subcommand. Frontmatter: `schema_version: 1`, `type: ui-chunk:chunk`, `plugin: code-quality`, `id`, `title`, `description`, non-empty `intents`, `surfaces: [page]`, quoted ISO `created` and `updated`, `operations` naming exact declared subcommands, optional `data` as `status:/<JSON pointer>`, and `panel` naming an exact declared element id. Body is one fenced `html` block. CSS may bind only `--color-*` properties; markup may carry `data-design-component`.
+- **CQ-R6.** Across the chunks, every verified top-level status field (audit 2026-11-08) is bound, and no pointer names a field the adapter does not emit.
+- **CQ-R7.** The package `files` list ships the root `DESIGN.md` and the chunks.
+- **CQ-R8 (A-008–A-012).** The card renders gate results from the fields the adapter emits, runs gates through the `code-quality-check` contract, counts blocking findings from `blockingFindings`, shows no invented gates and no stale version literal.
+- Out of scope: commits, pushes, publish, deploys, provider calls, runtime configuration, `card_face` colours.
+
+## CQ-RETIRE · Legacy card retirement
+
+Ship the existing authenticated Home, report panel, root design, and six operation blocks as the Code Quality package interfaces.
+
+The detailed report loads through the owner bridge. It can explicitly run the selected repository's fast or full gates, then read back the real report. A rejected or failed run is distinguishable from a fresh run that found issues.
+
+Refuse a manual steal while a holder is live, foreign, or newly unverifiable. Keep recovery for confirmed stale locks.
+
 ## REPORT-BINDING-01 — Each report belongs to its own repository
 
 A report is bound to its repository identity and source revision; a report from another repository is refused; repositories that need gates get repository-owned configuration; missing required tiers are run and read.

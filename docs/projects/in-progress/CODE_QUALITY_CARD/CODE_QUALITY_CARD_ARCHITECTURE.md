@@ -103,6 +103,26 @@ Initialization continues through the existing native `runSkillConfig` route with
 
 Keep configuration in the host's scoped SSSS writer, execution in the single plugin runner and display in the cached report reader. Normalize machine output at the CLI boundary while retaining existing positional clients. Gate coverage, diagnostic severity, data freshness and final exit are independent fields. The card and reviewer consume the owner report.
 
+## SSSS UI chunks and Home — 2026-11-08
+
+**Home panel.** `ui/home.mjs` defines `<code-quality-home>` and is declared as `ui.elements[]` id `code-quality-home`, kind `panel`; `ui.home` is `"code-quality-home"`. Input is the `view` prop: the JSON from `code-quality report --json` (`buildReportView`). It computes nothing; absent or malformed view renders "No report data". Sections, each tagged `data-design-component`: verdict (status label, reasons), freshness (revision at run vs now, finished, age, changed files), coverage (tier, ran, skipped, source files), gate strip (one cell per gate row, result from `ok`/`skipped`/`spawnError`/`timedOut`), findings summary (`totalFindings`, `blockingFindings`, first findings), and an operations index listing the six declared subcommands with their declared effect and exact command. Actions are the report panel's events: `run-check` `{ command: 'code-quality-check', args: ['--tier', t] }` and `reload` `{ command: 'code-quality-report', args: ['json'] }`. Write subcommands are shown as commands, never fired from Home. Styling uses `--color-*` custom properties named in the root `DESIGN.md`, with literal fallbacks equal to those tokens.
+
+**Root DESIGN.md.** YAML frontmatter `tokens:` with `color-*`, `font-*`, `radius-*`, `space-*` keys. Values follow `branding.color` and `ui/DESIGN.md` (`#eab308` primary). `ui/DESIGN.md` is kept unchanged.
+
+**Chunks.** `ui/chunks/{report,snapshot,gate,config,detect,init}.md`. Frontmatter uses JSON-compatible YAML flow values so the owner test parses it without a YAML dependency. `operations` is a one-element list with the subcommand name. `report` binds `data` to every verified top-level field and mounts on `panel: code-quality-report` (the panel that already renders that view); the five write subcommands carry no `data` (their output is not part of status) and mount on `panel: code-quality-home`. Body: one fenced `html` block, a `<section data-design-component=…>` with optional `<style>` using only `var(--color-*)`. Fields in the report chunk are marked with `data-field="status:/…"` matching its `data` list.
+
+**Card repair.** `ui/card.js` maps gate rows from `ok`/`skipped`/`spawnError`/`timedOut`/`exitCode`/`durationMs`, takes blocking count from `blockingFindings`, shows the adapter `status` label, dispatches `run-check` instead of `host.run('check')`, drops placeholder gates and the version literal.
+
+**Verification.** `test/chunks.test.mjs` checks: manifest `ui.home` resolves to a panel element whose module exists; six chunks exist, one per subcommand; required frontmatter keys and values; `operations` ⊆ declared subcommands; `panel` ⊆ declared element ids; every `data` pointer is a top-level key produced by `buildReportView` on a real fixture report; the union of report pointers equals the verified field set; one fenced `html` block; CSS custom properties are only `--color-*`; root `DESIGN.md` tokens include every `--color-*` used; `package.json` `files` ships `DESIGN.md`. `test/card-logic.test.mjs` gains source assertions for A-008–A-012.
+
+## CQ-RETIRE · Legacy card retirement
+
+Use the root design for both owner panels. The manifest advertises the native Home and report panel for Auth sessions. The card-only module and design can be removed from the package.
+
+Use the existing checker through a distinct write-scoped `run` operation with validated tier options. Its runner and lock remain authoritative. The report panel uses the existing authenticated `report` read and only runs the checker on an explicit click.
+
+The same liveness protection applies to the manual steal option. Missing process inspection evidence protects a fresh lock until the existing staleness interval elapses.
+
 ## REPORT-BINDING-01 — Each report belongs to its own repository
 
 Record repository root and HEAD in each report; `report` refuses a mismatch and stops ancestor lookup at the repository root; `detect --apply` for code repositories without configuration.

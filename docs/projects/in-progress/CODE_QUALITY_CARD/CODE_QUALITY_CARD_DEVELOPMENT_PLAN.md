@@ -63,6 +63,26 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 2. Verify clean, failing, missing, stale, truncated-output and spawn-failure reports on the Mac mini, including nested repository/worktree isolation. Reproduce with the same CLI dispatch the host uses.
 3. Run a one-shot background gate in an isolated checkout, verify lock cleanup and compare the card with the resulting report.
 
+## SSSS UI chunks and Home — 2026-11-08
+
+1. Write `test/chunks.test.mjs` and the new card assertions first (CQ-R3–R8).
+2. Hand-author root `DESIGN.md` tokens.
+3. Hand-author `ui/home.mjs`; declare it in `plugin.json` `ui.elements` and set `ui.home`.
+4. Hand-author six chunks, one file at a time: `report`, `snapshot`, `gate`, `config`, `detect`, `init`.
+5. Repair `ui/card.js` (A-008–A-012).
+6. Add `DESIGN.md` to `package.json` `files`.
+7. On the Mac mini, in this worktree: `npm install` (dev dependencies are absent here), `npm test`, then `total-recall code-quality report --json` and an SSSS chunk validation once the schema is available. Record raw results. Not run in the authoring session (no shell tool).
+
+## CQ-RETIRE · Legacy card retirement
+
+Remove the card registration, unused module and design, and tests that require the retired interface. Run the owner tests and candidate manifest and Home recorder. Check the offline package contents.
+
+### CQ-RUN
+
+Expose the existing checker through the owner command, bind the native report buttons and add its SSSS workflow. Exercise the real check and persisted report in a disposable repository, then run the owner suite and installed block validation.
+
+Protect fresh unverifiable locks in the manual steal path and exercise the existing live-holder regression test.
+
 ## REPORT-BINDING-01 — Each report belongs to its own repository
 
 1. Bind reports to root and revision. 2. Refuse foreign reports. 3. Configure gates for code repositories without them. 4. Run and read missing tiers.

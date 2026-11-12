@@ -92,6 +92,18 @@ Origin: `total-recall/docs/projects/archived/consolidated-into-total-recall-laun
 - [x] CQ-B01. Reconcile `report --json` with `report json` and the transferred review-diagnostics contract. Check both output and exit for passing, failing, stale, missing and malformed reports.
 - [ ] CQ-B02. Prove configuration, real check execution and cached report consumption through an installed owner on the Mac mini. Verify lock release and source/coverage evidence before card acceptance.
 
+## SSSS UI chunks and Home — 2026-11-08
+
+- [x] CQ-C01. Tests first: `test/chunks.test.mjs`, card assertions for A-008–A-012. Written, **not run**.
+- [x] CQ-C02. Root `DESIGN.md` with YAML tokens.
+- [x] CQ-C03. `ui/home.mjs` panel, declared in `plugin.json`; `ui.home` names it.
+- [x] CQ-C04. Six chunks under `ui/chunks/`, one per declared subcommand.
+- [x] CQ-C05. Card repair A-008–A-012, plus A-015.
+- [x] CQ-C06. Package `files` ships `DESIGN.md` (`ui/` already ships Home and chunks).
+- [ ] CQ-C07. Mac mini: `npm install`, `npm test`, `code-quality report --json`, SSSS chunk validation against the real `ui-chunk` schema. Record raw results.
+- [ ] CQ-C08. Host check: confirm the dashboard host handles the card's `run-check` event (the card no longer calls `host.run('check')`) and passes `view` to `code-quality-home`.
+- [ ] CQ-C09. Save the chunk contract and the `check`→`config check` routing finding to Total Recall memory (`total-recall remember`); not possible in a session without a shell.
+
 ## Dependency restore before gates (A-008, 2026-11-09)
 
 - [x] A-008: the scheduled disk cleanup removes `node_modules` from repositories idle 7+ days, and gates then failed on imports (Metaharness SSSS gate, 2026-11-09). `core/check.mjs` now installs exactly what the lockfile pins (`npm ci`, `pnpm install --frozen-lockfile`, `yarn install --frozen-lockfile`) when the installed tree is missing or older than the lockfile, records `dependencies` in the report, and fails as infrastructure (exit 2, no gate run) when the install fails. `installDependencies: false` in config opts out.
@@ -131,6 +143,22 @@ Other repository configuration work: the Metaharness owner was previously listed
 | 2026-11-05T22:29:09Z | Codex | Audited the current plugin backend and CLI, ran the owner suite on the Mac mini, and updated the five project documents in order | 26 Node tests passed, exit 0. Runtime acceptance remains open. | [Audit](CODE_QUALITY_CARD_AUDIT.md) |
 | 2026-11-05T23:48:21Z | Codex | Implemented both cached JSON forms and review diagnostics. Exercise missing, failed, stale, malformed and clean gate reports without writes from the reader. | Code Quality 0.2.4, disposable Mac mini `npm test` exit 0. 27 tests passed. Installed lock and application acceptance remain open. | `core/report-data.mjs`, `test/core.test.mjs` |
 | 2026-11-07T06:11:09Z | Claude Opus 5.5 (Claude Code, Mac mini) | Added `patternFile` to `grep-forbid` patterns, so a published config can forbid words it must not contain, for Total Recall core P-109. Tests written first and seen failing. Version 0.2.5. | Absent list: the rule reports it did not run and exits 0. Empty list: `CQ-EMPTY-LIST`, exit 1. Terms are literal. Owner suite 30 passed, 0 failed, after restoring dev dependencies with `npm install`. Not committed. |
+| 2026-11-08 | Claude Opus 5.5 (Claude Code, worktree `tr-plugin-code-quality-sssschunks`) | Audited manifest, CLI, report adapter, card and panel; recorded A-008–A-015 and CQ-R3–R8 in five-file order; then hand-authored `test/chunks.test.mjs`, card assertions, root `DESIGN.md`, `ui/home.mjs`, six `ui/chunks/*.md`, card repair, `plugin.json` `ui.home` and Home element, `package.json` `files`. | Files written. **No test or CLI was run**: the session had file tools only and no shell; the worktree has no `node_modules`; the SSSS `ui-chunk` schema was not available locally, so the chunk contract follows the operator's task text. No commit, push, publish, deploy, provider call or runtime config change. | This entry; CQ-C07–C09 open |
+
+## CQ-RETIRE · Legacy card retirement
+
+- [x] Retire the card and verify the existing Home, report panel, and package.
+
+2026-11-08 · Codex · CQ-RETIRE. All 33 owner tests and 14 candidate manifest and Home checks passed. The offline package includes both native panels, the root design, and six operation blocks.
+
+2026-11-08T23:22Z · Codex · The authenticated report returned a real stale report with no blocking findings and five changed source files. The fast tier skipped the remote test. Gate list refused a project-specific read without an initialized project brain. Fresh full gate and browser project gate list remain open. Six page blocks cover 6/6 operations and 17 bindings.
+
+2026-11-08T23:25Z · Codex · CQ-RUN audited and planned in all five owner files before source edits. The detailed report's legacy event controls have no bridge handlers.
+
+2026-11-08T23:31Z · Codex · Owner run reached 33/34 after using a temporary npm cache. The remaining lock test proved a fresh live holder could be overridden when process inspection is blocked. The five files now record the repair before changing the lock.
+
+2026-11-08T23:34Z · Codex · CQ-RUN verified. The native report opened with missing state, ran one actual configured syntax gate in a disposable checkout, and rendered the persisted passing gate. The new runner refuses lock override flags. The owner suite passed 34/34 after protecting fresh unverifiable and foreign holders. The installed catalog accepts seven blocks, all seven operations and 17 bindings. The dashboard's project brain routing remains independently owned.
+
 | 2026-11-09T18:45Z | Claude Code (Opus 5.5), Mac mini | A-008: dependency restore before gates in `core/check.mjs`; two tests (restore, present, broken lockfile; no lockfile) | `npm test` 32/32 on the Mac mini | `core/check.mjs`, `test/core.test.mjs` |
 - `2026-11-09T21:50Z` — Claude Code (Opus 5.5), Mac mini. REPORT-BINDING-01 added from the Total Recall unused-features audit (core TOTAL_RECALL_LAUNCH_PLAN/evidence/unused-features-2026-11-09.md) and Greg's review. Audit, PRD, architecture, plan and tracker written. No code yet.
 | 2026-11-09T20:43:07Z | Codex | Read all five plan files, report and runner source, local skills and owner CLI help. Ran Total Recall recall, startup check, Git status/root and read-only detector. Read official Git and Node docs. Ran baseline `npm test`. | REPORT-BINDING-01 was absent. Recorded the supplied scope in five-file order. Runtime ready; baseline 30 passed, zero failed, exit 0. This checkout has no gate config. No other repository changed. | `core/report-data.mjs`, `core/report.mjs`, `core/check.mjs`; baseline process 2262 |
