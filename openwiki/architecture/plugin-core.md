@@ -3,9 +3,6 @@ type: plugin architecture
 title: Plugin Core Architecture  
 description: Core components and mechanisms of the code quality plugin
 tags: [plugin, architecture, code quality]
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-07T21:30:52.563Z
 sources:
   - id: openwiki-source-1d1d8c47c1b202de9562f6cc
     resource: repo://core/check.mjs
@@ -14,6 +11,9 @@ sources:
   - id: openwiki-source-012ab244335a711a53107739
     resource: repo://core/report.mjs
 generated: { by: "openwiki/0.7.3", at: "2026-11-07T21:30:52.563Z" }
+verified:
+  - by: openwiki/0.7.3
+    at: 2026-11-07T21:30:52.563Z
 ---
 
 ## Overview
