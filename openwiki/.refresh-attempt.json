@@ -1,12 +1,12 @@
 {
-  "startedAt": "2026-11-12T21:41:26.886Z",
-  "completedAt": "2026-11-12T21:46:07.611Z",
-  "sourceCommit": "06e693eeb34a99d03a0d849a0b7fb3c78dc0140f",
-  "action": "partial",
+  "startedAt": "2026-11-13T00:31:39.306Z",
+  "completedAt": "2026-11-13T00:33:34.241Z",
+  "sourceCommit": "f2e716b35545eaf4bdce2292df8ff9c8da5c5796",
+  "action": "refreshed",
   "mode": "update",
   "exitCode": 0,
   "signal": null,
   "error": "",
-  "stdout": "Ingesting from LangSmith…\nLangSmith is not configured for this repository.\nResuming repository wiki planning\nDocumenting page 1 of 4 · /openwiki/architecture/agent-runtime.md\nDocumenting page 2 of 4 · /openwiki/architecture/plugin-core.md\nDocumenting page 3 of 4 · /openwiki/workflows/testing.md\nDocumenting page 4 of 4 · /openwiki/quickstart.md\n/openwiki/quickstart.md was restored after its worker exited without submitting. It was skipped for this update and will be reconsidered on the next update.\nFinalizing repository wiki\n6 OpenWiki page(s) still carry code-derived frontmatter (openwiki_generated: true) and await enrichment on a later run: architecture.md, ide.md, memory.md, README.md, secrets.md, skills.md\n6 OpenWiki page(s) have no description yet, so their index link shows none: architecture.md, ide.md, memory.md, README.md, secrets.md, skills.md\n",
+  "stdout": "Ingesting from LangSmith…\nLangSmith is not configured for this repository.\nResuming repository wiki planning\nDocumenting page 1 of 3 · /openwiki/architecture/plugin-core.md\nDocumenting page 2 of 3 · /openwiki/workflows/testing.md\nDocumenting page 3 of 3 · /openwiki/quickstart.md\nFinalizing repository wiki\n6 OpenWiki page(s) still carry code-derived frontmatter (openwiki_generated: true) and await enrichment on a later run: architecture.md, ide.md, memory.md, README.md, secrets.md, skills.md\n6 OpenWiki page(s) have no description yet, so their index link shows none: architecture.md, ide.md, memory.md, README.md, secrets.md, skills.md\n",
   "stderr": ""
 }

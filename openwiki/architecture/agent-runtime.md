@@ -5,10 +5,16 @@ description: Implements and manages agent lifecycle, execution, and integration 
 tags: [runtime, agent]
 verified:
   - by: openwiki/0.7.3
-    at: 2026-11-12T21:00:59.371Z
+    at: 2026-11-12T22:32:11.884Z
 sources:
+  - id: openwiki-source-6e6e0516c7e2cc93dd718b69
+    resource: repo://cli.mjs
+  - id: openwiki-source-e79fc5138539ff27b6baa546
+    resource: repo://commands/run-core.mjs
   - id: openwiki-source-4639a01ffe2751b4aef4b2d3
     resource: repo://core/config.schema.json
+  - id: openwiki-source-1652c3049ac5c13c5ec98598
+    resource: repo://core/state.mjs
 generated: { by: "openwiki/0.7.3", at: "2026-11-10T19:01:06.120Z" }
 ---
 

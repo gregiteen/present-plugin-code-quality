@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d5706e07d0f6d8af30e52262f87b4dc7df210d806110fe3418e7ed4dc40cc752",
+  "pageVersion": "sha256:e69ca7017d04b1fbd96d6c0411965398ce9b1d1284875a89b90996b29748a88d",
   "claims": [
     {
       "id": "claim_07263a56fb1b406596b67d893799cb34",
@@ -31,10 +31,54 @@
           "version": "repo-file-v1:sha256:d0e975e9216b05f45549b85f7b651149a9bab5648c4ec080a20b94f6380bb041"
         }
       ]
+    },
+    {
+      "id": "claim_9a4e17a541b8481abec68ff266ebd7c1",
+      "statement": "Agents are initialized through the CLI and require a valid state directory to proceed.",
+      "evidence": [
+        {
+          "resource": "repo://cli.mjs#L40-L82",
+          "version": "repo-lines-v1:sha256:f9ed5fa0b95d49e2873f011ff9263b7f24b4584d6ecc18e0adba0ff5991ea4ce:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5MDEyNDdkODcxODQ5YjM4ZDNmNjQxZTUxYzYzNDM0ZGUyYWFmMGRlOTJjOWZkNDgwYWFlMThlNWZmMzIzYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkMzdlNjEwM2UwNDE0OGExZTRhNTVhZDEyYzE2YTFlZjJhYjRjMDlkODVjODU0NmRjM2NkNDFlN2Y0ZmNjMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5ZjFiZmNiZGUyMzdhMTIxNDEyMDUyNDRhOWNhNDAzM2I4OGVkYzAwNTlmNmQ1YzAzM2U0MTcxMmRhYTEyMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3YzU1ZWJiOTRmN2EzYzY2MTllOTg5NDAwNjk0MmNjNjdjYTgzOTZhNTUwMzgzYzVhNjg1NzMxNmQ2NTIzOTQifQ"
+        },
+        {
+          "resource": "repo://core/state.mjs#L1-L28",
+          "version": "repo-lines-v1:sha256:abfe609332305718533e10de4ff653abe1dedecf11c3e40d4876fe6260b12f89:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b6d62fab5efd49a191a80ceee90002da",
+      "statement": "Core scripts are executed via `runCore`, which validates the state directory before proceeding.",
+      "evidence": [
+        {
+          "resource": "repo://commands/run-core.mjs#L1-L29",
+          "version": "repo-lines-v1:sha256:f11c2dd61ecbb85c388d511ff80aaa4c9702d459306514a1571372dbfedf6dd7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f536138095354e78a2bfe8d775e44832",
+      "statement": "The state directory is determined by environment variables or the nearest repository, ensuring isolation and correct configuration loading.",
+      "evidence": [
+        {
+          "resource": "repo://core/state.mjs#L1-L28",
+          "version": "repo-lines-v1:sha256:abfe609332305718533e10de4ff653abe1dedecf11c3e40d4876fe6260b12f89:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_abca4d630e6142219181ebc6146a497a",
+      "statement": "Agents handle errors and enforce valid input (e.g., tier values).",
+      "evidence": [
+        {
+          "resource": "repo://cli.mjs#L40-L82",
+          "version": "repo-lines-v1:sha256:f9ed5fa0b95d49e2873f011ff9263b7f24b4584d6ecc18e0adba0ff5991ea4ce:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5MDEyNDdkODcxODQ5YjM4ZDNmNjQxZTUxYzYzNDM0ZGUyYWFmMGRlOTJjOWZkNDgwYWFlMThlNWZmMzIzYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkMzdlNjEwM2UwNDE0OGExZTRhNTVhZDEyYzE2YTFlZjJhYjRjMDlkODVjODU0NmRjM2NkNDFlN2Y0ZmNjMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5ZjFiZmNiZGUyMzdhMTIxNDEyMDUyNDRhOWNhNDAzM2I4OGVkYzAwNTlmNmQ1YzAzM2U0MTcxMmRhYTEyMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3YzU1ZWJiOTRmN2EzYzY2MTllOTg5NDAwNjk0MmNjNjdjYTgzOTZhNTUwMzgzYzVhNjg1NzMxNmQ2NTIzOTQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-12T21:00:59.371Z"
+    "at": "2026-11-12T22:32:11.884Z"
   }
 }
