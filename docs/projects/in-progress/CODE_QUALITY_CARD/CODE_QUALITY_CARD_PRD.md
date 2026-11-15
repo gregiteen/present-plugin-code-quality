@@ -93,3 +93,7 @@ A report is bound to its repository identity and source revision; a report from 
 - Mark changed revisions stale. Missing revision or unreadable Git identity must never produce a clean report.
 - Give `total-recall code-quality detect --apply` guidance when configuration is absent. Report reads must not write configuration or start checks.
 - Use disposable fixtures for all specs. Run the full repository test command. List other repository configuration work in the tracker without changing those repositories.
+
+## CQ-DEPS requirements (2026-11-15)
+
+Reuse core ensureDependencies for all enabled dependency readiness, retaining the report action contract. Fail clearly before any gate on unavailable/invalid host or failed readiness. Resolve the executing host generically, including child entry points. Preserve explicit installDependencies:false, running-package protection, authored files, lockfiles and keepAsFound. Prove real missing-tree npm install plus a dependency-consuming gate; prove stale actual installed versions despite current npm metadata, missing packages, preservation of a running host, and no install for a matching tree. Focused Mini tests and bounded commits only.

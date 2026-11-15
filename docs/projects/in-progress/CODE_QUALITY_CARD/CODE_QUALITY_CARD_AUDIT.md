@@ -183,3 +183,9 @@ F18: of 69 registered projects, 15 read a report from another repository (an anc
 - Missing report guidance starts a checker even when no configuration exists. Use `total-recall code-quality detect --apply` guidance in that case.
 - Baseline: in-place `npm test`, exit 0, 30 passed, zero failed. Shared runtime check reports ready. No repository gate configuration exists in this checkout.
 - Official contracts checked: [Git revision and working tree identity](https://git-scm.com/docs/git-rev-parse), [Node canonical paths](https://nodejs.org/api/fs.html#fsrealpathsyncpath-options). No agent harness integration changes are required.
+
+## CQ-DEPS — Shared dependency readiness audit (2026-11-15)
+
+Audit Status: Complete. Baseline on Gregorys-Mac-mini.local: background `node --test test/core.test.mjs`, 17 passed, zero failures, exit 0 (`/tmp/cq-readiness-baseline.log`). `core/check.mjs` still trusts npm marker mtimes and owns a second installer; it can miss actual version drift and run destructive npm ci against the running host. Core `src/core/ensure-dependencies.mjs` is the existing actual-tree/running-package owner. The plugin already resolves its host from native CLI argv and `TR_PACKAGE_ROOT`; run-core must carry this binding into its child. Unrelated source checkout package and OpenWiki dirt remains outside this owned worktree.
+
+Official npm install documentation checked 2026-11-15: https://docs.npmjs.com/cli/v12/commands/npm-install/ distinguishes lock-only changes from an installed tree; npm ci replaces node_modules (https://docs.npmjs.com/cli/npm-ci/). Scope is owner reuse, generic host binding and meaningful disposable regressions. Core changes, full gates, integration and publication belong to the parent.

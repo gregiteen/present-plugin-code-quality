@@ -6,6 +6,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildReportView } from '../core/report-data.mjs';
+import { hostRoot } from '../core/host.mjs';
 
 const CORE = fileURLToPath(new URL('../core/', import.meta.url));
 const CLI = new URL('../cli.mjs', import.meta.url).href;
@@ -201,7 +202,7 @@ test('the runner records the revision before a check moves HEAD', t => {
     version: 3, toolchain: 'javascript', globalLock: false,
     checks: [{ id: 'move-head', cmd: ['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '--allow-empty', '-qm', 'during check'] }],
   }));
-  const result = spawnSync(process.execPath, [path.join(CORE, 'check.mjs')], { cwd: repo, env: f.env, encoding: 'utf8', timeout: 30_000 });
+  const result = spawnSync(process.execPath, [path.join(CORE, 'check.mjs')], { cwd: repo, env: { ...f.env, TR_PACKAGE_ROOT: hostRoot() }, encoding: 'utf8', timeout: 30_000 });
   assert.equal(result.status, 0, result.stderr);
   const file = path.join(f.stateAt(repo), 'reports', 'latest.json');
   assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).gitHead, before);

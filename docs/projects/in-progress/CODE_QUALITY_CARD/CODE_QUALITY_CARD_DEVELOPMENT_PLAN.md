@@ -92,3 +92,10 @@ Protect fresh unverifiable locks in the manual steal path and exercise the exist
 3. Capture the tested revision before checks start. Verify a revision change during a fixture check.
 4. Add missing configuration guidance through `total-recall code-quality detect --apply`. Verify reads make no changes.
 5. Run in-place `npm test` in the background. Inspect the results and exit code. Record evidence and other repository configuration work in the tracker. Do not commit or push.
+
+## CQ-DEPS bounded execution (2026-11-15)
+
+1. Record baseline and source audit in the existing five files before implementation.
+2. Add generic host binding, propagate it through run-core, replace private dependency readiness with the shared owner adapter.
+3. Extend focused tests for real missing-tree install/run, actual version drift and missing packages, host unavailable, running-package preservation and lock/authored-file integrity.
+4. Run only focused background tests on the Mini, inspect actual output, clean owned fixtures/processes, review and commit the bounded owner change. Parent owns integration, full gates and publication.

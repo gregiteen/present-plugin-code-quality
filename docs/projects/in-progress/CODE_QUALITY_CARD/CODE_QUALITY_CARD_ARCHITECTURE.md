@@ -129,3 +129,7 @@ Record repository root and HEAD in each report; `report` refuses a mismatch and 
 ## REPORT-BINDING-01
 The cached reader resolves the expected root from the caller's working tree, independently of the report and state override. Compare canonical absolute paths before reading Git or exposing report findings. Missing root identity and foreign roots fail closed. Git freshness reads use only the expected root. A missing revision gives unknown freshness. A revision mismatch gives stale evidence.
 Human and raw views use the same validation and freshness result as machine and review views. Refused reports expose no findings or raw output. The runner captures `gitHead` before executing checks. The reader then detects revision changes during or after a run. Missing configuration guidance uses the existing detector command. No second configuration writer is added.
+
+## CQ-DEPS architecture (2026-11-15)
+
+A small host-binding helper resolves `TR_PACKAGE_ROOT`, the native total-recall bin, or the installed host's public module export; explicit invalid bindings fail without silently selecting another host. It dynamically loads core ensure-dependencies, with no copied package-manager algorithms. run-core passes the resolved root to checker subprocesses. A dependency adapter maps core status to existing action values and retains core diagnostics; the checker runs no gate on failed readiness. Only disposable fixture trees are removed. No core source or updater changes.
