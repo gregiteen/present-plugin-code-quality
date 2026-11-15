@@ -3,7 +3,7 @@
 | id | tier | what it is |
 |:---|:---|:---|
 | `dist-freshness` | fast | `npm run check:dist` — `prepublishOnly` depends on it |
-| `open-source-paths` | fast | grep: hardcoded `/Users/…`, `~/Github/`, named product repos, and a personal login / machine name / mesh address (TR-OSS-002) |
+| `open-source-paths` | fast | grep: hardcoded personal home/checkout paths, named product repos, and a personal login / machine name / mesh address (TR-OSS-002) |
 | `shipped-package-paths` | fast | the same for files in the npm `files` whitelist (TR-SHIP-004) |
 | `scaffold-brain-state` | fast | `node scripts/check-scaffold-state.mjs` |
 | `ssss-registry` | fast | `npm run check:ssss-registry` |

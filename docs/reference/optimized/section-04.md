@@ -2,7 +2,7 @@
 
 **Total Recall is open-source. It must never hardcode or special-case a
 personal path or a third-party product repository.** No `/Users/<name>/`, no
-`~/Github/`, and no naming of host applications in core code. Multi-repo support
+personal checkout paths, and no naming of host applications in core code. Multi-repo support
 is path-only: `register` / `track` / `--repo` / `TR_SYNC_REPOS` / cwd detection.
 Optional remote vault sync is `TR_REMOTE_VAULT_*` only.
 

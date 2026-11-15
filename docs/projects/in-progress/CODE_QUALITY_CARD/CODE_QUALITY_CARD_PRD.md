@@ -97,3 +97,9 @@ A report is bound to its repository identity and source revision; a report from 
 ## CQ-DEPS requirements (2026-11-15)
 
 Reuse core ensureDependencies for all enabled dependency readiness, retaining the report action contract. Fail clearly before any gate on unavailable/invalid host or failed readiness. Resolve the executing host generically, including child entry points. Preserve explicit installDependencies:false, running-package protection, authored files, lockfiles and keepAsFound. Prove real missing-tree npm install plus a dependency-consuming gate; prove stale actual installed versions despite current npm metadata, missing packages, preservation of a running host, and no install for a matching tree. Focused Mini tests and bounded commits only.
+
+### CQ-DEPS owner integration acceptance — 2026-11-15
+
+Land reviewed source on actual main, keep package/plugin/lock root at 0.3.2, run declared npm test in place in the background on the sanctioned Mini and follow the applicable owner push checks. Preserve unrelated dirty dependency/OpenWiki work. Parent owns core bundling/publication and the final core checker; no adopter deployment here.
+
+Push acceptance includes zero matches for the owner's white-label pattern across tracked non-agent files. Anonymize existing historical consumer examples/local links and use a documentation-range snapshot address without changing the tested target-resolution behavior.

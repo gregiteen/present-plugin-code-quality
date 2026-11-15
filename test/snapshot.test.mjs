@@ -99,8 +99,8 @@ test('preserves source timestamps so snapshot order cannot invalidate a current 
 });
 
 test('target comes from recorded mesh access or an explicit user@host, never a guess', () => {
-  const access = () => ({ status: 0, stdout: 'noise\n{\n  "user": "u",\n  "host": "100.64.0.9",\n  "port": 22,\n  "identity_file": "/k"\n}\n' });
-  assert.deepEqual(resolveTarget(['--node', 'mini'], access), { user: 'u', host: '100.64.0.9', port: 22, identity: '/k' });
+  const access = () => ({ status: 0, stdout: 'noise\n{\n  "user": "u",\n  "host": "192.0.2.9",\n  "port": 22,\n  "identity_file": "/k"\n}\n' });
+  assert.deepEqual(resolveTarget(['--node', 'mini'], access), { user: 'u', host: '192.0.2.9', port: 22, identity: '/k' });
   assert.throws(() => resolveTarget(['--node', 'x'], () => ({ status: 1, stdout: 'No mesh node' })), /No recorded mesh access/);
   assert.throws(() => resolveTarget([]), /--node/);
   assert.throws(() => resolveTarget(['--host', 'bad host']), /user@host/);

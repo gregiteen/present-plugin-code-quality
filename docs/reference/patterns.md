@@ -30,7 +30,7 @@ const opts = { retries, ...(timeout !== undefined && { timeout }) };
 - `react-hooks/exhaustive-deps` — add the dep, or hoist the value out of the
   component. Do not disable the rule.
 - `i18next/no-literal-string` — extract to `en.json`. Suppressing this is
-  banned outright in festech.live.
+  banned outright by an application consumer.
 
 If a disable is genuinely correct, scope it to **one rule on one line** with a
 reason comment. Blanket file-level disables are gated.

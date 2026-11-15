@@ -91,7 +91,7 @@ That is a pure function of tool output and survives unchanged in `report.mjs`.
 
 ## The other failure v3 addresses
 
-The v2 skill was blind-synced into every repo regardless of stack. `moogie_crm`
+The v2 skill was blind-synced into every repo regardless of stack. A Python consumer
 is a **Python** project — flake8, mypy, `.venv`, no `package.json` anywhere —
 and the sync deleted its `format.py` and `lint.py` and replaced them with
 TypeScript daemons that could never run. `total-recall` and `portfolio-site`

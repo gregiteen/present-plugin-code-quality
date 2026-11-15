@@ -18,7 +18,7 @@ tags: [project-management, project-tracker, plugins, code-quality]
 ## ✅ Phase 1: Core Consolidation
 Goal: Single unified runner engine replacing four drifted scripts.
 
-- [x] Merge runners from total-recall, festech, moogie, and ssss
+- [x] Merge runners from total-recall, two application consumers, and ssss
 - [x] Eliminate destructive `--steal-lock` process-group termination
 - [x] Fix empty-scope changed file filter misfires
 
@@ -33,7 +33,7 @@ Goal: Separation of plugin-owned core and repo-owned config.
 Goal: Composable CLI and multi-repo rollout.
 
 - [x] Implement `cli.mjs` (`report`, `gate list`, `validate`, `check`)
-- [x] Deploy to `ssss`, `festech-modular`, `moogie_crm`, and `total-recall`
+- [x] Deploy to `ssss`, two application consumers, and `total-recall`
 - [x] Verify all 26 gates across the four repos survive with identical IDs
 
 ## ✅ Phase 4: Remote Gates & Release
@@ -55,7 +55,7 @@ This reconciliation supersedes earlier readiness claims wherever they conflict. 
 
 The Total Recall host owns discovery, installation and dispatch; this repository owns the capability implementation, extension declarations and functional UI. Central static previews are currently unwired; their fabricated displays must not be attributed to a working plugin runtime. No product mock, stub, placeholder, fixed success or simulated metric is an acceptable delivered capability. Synthetic fixtures remain appropriate inside tests. Missing configuration and unavailable services must report non-success explicitly.
 
-Coordination: [Total Recall correction tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_IMPLEMENTATION_CORRECTIONS/PLUGIN_IMPLEMENTATION_CORRECTIONS_PROJECT_TRACKER.md). Host showcase UI ownership is coordinated through the [showcase tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_SHOWCASE_UI/PLUGIN_SHOWCASE_UI_PROJECT_TRACKER.md); the correction tracker above is the canonical cross-repository handoff.
+Coordination: Total Recall's `PLUGIN_IMPLEMENTATION_CORRECTIONS` tracker owns the canonical cross-repository handoff; its `PLUGIN_SHOWCASE_UI` tracker coordinates host showcase UI ownership. Resolve both through the registered host repository.
 
 ### Active correction work
 

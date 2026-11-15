@@ -30,7 +30,7 @@ node .agent/skills/code-quality/scripts/report.mjs
 | id | tier | what it is |
 |:---|:---|:---|
 | `dist-freshness` | fast | `npm run check:dist` — `prepublishOnly` depends on it |
-| `open-source-paths` | fast | grep: hardcoded `/Users/…`, `~/Github/`, named product repos, and a personal login / machine name / mesh address (TR-OSS-002) |
+| `open-source-paths` | fast | grep: hardcoded personal home/checkout paths, named product repos, and a personal login / machine name / mesh address (TR-OSS-002) |
 | `shipped-package-paths` | fast | the same for files in the npm `files` whitelist (TR-SHIP-004) |
 | `scaffold-brain-state` | fast | `node scripts/check-scaffold-state.mjs` |
 | `ssss-registry` | fast | `npm run check:ssss-registry` |
@@ -44,7 +44,7 @@ check(s): test(remote)`. On the test host run `check.mjs --tier remote`, or
 
 **Total Recall is open-source. It must never hardcode or special-case a
 personal path or a third-party product repository.** No `/Users/<name>/`, no
-`~/Github/`, and no naming of host applications in core code. Multi-repo support
+personal checkout paths, and no naming of host applications in core code. Multi-repo support
 is path-only: `register` / `track` / `--repo` / `TR_SYNC_REPOS` / cwd detection.
 Optional remote vault sync is `TR_REMOTE_VAULT_*` only.
 

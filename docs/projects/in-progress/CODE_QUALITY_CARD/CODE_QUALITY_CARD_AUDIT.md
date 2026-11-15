@@ -14,7 +14,7 @@ None. Premature PRD was deleted prior to audit execution.
 
 ## 1. Scope and method
 - **Request being audited for:** Replace legacy card template containing copied 3-box metric strips (`.telemetry-row`), stdout dump consoles (`#card-out` / `.terminal-readout`), and raw CSS hex values with a 100% bespoke, radically useful code-quality control console.
-- **Repositories / paths in scope:** `/Users/gregoryiteen/github/tr-plugin-code-quality/ui/card.js`, `/Users/gregoryiteen/github/tr-plugin-code-quality/ui/DESIGN.md`, `/Users/gregoryiteen/github/tr-plugin-code-quality/test/`.
+- **Repositories / paths in scope:** this owner's `ui/card.js`, `ui/DESIGN.md` and `test/`.
 - **Out of scope:** Core gate checking algorithms (`core/check.mjs`, `core/detect.mjs`) which operate deterministically without error.
 - **Audit method:** Direct source inspection, AST pattern analysis, validator runs (`node .agent/skills/plugin/scripts/record.mjs`), and baseline test execution.
 
@@ -174,7 +174,7 @@ The owner suite reproduced a fresh live lock being taken with `--steal-lock` whe
 
 ## REPORT-BINDING-01 — Each report belongs to its own repository (2026-11-09)
 
-F18: of 69 registered projects, 15 read a report from another repository (an ancestor `.agent/skills/code-quality/reports/latest.json`, for example ~/github/.agent belongs to ultrachat-ai-powered), 43 have no report, 10 are stale, one failed. Code-quality was switched off in the Total Recall repository during the audit (switched on 2026-11-09 20:31Z).
+F18: of 69 registered projects, 15 read a report from another repository (an ancestor `.agent/skills/code-quality/reports/latest.json` belonged to another application consumer), 43 have no report, 10 are stale, one failed. Code-quality was switched off in the Total Recall repository during the audit (switched on 2026-11-09 20:31Z).
 ## REPORT-BINDING-01 — 2026-11-09
 **Audit Status: Complete.** The operator supplied this item, but the five plan files did not contain it. This section records the supplied scope before implementation.
 - `core/report-data.mjs` trusts `report.repoRoot` for Git reads. A foreign report can claim a clean result for another repository. A missing `gitHead` does not prevent a clean result.
@@ -189,3 +189,11 @@ F18: of 69 registered projects, 15 read a report from another repository (an anc
 Audit Status: Complete. Baseline on Gregorys-Mac-mini.local: background `node --test test/core.test.mjs`, 17 passed, zero failures, exit 0 (`/tmp/cq-readiness-baseline.log`). `core/check.mjs` still trusts npm marker mtimes and owns a second installer; it can miss actual version drift and run destructive npm ci against the running host. Core `src/core/ensure-dependencies.mjs` is the existing actual-tree/running-package owner. The plugin already resolves its host from native CLI argv and `TR_PACKAGE_ROOT`; run-core must carry this binding into its child. Unrelated source checkout package and OpenWiki dirt remains outside this owned worktree.
 
 Official npm install documentation checked 2026-11-15: https://docs.npmjs.com/cli/v12/commands/npm-install/ distinguishes lock-only changes from an installed tree; npm ci replaces node_modules (https://docs.npmjs.com/cli/npm-ci/). Scope is owner reuse, generic host binding and meaningful disposable regressions. Core changes, full gates, integration and publication belong to the parent.
+
+### CQ-DEPS integration audit — 2026-11-15
+
+Parent reviewed 22d8bc9 and authorized owner-main integration, declared owner npm tests and the owner push protocol. Actual main fast-forwarded from d03b53f to 22d8bc9 without touching unrelated package dependency/OpenWiki changes. Package/plugin are 0.3.1 while the committed lock root remains 0.3.0; integrate a coherent patch version 0.3.2 in all three version surfaces, preserving unrelated dependency hunks. No parent core source, full/global checker or npm publication is in scope.
+
+### Owner push check findings — 2026-11-15
+
+Declared npm test passed 51/51, exit 0. Isolated native plugin install/info validated 0.3.2, exit 0, with compile completion observed before fixture cleanup. The exact white-label command was refused by the active preflight search hook; equivalent read-only inspection of the Git tracked list found 22 matching lines in historical project/reference docs and one snapshot fixture (two lines). These predate this integration, but the owner push skill treats every match as a blocker. Make only portable example/reference substitutions and a documentation-range fixture address, preserving algorithm behavior and unrelated dirty work; rerun declared npm test after that fixture edit.

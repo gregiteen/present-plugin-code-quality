@@ -133,3 +133,9 @@ Human and raw views use the same validation and freshness result as machine and 
 ## CQ-DEPS architecture (2026-11-15)
 
 A small host-binding helper resolves `TR_PACKAGE_ROOT`, the native total-recall bin, or the installed host's public module export; explicit invalid bindings fail without silently selecting another host. It dynamically loads core ensure-dependencies, with no copied package-manager algorithms. run-core passes the resolved root to checker subprocesses. A dependency adapter maps core status to existing action values and retains core diagnostics; the checker runs no gate on failed readiness. Only disposable fixture trees are removed. No core source or updater changes.
+
+### CQ-DEPS integration boundary — 2026-11-15
+
+Fast-forward the reviewed branch onto main. Version-only staged package hunks must not capture the operator's pending host dependency update. Tests execute the integrated owner source in its existing checkout; no clone or copied dependency tree. Follow the owner release skill within the parent's explicit no-publication/no-adopter-change boundary.
+
+White-label remediation is restricted to portable documentation examples/reference links and the snapshot fixture's literal address. No checker, runtime algorithm, deployment configuration or foreign authored dirty hunk changes.

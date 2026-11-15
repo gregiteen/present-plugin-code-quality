@@ -1,0 +1,71 @@
+
+> tr-plugin-code-quality@0.3.2 test
+> node --test test/*.test.mjs
+
+✔ ui.home names a declared panel whose module exists (1.359417ms)
+✔ the report panel and Auth session declaration accompany the Home (0.067333ms)
+✔ one chunk per declared subcommand, each matching the chunk contract (20.448875ms)
+✔ root DESIGN.md declares the tokens the chunks and Home use, and ships (3.343125ms)
+✔ passing command and grep gates exit 0 and write a report (262.215917ms)
+✔ the native run command executes configured gates and rejects lock bypass flags (408.607084ms)
+✔ restores locked dependencies a disk cleanup removed, before any gate runs (1208.971792ms)
+✔ a repository without a lockfile runs its gates and installs nothing (171.576125ms)
+✔ grep findings exit 1; a gate that scans nothing never reports clean (164.050125ms)
+✔ a pattern list file catches a leak, and a repository without the list still runs (235.812292ms)
+✔ an empty pattern list fails, because a rule that can match nothing proves nothing (138.977958ms)
+✔ a pattern needs exactly one of pattern and patternFile (156.2685ms)
+✔ scope:changed with an empty diff is clean; a rule that can never match still fails (268.766292ms)
+✔ a tool that fails without parseable output is named in the report and exits 2 (197.18575ms)
+✔ repo env expands ${REPO_ROOT} and ${env:NAME} for command gates (169.453292ms)
+✔ without git metadata, grep gates walk the filesystem instead of scanning nothing (99.830042ms)
+✔ --steal-lock refuses a verified live holder and takes a dead one (262.38225ms)
+✔ detect proposes gates without touching the repository (31.112125ms)
+✔ detect includes SSSS verification scripts but excludes launchers, help and export (24.700167ms)
+✔ the code-quality command reads the report and refuses what it cannot do (496.193375ms)
+✔ the report CLI returns one truthful JSON document and reads real cached gate diagnostics (690.414167ms)
+✔ real missing npm tree is installed by the core owner before installed code runs; a matching tree is reused (1533.762208ms)
+✔ actual version mismatch is repaired despite fresh npm tree metadata (1127.511333ms)
+✔ actual missing package is repaired despite fresh npm tree metadata (1068.274917ms)
+✔ the running host tree and authored files survive failed readiness; no gate runs (90.59725ms)
+✔ an explicit missing host fails clearly and never falls back or runs a gate (105.797ms)
+✔ explicitly disabled readiness needs no host (158.576167ms)
+✔ a native CLI host is carried into the checker child after its argv changes (950.227208ms)
+✔ a report accepts its own repository, nested directories and canonical path aliases (618.527084ms)
+✔ foreign reports are refused in JSON, review, human and raw views even with explicit state (1065.622083ms)
+✔ nested repositories cannot inherit ancestor reports or use them through an override (316.113875ms)
+✔ linked worktrees refuse the main worktree report at the same revision (172.703125ms)
+✔ a revision change makes every view stale even when source timestamps do not change (649.177542ms)
+✔ missing or invalid repository and revision identities never report clean (1061.898833ms)
+✔ unconfigured code repositories get detect --apply guidance without writes or checks (578.832625ms)
+✔ the runner records the revision before a check moves HEAD (243.292375ms)
+✔ ships tracked and untracked source, never ignored private files, and skips deleted files (206.327833ms)
+✔ adds git-ignored files the npm package ships, still deny-checked (765.248334ms)
+✔ follows linked plugin repositories through their own git file lists (164.194208ms)
+✔ refuses the whole snapshot when a secret-looking file is tracked anyway (79.62575ms)
+✔ deny list catches the private patterns and allows examples (0.145375ms)
+✔ manifest lists a sha256 per file in path order (34.491875ms)
+✔ preserves source timestamps so snapshot order cannot invalidate a current bundle (53.499083ms)
+✔ target comes from recorded mesh access or an explicit user@host, never a guess (0.778417ms)
+✔ engine implements the canonical Operation Contract (spec §6) (377.886333ms)
+✔ this vault exports, validates, and round-trips as a sale bundle (spec §16/§17) (105.919917ms)
+✔ an unconfigured directory repository cannot inherit ancestor state (2.804542ms)
+✔ an unconfigured file repository cannot inherit ancestor state (1.503ms)
+✔ nested directories inherit their repository state, while nested repositories stop (1.968333ms)
+✔ an unversioned directory does not use home state; explicit selection still works (2.535666ms)
+✔ native plugin init creates local SSSS configuration without inheriting or executing ancestor gates (454.666916ms)
+ℹ tests 51
+ℹ suites 0
+ℹ pass 51
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5156.549625
+
+Integrated owner main includes reviewed 22d8bc9; package/plugin/lock-root runtime version 0.3.2.
+Command: npm test
+Actual background completion: exit_code 0 (session 95018); 51/51 passed.
+Initial integrated suite: exit_code 0 (session 67716); 51/51 passed.
+White-label: direct search command hook-denied; equivalent read-only exact-pattern inspection of tracked non-agent files, zero matches after protocol-required portable-example substitutions.
+Manifest: isolated native plugin install and info both exit 0 (session 45155); plugin valid, version 0.3.2. Native compilation completion observed before removing the isolated fixture.
+Parent owns final core checker, bundling and publication.

@@ -16,7 +16,7 @@ tags: [project-management, development-plan, plugins, code-quality]
 ---
 
 ## Phase 1: Core Consolidation
-- [x] Merge runners from total-recall, festech, moogie, and ssss.
+- [x] Merge runners from total-recall, two application consumers, and ssss.
 - [x] Remove aggressive process killing in `--steal-lock`.
 - [x] Add empty-scope diff guards.
 
@@ -26,7 +26,7 @@ tags: [project-management, development-plan, plugins, code-quality]
 
 ## Phase 3: CLI & Adoption
 - [x] Implement `cli.mjs` supporting report, gate list, and validate.
-- [x] Adopt in `total-recall`, `festech-modular`, `moogie_crm`, and `ssss`.
+- [x] Adopt in `total-recall`, two application consumers, and `ssss`.
 
 ## Phase 4: Remote Gates & Release
 - [x] Pass remote gates on Mac mini with 0 findings.
@@ -38,7 +38,7 @@ This reconciliation supersedes earlier readiness claims wherever they conflict. 
 
 The Total Recall host owns discovery, installation and dispatch; this repository owns the capability implementation, extension declarations and functional UI. Central static previews are currently unwired; their fabricated displays must not be attributed to a working plugin runtime. No product mock, stub, placeholder, fixed success or simulated metric is an acceptable delivered capability. Synthetic fixtures remain appropriate inside tests. Missing configuration and unavailable services must report non-success explicitly.
 
-Coordination: [Total Recall correction tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_IMPLEMENTATION_CORRECTIONS/PLUGIN_IMPLEMENTATION_CORRECTIONS_PROJECT_TRACKER.md). Host showcase UI ownership is coordinated through the [showcase tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_SHOWCASE_UI/PLUGIN_SHOWCASE_UI_PROJECT_TRACKER.md); the correction tracker above is the canonical cross-repository handoff.
+Coordination: Total Recall's `PLUGIN_IMPLEMENTATION_CORRECTIONS` tracker owns the canonical cross-repository handoff; its `PLUGIN_SHOWCASE_UI` tracker coordinates host showcase UI ownership. Resolve both through the registered host repository.
 
 ### Active correction work
 

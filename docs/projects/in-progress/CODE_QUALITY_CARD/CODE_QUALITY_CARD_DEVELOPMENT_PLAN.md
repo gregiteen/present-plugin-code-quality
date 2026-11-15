@@ -99,3 +99,12 @@ Protect fresh unverifiable locks in the manual steal path and exercise the exist
 2. Add generic host binding, propagate it through run-core, replace private dependency readiness with the shared owner adapter.
 3. Extend focused tests for real missing-tree install/run, actual version drift and missing packages, host unavailable, running-package preservation and lock/authored-file integrity.
 4. Run only focused background tests on the Mini, inspect actual output, clean owned fixtures/processes, review and commit the bounded owner change. Parent owns integration, full gates and publication.
+
+### CQ-DEPS owner integration steps — 2026-11-15
+
+1. Preserve baseline dirt and fast-forward reviewed 22d8bc9 to actual main (done).
+2. Bump package/plugin/lock root versions to 0.3.2, stage only owned version hunks.
+3. Run declared npm test in background in the integrated Mini checkout; inspect actual exit/results, manifest and white-label push checks.
+4. Commit owned integration evidence/version, tag per owner protocol and push main; verify exact remote HEAD. Keep unrelated dirt and clean owned worktrees. Parent owns final core checker and publication.
+
+Before push: replace the 22 existing forbidden lines identified by the exact owner pattern; retain historical meaning with generic consumer descriptions and root-relative owner paths. Change only the fixture address in snapshot specs, rerun npm test in background and re-scan the tracked file list. Retain actual scan/manifest outcomes in integration evidence.
