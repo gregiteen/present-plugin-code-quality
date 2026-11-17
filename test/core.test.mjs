@@ -277,6 +277,9 @@ test('detect includes SSSS verification scripts but excludes launchers, help and
   assert.deepEqual(checks.map(check => check.id), ['ssss-validate', 'ssss-conformance', 'test']);
   assert.deepEqual(checks[0].cmd, ['npm', 'run', 'ssss:validate']);
   assert.equal(checks[0].tier, 'fast');
+
+  fs.writeFileSync(path.join(repo, 'plugin.json'), JSON.stringify({ id: 'demo', name: 'Demo', version: '0.1.0' }));
+  assert.ok(detect({ repoRoot: repo }).checks.some(check => check.id === 'plugin-compliance'));
 });
 
 test('the code-quality command reads the report and refuses what it cannot do', () => {
