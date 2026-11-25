@@ -1,0 +1,34 @@
+# GATE_COVERAGE — PRD
+
+> **Project Prefix**: `GATE_COVERAGE`
+> **Kanban State**: 🏗️ In Progress
+> **Author**: Claude (Claude Code desktop session)
+> **Date**: 2026-11-24
+> **Based on audit**: GATE_COVERAGE_AUDIT.md (Complete, 42adfb2)
+
+---
+
+## Requirement
+
+Every active repository has configured code-quality gates, SSSS and a Total Recall brain, and it stays that way: creating a repository sets them up, and a session started in a repository without gates is told so.
+
+## Functional requirements
+
+1. `code-quality ensure` sets up the gate list for one repository or for every registered active project brain. It never overwrites an existing list. It imports an unrecorded `config.json`, rebuilds a missing one from its record, and otherwise detects gates from the repository. (A-001, A-004, A-005, A-010)
+2. `code-quality coverage` reports, for every registered project brain, whether gates are configured, whether the list is recorded, and how old the last report is. (A-002)
+3. The plugin declares a `startup_check`, so `startup check` and `brief` report a repository with no gates. (A-002)
+4. Detection finds `ssss` verification scripts by command, non-eslint lint scripts, Go, Rust and pytest, and gives a repository with nothing else a conflict-marker check. (A-003, A-004)
+5. `total-recall init --project`, `new`, `brain ensure` and `plugin create` run the provisioning hook of every enabled plugin that declares one. (A-001, A-006)
+6. `plugin create` also gives the new repository a project brain, so it is SSSS and Total Recall from the start. (A-006)
+7. The gate list is tracked in git where the repository ignores `.agent/`. (A-005)
+
+## Acceptance
+
+- Unit tests prove each of 1 to 6, including that an existing list is never changed.
+- Every active repository has a valid gate list, confirmed by `code-quality coverage --json` after the rollout.
+- Fast gates are run where dependencies are present. Every result is reported from the saved report.
+- Repositories that could not be covered are listed with the reason.
+
+## Out of scope
+
+Copying skills out of repositories; shrinking plugin dependencies (A-008); changing the disk-cleanup job (A-007).

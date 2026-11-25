@@ -74,7 +74,7 @@ test('the report panel and Auth session declaration accompany the Home', () => {
 
 test('one chunk per declared subcommand, each matching the chunk contract', () => {
   const files = fs.readdirSync(CHUNK_DIR).filter((f) => f.endsWith('.md')).sort();
-  assert.deepEqual(files, [...SUBCOMMANDS].sort().map((s) => `${s}.md`));
+  assert.deepEqual(files, SUBCOMMANDS.map((s) => `${s}.md`).sort());
   const fields = new Set(verifiedStatusFields());
   const bound = new Set();
   for (const file of files) {

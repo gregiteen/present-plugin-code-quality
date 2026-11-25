@@ -1,0 +1,118 @@
+# GATE_COVERAGE — Audit
+
+> **Project Prefix**: `GATE_COVERAGE`
+> **Kanban State**: 🏗️ In Progress
+> **Author**: Claude (Claude Code desktop session)
+> **Date**: 2026-11-24
+> **Audit Status**: Complete
+> **Audited commit**: 42adfb2 (tr-plugin-code-quality); core at d1f157d4
+
+---
+
+## Process note
+
+Request from Greg (2026-11-24): find out why so many repositories have no code-quality gates, make sure the active repositories have them, update the code-quality plugin and the scaffolding for all repositories, and make sure everything is SSSS and has Total Recall installed. The requirement is saved globally as `every-active-repo-has-gates-ssss-tr`. Nothing was edited before this audit was complete.
+
+## 1. Scope and method
+
+- Request being audited for: the missing gates and their cause.
+- In scope: this plugin, and the Total Recall core scaffolding that creates repositories.
+- Out of scope: repositories that are backups, worktrees or third-party upstream clones (deepseek-harness, hermes-agent, pi, cloudroom), and Dabber CRM, which is archived by a standing rule.
+- Method: read the owning source whole, ran the detector read-only against every repository with a package manifest, and compared each repository's gate files with its recorded gate list.
+
+## 2. Inventory
+
+| Area | Path | Finding |
+| --- | --- | --- |
+| Creation: project | `total-recall/src/cli/new.mjs`, `src/cli/init.mjs` | No call to code-quality |
+| Creation: brain | `total-recall/src/core/project-brain.mjs`, `brain ensure` | No call to code-quality |
+| Creation: plugin repo | `total-recall/src/cli/plugin/create.mjs` | No call to code-quality; the repository gets no brain either |
+| Detection | `core/detect.mjs` | Narrow: misses gates the repositories already have |
+| Contract | `core/config.schema.json` | `checks` needs at least one item |
+| Session start | `plugin.json` | No `startup_check` |
+| Record | project vault `system/skills/code-quality.md` | Usually git-ignored, so it does not travel with a clone |
+
+## 3. Runtime surface
+
+`total-recall code-quality` verbs before the change: `report`, `run`, `snapshot`, `gate`, `config`, `detect`, `init`. Only `detect --apply` and `init` create a gate list, and both need an agent or a person to run them in that repository.
+
+## 4. Data and state
+
+The gate list is a `skill_config` record in the project vault and its projection `.agent/skills/code-quality/config.json`. Both are machine-local in most repositories: `ssss`, `total-recall` and this plugin ignore `.agent/` entirely, and others ignore the vault. A clone or restore therefore loses the list and nothing notices.
+
+## 5. Integrations
+
+Total Recall core host modules used by this plugin: `src/cli/skill-config.mjs`, `src/core/skill-config.mjs`, `src/core/ensure-dependencies.mjs`, `src/core/brain-registry.mjs`. All are present in the installed core (3.50.3 and the checkout).
+
+## 6. Security and privacy
+
+The change runs only commands a repository already declares. It records no credentials, reads no secrets and makes no network requests. `ensure` never overwrites an existing gate list.
+
+## 7. Standing-rule conflicts
+
+| Rule | Conflict | Resolution |
+| --- | --- | --- |
+| `invariants-7b7d629d`: plugin work lives in its own repository | none | Plans and code live here; core gets only the generic hook |
+| `no-hardcoded-repos` | fleet work needs to know repositories | Uses the registered project list and git activity only |
+| `never-use-github-actions` | none | Gates run locally |
+| `invariants-5ada9dd4`: gates run on the Mac mini | none | This host is the Mac mini |
+| `commit-all-sessions-continuous` | other sessions hold uncommitted work in core | Only this project's files are committed; nothing of theirs is reverted |
+
+## 8. Quality baseline
+
+- Host: Gregorys-Mac-mini, macOS 27.2.1, Node 25.9.0.
+- tr-plugin-code-quality: `npm test` gave 51 pass, 0 fail after `npm ci`. Before that the dependency folder was missing and the run failed for that reason alone (finding A-007).
+- total-recall: `npx vitest run` on the six scaffolding specs gave 61 pass, 0 fail.
+- Prior uncommitted work: this repository had package pin, wiki and quick-start changes; core had about 110 changed files from other sessions (brain selection, page notes, meta-harness). They were left alone.
+
+## 9. Debt and dead code
+
+Skill copies of `code-quality` (v2 era, no gate list) sit in many repositories. They make the folder look configured. `total-recall init --project` copies every global skill into each project, which is what puts them there. `preferences`-level rules say skills should not live in repositories; that cleanup belongs to the skill manager.
+
+## 10. Deploy and operations
+
+Shipping order: this plugin, then the core release that carries it. Rollback: reinstall the previous plugin version; `ensure` only adds, so removing the new verb leaves every recorded list in place.
+
+## 11. Content and product fit
+
+A repository with no gates should say so when a session starts, and creating a repository should leave it with gates, SSSS and a brain.
+
+## 12. Findings register
+
+| ID | Severity | Finding | Evidence | Disposition |
+| --- | --- | --- | --- | --- |
+| A-001 | P0 | No creation path sets up gates | `src/cli/new.mjs`, `init.mjs`, `project-brain.mjs`, `plugin/create.mjs` contain no code-quality step | Fix |
+| A-002 | P0 | Missing gates are invisible | plugin declares no `startup_check` | Fix |
+| A-003 | P1 | The detector misses real gates: `validate`/`conformance` scripts that run `ssss`, non-eslint `lint` scripts, Go, Rust and pytest | `core/detect.mjs` | Fix |
+| A-004 | P1 | A repository with no npm scripts can never be set up (empty list, `minItems: 1`) | `core/config.schema.json`, `detect()` gave EMPTY for 2 repositories | Fix |
+| A-005 | P1 | Gate lists are machine-local and lost on clone | `.gitignore` in `ssss`, `tr-plugin-code-quality` and others | Fix: track `config.json` in git, rebuild the record from it |
+| A-006 | P1 | `plugin create` makes a repository with no brain, SSSS or gates | `src/cli/plugin/create.mjs` | Fix |
+| A-007 | P2 | The machine-wide disk cleanup (system-monitor) deletes `node_modules` in repositories with no commit for 7 days when free space is under its floor, which breaks gates until they reinstall | `~/.agent/skills/total-recall/logs/system-monitor-cleanup.json`, removal of this repository's `node_modules` at 18:31 | Report; the runner already reinstalls |
+| A-008 | P2 | Every plugin repository carries about 480 MB of `node_modules` because `total-recall-brain` is a devDependency. 14 GB is free on this disk, so gates cannot be run in every repository at once | `du` per repository | Report; run gates in small batches |
+| A-009 | P2 | `tr-preflight --ack` ignores `--budget`, so the core repository's rules (7133 tokens) can only be acknowledged after a separate `context --budget` call | command output in this session | Report to core |
+| A-010 | P3 | Seven repositories have gate files with no record, so the two layers can drift | `festech.live`, `documenso`, `hedgehog`, `PAT`, `ultrachat-ai-powered`, `total-recall-collab-g2`, and a backup | Fix through `ensure` (import) |
+| A-011 | P0 | The gate contract rejected every `grep-forbid` pattern: the host's JSON Schema reader ignores a bare `required` inside `oneOf`, so both branches matched. No list with such a gate could be recorded or changed | `core/config.schema.json`; core's own list failed `config validate` | Fixed: each branch lists its own keys |
+| A-012 | P0 | The `plugin-compliance` gate could never fail. `plugin chunks coverage --json` lists what is installed and always exits 0 | `total-recall/src/cli/plugin/chunks.mjs`, coverage verb | Fixed: `code-quality plugin-check` validates the working tree |
+| A-013 | P0 | A global SSSS install shadows the version the SSSS plugin pins, so `brain ensure`, `init`, `new` and `plugin create` fail for every new repository on this machine | `Canonical SSSS package must match 0.14.5` | Fixed at source in tr-plugin-ssss, with a regression test that fails on the old code. Not released |
+| A-014 | P0 | Installed default plugins pin two SSSS versions (10 pin 0.14.5; ssss and code-quality pin 0.14.6), and core refuses mixed pins, so no one core satisfies `brain ensure` | `total-recall/src/core/plugin-dependencies.mjs` | Open: needs the 0.14.6 release of core and every bundled plugin together |
+| A-015 | P2 | Core's `init` spec for an explicit project root has a 20 second spawn limit and times out under load. The new hook adds about 0.3 seconds | measured in this session | Report |
+| A-016 | P2 | `tr-plugin-auth` has an invalid UI block (`budget-key-caps`), and `tr-plugin-cloudroom` has two versions (`package.json` 0.1.0, `plugin.json` 0.2.0) | `plugin-check` | Report to their owners |
+
+## 13. Impact on the requested change
+
+A-001 to A-006 shape the change. A-007 and A-008 limit how verification can run: the disk cannot hold dependencies for every repository.
+
+## 14. Decisions
+
+| Question | Default taken |
+| --- | --- |
+| Overwrite existing gate lists? | Never |
+| What counts as active? | Registered, enabled project brains with a commit in the last 30 days, plus repositories named with `--repo` |
+| Can a gate be invented? | No. The detector proposes only commands the repository already has, plus a conflict-marker check where nothing else exists |
+
+## Completion checklist
+
+- [x] Sections 1 to 14 recorded
+- [x] Baseline run before any change (section 8)
+- [x] Every finding has a severity and a disposition
+- [x] Audit status set to Complete and the commit recorded
