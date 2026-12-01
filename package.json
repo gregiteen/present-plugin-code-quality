@@ -14,7 +14,7 @@
     "@gregiteen/ssss-cli": "0.14.6"
   },
   "devDependencies": {
-    "total-recall-brain": "3.47.0"
+    "total-recall-brain": "3.52.12"
   },
   "files": [
     "cli.mjs",
