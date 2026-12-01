@@ -87,3 +87,5 @@ Red gates found:
 | 2026-11-25T02:40:00Z | Claude (Claude Code) | Core full suite | 451 files, 4039 tests, exit 0 | vitest log |
 | 2026-11-25T04:47:00Z | Claude (Claude Code) | Confirmed the two failures a peer session reported after 3.51.0: the bundled alerts plugin lacks its declared skill (A-017); the cloud server refuses auth routes since its plugin files changed (A-018) | Recorded before any change | `curl` on the cloud, daemon log, scaffold copy |
 | 2026-12-01T08:10Z | Codex | Fleet sweep preserved the gate audit, quick start, checked-in OpenWiki surfaces and current brain dependency pin | Both configured fast gates passed on the Mini | `total-recall code-quality run --json` |
+
+- 2026-12-01T20:59:34Z — Codex verified the owner dependency update to SSSS 0.14.8. The configured gate commands passed on the Mac mini. Project scaffold repair separately reported a current 0.14.8 receipt.
