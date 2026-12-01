@@ -1,22 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b1194f554e723ce0ecaadb24bec8649e52dac1d6561c43de3c72134e1ae96a4c",
+  "pageVersion": "sha256:d01d627e0bd1cd40eda59bfe39b59b0f686e9fc89a0c7ab227630986cdb6111e",
   "claims": [
     {
       "id": "claim_78e28b72eb814fc1908ae7aaac607e51",
-      "statement": "The testing workflow includes core components such as Check Runner, Report Generator, and State Management.",
+      "statement": "placeholder",
       "evidence": [
         {
-          "resource": "repo://test/core.test.mjs",
-          "version": "repo-file-v1:sha256:4fa375e07740d0584b39420941e6891c920f804788ad844b5801847ee303b5c3"
-        },
-        {
-          "resource": "repo://test/report-binding.test.mjs",
-          "version": "repo-file-v1:sha256:7d3966ef178b0c7fd6fe1bac76dde519e28d0acf579f477077724dcf1ba64d69"
-        },
-        {
-          "resource": "repo://test/state.test.mjs",
-          "version": "repo-file-v1:sha256:16c70688e1faab77ae780e6fdbd29ac5a923281bfaeca1e085372f4ca8f21eaa"
+          "resource": "repo://package.json",
+          "version": "repo-file-v1:sha256:bf1e6448f4818576f78a915e65c06a6e0a47aee53a76fa774ed8793c4dc3a6bb"
         }
       ]
     },
@@ -26,11 +18,11 @@
       "evidence": [
         {
           "resource": "repo://test/core.test.mjs",
-          "version": "repo-file-v1:sha256:4fa375e07740d0584b39420941e6891c920f804788ad844b5801847ee303b5c3"
+          "version": "repo-file-v1:sha256:d5b642afa5c05780bcff0422ff5b5645dbc9e431904d70acf4796e56daeff599"
         },
         {
           "resource": "repo://test/snapshot.test.mjs",
-          "version": "repo-file-v1:sha256:77d4add196676e6315bf3bbd72e6ef2178bbcc9a1115f5c517411bb7b7583ae3"
+          "version": "repo-file-v1:sha256:ab225e4c5ce140c30429ccd9977f787102d54074a0a8548d181166c8a07b338d"
         }
       ]
     },
@@ -40,11 +32,11 @@
       "evidence": [
         {
           "resource": "repo://test/core.test.mjs",
-          "version": "repo-file-v1:sha256:4fa375e07740d0584b39420941e6891c920f804788ad844b5801847ee303b5c3"
+          "version": "repo-file-v1:sha256:d5b642afa5c05780bcff0422ff5b5645dbc9e431904d70acf4796e56daeff599"
         },
         {
           "resource": "repo://test/report-binding.test.mjs",
-          "version": "repo-file-v1:sha256:7d3966ef178b0c7fd6fe1bac76dde519e28d0acf579f477077724dcf1ba64d69"
+          "version": "repo-file-v1:sha256:ecf946ac4af86f6a49788677a06283d84cf97f9f1e640c1cdd067e69c62b55de"
         }
       ]
     },
@@ -54,7 +46,7 @@
       "evidence": [
         {
           "resource": "repo://test/report-binding.test.mjs",
-          "version": "repo-file-v1:sha256:7d3966ef178b0c7fd6fe1bac76dde519e28d0acf579f477077724dcf1ba64d69"
+          "version": "repo-file-v1:sha256:ecf946ac4af86f6a49788677a06283d84cf97f9f1e640c1cdd067e69c62b55de"
         },
         {
           "resource": "repo://test/state.test.mjs",
@@ -68,13 +60,13 @@
       "evidence": [
         {
           "resource": "repo://test/snapshot.test.mjs",
-          "version": "repo-file-v1:sha256:77d4add196676e6315bf3bbd72e6ef2178bbcc9a1115f5c517411bb7b7583ae3"
+          "version": "repo-file-v1:sha256:ab225e4c5ce140c30429ccd9977f787102d54074a0a8548d181166c8a07b338d"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-12T23:01:51.516Z"
+    "at": "2026-11-15T10:20:52.690Z"
   }
 }

@@ -8,12 +8,22 @@ sources:
     resource: repo://core/check.mjs
   - id: openwiki-source-4639a01ffe2751b4aef4b2d3
     resource: repo://core/config.schema.json
+  - id: openwiki-source-d56268767a375ddc8fec189f
+    resource: repo://core/dependencies.mjs
+  - id: openwiki-source-e170d3f0af787bc9472c9500
+    resource: repo://core/detect.mjs
+  - id: openwiki-source-dc617407c046aa30f051e23a
+    resource: repo://core/host.mjs
+  - id: openwiki-source-71a8d54a794c4cb3fba0dd7d
+    resource: repo://core/report-data.mjs
   - id: openwiki-source-012ab244335a711a53107739
     resource: repo://core/report.mjs
+  - id: openwiki-source-1652c3049ac5c13c5ec98598
+    resource: repo://core/state.mjs
 generated: { by: "openwiki/0.7.3", at: "2026-11-07T21:30:52.563Z" }
 verified:
   - by: openwiki/0.7.3
-    at: 2026-11-12T23:01:51.516Z
+    at: 2026-11-15T10:20:52.690Z
 ---
 
 ## Overview

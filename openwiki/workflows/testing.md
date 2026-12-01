@@ -4,6 +4,8 @@ title: Testing Workflow
 description: Detailed description of the testing process and strategies used in the repository
 tags: [testing, workflow]
 sources:
+  - id: openwiki-source-5b54a58d1b51cd490b0e7162
+    resource: repo://package.json
   - id: openwiki-source-0177e18e0f2abbc312eeb8cf
     resource: repo://test/core.test.mjs
   - id: openwiki-source-1c5722d2631d26ae9449cdef
@@ -15,7 +17,7 @@ sources:
 generated: { by: "openwiki/0.7.3", at: "2026-11-10T03:01:51.822Z" }
 verified:
   - by: openwiki/0.7.3
-    at: 2026-11-12T23:01:51.516Z
+    at: 2026-11-15T10:20:52.690Z
 ---
 
 ## Testing Workflow

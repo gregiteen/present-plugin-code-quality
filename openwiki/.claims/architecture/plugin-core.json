@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0a9324235d37d287df7259b19f12e5e1b5347fd7877a72d7abc177c1e91751c9",
+  "pageVersion": "sha256:c8de43f9dd93cc125630655def241e6c9f2aba0f1b736340b86d051444300dcc",
   "claims": [
     {
       "id": "claim_a78e3a77455e4afeb4986440f06b9565",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://core/check.mjs",
-          "version": "repo-file-v1:sha256:656784d3f3b1a3934c8d1f2893af462eb7a2ded9b4fa3f12d7d88793fd48954f"
+          "version": "repo-file-v1:sha256:cee41605d6ec4aa09a13b20c44588807e5a9427ee89b785172065c27be2db16a"
         },
         {
           "resource": "repo://core/config.schema.json",
@@ -26,7 +26,7 @@
       "evidence": [
         {
           "resource": "repo://core/check.mjs",
-          "version": "repo-file-v1:sha256:656784d3f3b1a3934c8d1f2893af462eb7a2ded9b4fa3f12d7d88793fd48954f"
+          "version": "repo-file-v1:sha256:cee41605d6ec4aa09a13b20c44588807e5a9427ee89b785172065c27be2db16a"
         }
       ]
     },
@@ -49,10 +49,202 @@
           "version": "repo-file-v1:sha256:ee98b67eee301650cfdaa212655d17cb2f10ca0c9fe64abf19e444e8fdec8663"
         }
       ]
+    },
+    {
+      "id": "claim_6b4df01f9b4e4e8abc563d74039f350e",
+      "statement": "The code quality plugin's core check runner (core/check.mjs) runs configured checks strictly sequentially, one child process at a time, and each child runs in its own process group so it can be killed as a unit on timeout or shutdown.",
+      "evidence": [
+        {
+          "resource": "repo://core/check.mjs#L14-L22",
+          "version": "repo-lines-v1:sha256:3b11a08a55edb27d8fa9461d95b4e31767b2251892dc110b9a53e27ac3dd777c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTU1Y2Y3ODU4MGMzNjUyZDE2OTg2ZWI0Mzk3MjViMjBlZTZiMWMyZjMyNzc0Y2U0YWJmMjI0ZDQwN2NhMWIwMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWRhNTEyZGZhZTc5MjlkNmNmMWU0N2ZkMDU5YWE2NWFjZjk2OTRkNTI0NDU0YzU1ODY1ZDkyNzM1YjBiOTgzMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWI2Yzk1Y2M0MjI4ZDg0ZTYwZDVkYTkwYTk3OTM3Y2MxMDc3MzJkNDk4NGNkYmJjOTBjMmUzNTA5ZjhkNzhmOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTk3MjdmOGQ1MDY4YzZiNmIzYjEyN2VlZmE4ZWVkNTY5ZTU2MjFlMjZjMmNkMzAzOTc4YjE4ODUwNGVkOWQ2MSJ9"
+        },
+        {
+          "resource": "repo://core/check.mjs#L596-L612",
+          "version": "repo-lines-v1:sha256:5ac6e3c6f4a49a519fff416393a5c1159e39b4fcd70b5aece9fcc92817f59011:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyYjI1MjNiNmI0NjVmZTdhNGI3ZmUzNWJlYjZjOTMwYjVhNjcwMDg0NTgzZDZkMzU1OTUyZGQzZDI0NmUyMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MDI5OTgxNjRlYmYwYmJjNzEyMzVmNDQ5NzIzNjAyNDlmNDJhY2ZjNGM0OWZiYjA2YjNmZDJkNGFiYjg3MjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0b629642938b43dd8042204f4b1c7dab",
+      "statement": "core/check.mjs uses fail-closed locking: a repo lock and, by default, a machine-wide lock are honored unless the recorded holder is verifiably dead or recycled; unverifiable holders are honored until the lock exceeds lock.staleAfterMinutes (default 45), and --steal-lock refuses to take a lock from a protected live holder.",
+      "evidence": [
+        {
+          "resource": "repo://core/check.mjs#L102-L103",
+          "version": "repo-lines-v1:sha256:c60d8b7034f2746c6829b7d15782b94db84a53d694748748d7f76d6b98931142:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk4ZTEyODk0NDZmYTU0MTY4NGQyMWQxYTBkNjI2MWY4MGQwMThlMzgwZjYyMjUxMjI1ZjlhNWRhNmQ1YTk2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTM4NmZkYjM2ZjUyMjRkZGYxYTM2NmYzNDUyNjVlYjY0Mjc4NjEwNDM2ZDczMGQyOGJkMTI5YmE1NzZmYjA1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGFkOTQzZDE5MWNlMGIwODI3OTMzZDYxZjllNzVjNGI5ZGVjYTY5NTA4NWIwNTQzOWYxM2RlNmQ2NGI1YzQxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzk0MTVmZDE0ZjdkMjVhMzg0ZWEyNTY2MWVmZTMyMmRhMWZhNmM0MWQ1YjRmNDIwMWI5MjVlMjJhODFmNGJhMCJ9"
+        },
+        {
+          "resource": "repo://core/check.mjs#L133-L196",
+          "version": "repo-lines-v1:sha256:253c0e340e4fd5a4693ae3a3ed1902ff529cf7905ee2dc8987040aeb28cba09c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2Y2JiMWUxYTUzN2ZmZTJhYWUyYWY0MGMxNGFkYjQ4OGJlN2JlZjkxMDhlZWM5M2M5OTA2OWY2NGVhNTI2M2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzMmZmZGY1OTY1ZTI0MTlhZDVhNTUyNjdhMTFiOTExMDk5MGQzMjM4ODM3OTMzNTlhOWExNzNlNDhlNDEyZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmZTY1OTkyOTQ1ZTQxZTgyYzlhYTc3MTUxNTU2YzI4ZTAxMmRmNTE3ZTdjMmE5OGZhMmUwZDQ1YTJkYmM3YzIifQ"
+        },
+        {
+          "resource": "repo://core/config.schema.json#L20-L22",
+          "version": "repo-lines-v1:sha256:3d7883197c9d69a3e057cddfabccf43873924ed83d4455b22b18978cb51571e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTkzM2ZiYzVkNWFhNTBlNzExMDNiZDgxNDgwN2QwMWZhYTlhZTIxNDdlM2I3YWVhMmU3NjgyYjc3ZTQ2Njg0MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWMwZGUwZjAwZTIwMDAxYzA3ZmVhYTI5YjBlNWEyZGRhMWM0ZDQ5N2RiMjI5YTc4MWFmNzZmOTk0MzNiMTMwZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjVkYTFkZjg2ZmNkY2QzYTZkNTliMDY2NGU4ZmVjYTNiMDk3OGYxMTBmMjJkNjQ3NmNkZWFmOWQ4NmIyNmE5OSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_90065c00fe2f4f6c93f28d71a5ab5ce6",
+      "statement": "core/check.mjs writes schema-3 reports to reports/latest.json and reports/latest.txt in the repository's code-quality state directory, recording ranChecks, skippedChecks, gitHead, sourceFileCount, dependencies, per-check metadata and flattened findings.",
+      "evidence": [
+        {
+          "resource": "repo://core/check.mjs#L726-L752",
+          "version": "repo-lines-v1:sha256:db48e69a0ed75482a6ff4af1c519ff9eae7db2b3ab582cd96448283a57f69720:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiMzczYmI5N2FhNGI4NTQyNmUxNmRlYmM3MWRjNWNmNmZhMTlkODExNjY5NWJmZDc2ZDFhMzMzZmFhMzE3OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhODZjN2NjY2M3NjY2MmE5YzE1ZjhjODEyNjU2ZTEwYmM1NTY3YjhkOWYyYWY3MTg4NTdlNWM4ZmU1Zjg2ZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzZmFjMjkzZDAxOTk3Njc3NjQyMWFkNWYzYjJlZjE0NzY5ZjBmMDQ3NzA2N2IzMmJiMzc5ZmMxZWJiMTEwZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkNGQwNzc1MmU1N2QwM2YxMmMzMmRiNWI1NjkxODZlMzMwZGRiYWY1OGFlNjZhZWNmMmQ4ZWMzYzdmYWFiY2QifQ"
+        },
+        {
+          "resource": "repo://core/state.mjs#L1-L27",
+          "version": "repo-lines-v1:sha256:20bd1809488894b733ec640c8a8d607e7e7fbb5dfd828e5953fdf2f5f5c28017:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_548113d63f2e47dabb65e1788c3a640b",
+      "statement": "core/check.mjs has a three-valued exit contract: 0 when every gate that ran passed cleanly, 1 when findings or a failing gate are present, and 2 for infrastructure failure (spawn error or timeout) or a gate that exited non-zero without parseable findings.",
+      "evidence": [
+        {
+          "resource": "repo://core/check.mjs#L759-L786",
+          "version": "repo-lines-v1:sha256:d8624b2ca0e20f48bc1878244128392403e19a73fcfd4592aa7534ea170814fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlMDJlMzJjMzEwMjNiY2JiYjA5Y2ViOTE3ODkxMTIzZTBiODYzNjYwMmUwZjgwOWU5ZjU3NjY0YjJhOWRlZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzNjcyMzU5ZmIzNThjYTZjNDczNTQwNWMyN2Q4NmUzMDJhYjczYmMzMjQyNWE1ZmViODExY2YyNTJhZTcxMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViZjYxMTJiMWQ2ZWFlNjczZjg3M2ZmN2I4MDQxYzFkZDk4ZDY5Zjc5ZGRlMTdiZDAxZWJkNWFlNDI1MTUzZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiMjlhNDZlNDkzNDlmMzEwMjU2MTVjYmIwZGM2MzBlYTViZWU5MDA0MTU5MTVkYTM4YWI2YThmNjJiOWE0MjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ddd2bce8374e4c54841bf0e9436fae1a",
+      "statement": "Check selection is driven by the --tier flag (default fast) using the ordered tiers fast < full < remote, and the --only flag restricts the run to a single check id; skipped higher-tier checks are reported in the report and console so a bounded run never looks like full coverage.",
+      "evidence": [
+        {
+          "resource": "repo://core/check.mjs#L56-L58",
+          "version": "repo-lines-v1:sha256:07e5db12a9b5eaca647fed252720f8b1ecc87aff6aeca74f2d2efa91bc646a86:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNThiYzQzOTQ4NmQyMDAyYWY2ODY3OGI1OWUwZDUzYmZmNDM1NTEzNGYwZTBmMDA2MWQxODUyYjVkYjA2ODhiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ3YjM1Zjc2Yjg1ZjkzYzhlYWEzZTA3YjQzZTdmZTBjZWM0MzIyNGIzZGI4NjAwOWU5ZmUzNjc0NWJhYWI2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTc3NGJjOTM1MGQ2MDEzZTE5OTBlMGI5YzNkYzMyOTgxMjY5ZWIyM2E1NjQ4NGU3ODA0YzMzNjczNDk3YTg1YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTRhZWJhOWIwMDQ5M2I2NjA2ZDk2NmRmMjBjMzYzNjA1M2E4Yzg1ZTIyYWYzODc0NTEyNjk1M2E0OTIyNTk1NyJ9"
+        },
+        {
+          "resource": "repo://core/check.mjs#L654-L676",
+          "version": "repo-lines-v1:sha256:c558dd0f9abed42de3b2581e8ef7103967d6b816eb1c5a889e17afe2d967e757:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkMDljMzQ0MDJmYjI4MjNjYjFkOGFiNmM0NjZmNGE1MDIxZDc4NmZmYTM5ODU3ODVkOWQyMDJlNjg2NzBmOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4ZGJmMDNkNTU0YzBkYWJiYmU1OWI5NDhjNGE4NDhjNWQ2NTJhZTZkNTEwMDk3MDM5NjcyYzgwNDE1MmUwYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlZmVhYTQ0NWMzNDM0YTVmNTMxNDIyMDQzOTY0N2I4N2JhZTIyMzU4NmY5Y2FkNGM5MGZkNjNiYmUzMWIxYTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e81f68ba6464e8794b87d69f344380c",
+      "statement": "Checks come in two kinds: kind 'command' spawns a configured cmd with cwd, env and timeout, and kind 'grep-forbid' scans tracked sources for forbidden regex patterns, supporting pattern or patternFile sources, scope all|changed, path/extension/ignore filters and a fallback violation baseline.",
+      "evidence": [
+        {
+          "resource": "repo://core/check.mjs#L444-L560",
+          "version": "repo-lines-v1:sha256:514456ba2819f90844efd1c4fda9ae7ea4211eb9808b3f1ebb3d0d0199084cb2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNzZlNmYxNmZiMjA0MmEzOTkwMTQ2MGRjYTNiMWM3NzI2NjU3MGVlOTY3OTZmNzMzYmE5YzM3ZjM3ZGVjYzQ4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhZmIwMGQ5YjI4NDk3NGExYzQ5Nzc0M2Q4MzI4YjM4YmQxZWU0ZmI4ZTA5MzhhMmUzM2VmYjJiOTQwOTE1NTZjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NTY0YmE0OTcxYTAwZjRkMzM4OGEwNzUwMTI4NjIxYzYyODdlNDg5Y2QwNGYxYTA5ZWFmNDZhYzFiMmNmMTM5In0"
+        },
+        {
+          "resource": "repo://core/config.schema.json#L47-L86",
+          "version": "repo-lines-v1:sha256:c16929a5dc92832150932b86630e1392f9ab1640087d7bb9f99d7ccebad57cc3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2ODk3ODlmZjk3MzhlY2U0MjEyN2I5MWQwMDhkMDU5MTIyN2NjNjVkMzJhNTU4YzVlZDhjYWQ3OGY2OGVlZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4YjU2MzYwOTczMjA2NjllMzRiOWUwODVlOWVmNWFjMDhjM2FhMjcxM2ZmNzMwMmE3ODQwNTIwYjZkYzNjZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3e845bb4a7cc498db009487aec60b59d",
+      "statement": "Command-check output is parsed by named parsers (tsc, eslint-stylish, eslint-compact, biome, flake8, mypy, black, generic) into findings; a non-zero exit with no parsed findings synthesizes an opaque finding so the failure cannot read as clean.",
+      "evidence": [
+        {
+          "resource": "repo://core/check.mjs#L227-L357",
+          "version": "repo-lines-v1:sha256:8e1afc2bd6ff8fdcf272381bcc896e1c05d72a618a8a3b62c673f63d4448ccff:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNDVlNDU1NWMyYzFkMDY0MjcyM2VlMDNhNjBjNzlkMjIzYTI1ZWIwZTViOGRkMTllOWViMDAyYWI1OGQ0ZWU3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4YjcxNDEzMjg2N2I5YzMzYzQ2OTFjMmIyYjg0NzU3ZjY5NDVmZmRkMjU2NGFlZWYwM2E3ODQxZmZmMDJlMTVlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyZmJkMTQ2Y2ZmMTNiMzExMGUzNjYyMDEwMjg3OTc3MDQzYjNmZjQ5ZmY5OTk4ZDgyYTMxYmNhNTY3ZDRkNzMyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1ZjAwZWQ0ZWYzMGI2OGUzOTQzYWM2ZDZiODI2YmZjNGRlNzk4Y2QzNmY5NmZjNWZmNzYyYjhmOTVlZWFmYWJlIn0"
+        },
+        {
+          "resource": "repo://core/check.mjs#L640-L648",
+          "version": "repo-lines-v1:sha256:a7c321b5b2e75324a680efcf6ad3075ffc9a0f0b212771f24fb5f923e14b8e7b:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgwMWRmMjZiM2I4ZTQ4MGFhMjg5YWVkZTcyYmFiZjdhODMzMDg1ZjAyMTYyYTBjZDU2ODJiOGJmNWQ3NzEzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDJjZTZlZTEzODNkN2Y3OWJiZTAxNTA4YjYyMWY4NWMxOGQyZGQ2Njk3ZDIzMDMxYjMyMjRlZmE1OGE3NTU4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTZkNGNmYzhhZjE4ZmViZWRkMWEyM2U2MWVkNzM4NWYxM2I0MDQ3MDIzMWUzOWVkZTY0ZmQ4ZjQ3N2I5NDJmOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTg0ZmE0OWRhMDlkMzZmMTAwYTI5OWRlNDU2ZDhkYjI5YzY1NTQ2NjliNzBhOTU3MDQ0OTM4YmQxYzc1OTA4MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fe8e35e518014a33b12f57f1e23607a9",
+      "statement": "grep-forbid gates fail closed against empty coverage: a rule that matches zero eligible files emits a CQ-EMPTY-SCOPE finding, and a patternFile that reads no terms emits a CQ-EMPTY-LIST finding, so a gate that scans nothing never reports a pass.",
+      "evidence": [
+        {
+          "resource": "repo://core/check.mjs#L452-L478",
+          "version": "repo-lines-v1:sha256:26011722ce8a3b94f07e1e5fd4f0d7a5760352ee9979aa82aa222c28f8942abf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1YjIxZjgxZWRkZmZiM2VjZmVmMWJhYTg4ZTU1MjVlNTZiNmEwN2E2MDZhMTY4OGUxZmFmOTk1NWUxMzBjMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyODE5YTA3YjlmNTk1ODQ2NWMxMmQzOTAxMzE2Y2E4MjdmYjg5MTgyMTk1ZDg3MTk0YjMwNGQ2ZDNjNzI1NzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2MTgyNjY2ZDJiY2MzODFjODYyZTU0ZmFlODM0MmViZDNlMTM2NGNhZTFjNmE3ZDM3ODVmOGFmZGNlODg5NzcifQ"
+        },
+        {
+          "resource": "repo://core/check.mjs#L530-L541",
+          "version": "repo-lines-v1:sha256:7ed443afeae5982c20f4122689d519cf00a6f14dbad51cb026c220c85c778c98:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiOGIzY2NiY2FkYzEzZTI3Yzk1MDEwMjg5ZTVhMWM5OWJmZTAyMjA5YTc2OGVjYjY0NzYwNWVjZjUwNjEzMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5YzlhZjIzZGYzNjllYzk5Zjc0NGNhMTY3NjY2MzEwN2MxYjhiZGY4ZGQ4ODY4NTNkNDE0MmMxODNkMTJiZjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyMTNlNTU1ZGI2YzBhMjcyYzM0OWJkNzA5MWFiNzI2ZjBhZDcyZTNmMjMzYTRmZWVhYWFlN2Y4ZTk3NDdmZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhNjlmN2E2ZGM5MjhmMjE0NTFlNDZlODJkZTA3ZWRlYTU3MDUwNWIyNDViZjY5NDY0Zjc2YzA4YzM2NzFjZTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_10880feb788e45a597cd154337d0f726",
+      "statement": "core/report.mjs never runs a checker; it reads the stored report and offers worst-files, type, file, count, raw, json/--json and --review-diagnostics views, marking files edited after the run started as stale.",
+      "evidence": [
+        {
+          "resource": "repo://core/report.mjs#L1-L25",
+          "version": "repo-lines-v1:sha256:d824afc9924b2e63baeda685bbea5458cbf17751f91eb74ef2da9bb9fa2fdbdc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1OWM0Nzg3MmI3MWYxMjU4OTk0Mjg5MjQ2NGU3NjRjMGRiMzUwYzIwYjcyMjI4NjQ1NjE1Y2MzNmUwYTA3MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiODAwODc5YjI0MTNjNzQ5NGNhYjI1NGY1NDU3MzViZjM1N2U5ZWFlMmI4YjZmYTZjMGNiZTc1MDYzZTdlNzgifQ"
+        },
+        {
+          "resource": "repo://core/report.mjs#L67-L104",
+          "version": "repo-lines-v1:sha256:c70c8b23dcc2215920e82b5b16325dc904c2434c76501102b65e5836b89e7b8f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5OTY3ZWMxZWQzODM2ZjhlYjE3YWZmMTcyYjViZmVmN2RlNjA0ODVhNDM5YzZjYTExYzU5MWUxNzU1NzM5YWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3OWIyMmY2OTAzZGExODBjMTQzOWM4NzhhNDNiYmY2ZGZlYTYyYTQzZTNlN2IxOWYxMjQ0OGMxY2M3YjViYWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5Nzk0NTNhOTdlMmJhZGY0M2NlOTQyZDg1NTVjYzNkYmJjMjE3NjUwZmM1OGM4MDYxNzU1ZThhOWJhZjRiODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhNzVhODM2MjUwZjBiOTE0YWUyYzhkODYwZTRmYWU3ZjNmMzM5NGUyNjc0ZWU1MmNkNTg4NDBlMGJmYTc0ZWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_00326f9f487742428c1742b0b29dfffe",
+      "statement": "core/report-data.mjs computes an honest report status ordered from most to least severe (missing, unreadable, foreign, infrastructure, unparsed-failure, failed, zero-scope, stale, unknown-freshness, partial, clean) and only reports 'clean' when every gate ran and no tracked source changed since the run started.",
+      "evidence": [
+        {
+          "resource": "repo://core/report-data.mjs#L1-L25",
+          "version": "repo-lines-v1:sha256:ad928cab61aa32e39062ceded28cd7a750bfb12665fadded2f259ec1d3cf7c6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1OWM0Nzg3MmI3MWYxMjU4OTk0Mjg5MjQ2NGU3NjRjMGRiMzUwYzIwYjcyMjI4NjQ1NjE1Y2MzNmUwYTA3MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExZGRlN2IzZDk2NTgxNDk5NzI0NjFhNzBlZTgzYWM5NTU1YzhkMjA0Mzg4ZmU3ZDFkYjcwMTM4ZmY5NmZlZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4ODE2YTU0OGExYzRhOWE0MTM1YjUzMTM2ZmQ2YzVkYjc5MmFjODczMTY1MDM5ZDhkMzFlNjAxMzk3YzU2MDAifQ"
+        },
+        {
+          "resource": "repo://core/report-data.mjs#L116-L146",
+          "version": "repo-lines-v1:sha256:dd98b8fa00f2a1b8a94b564df99ff9eac41cd723b2fd68cbfa9dc51241c2d913:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZTM5NGViZGMyNjg2YWMxMGRhZTcyYWY1ODc1Yjg2NjQ2NmJlNThkZmEwNzc1YTc1YWY5MjFhNDRhZGMyMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwMGQxZTczZTI4NmIxOGZlZDA3NWZiNTZlNDY0MTNkOGQ4NDRlNGZkN2QyNzE0MjQwZjg3NDg4YTgzY2Y3NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZGRjMzFmOTdlMDMzOGRmMDU3ODYwMTE5OWEwZWY0MmU2MjM0ZjlhYzFlNWM5ZGZlMWVmZjM4NDM2OTZiYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxODgxZmY0NjQyY2ZkNjE0NjY5MmFhYTliNGMyNDBiYWIzMzJhZjg2NWM0NTkxYTQ3MDNmNTAxMWU1ZDlmMTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4f9bdc7b71d34e998ebd695784f209f8",
+      "statement": "core/state.mjs resolves the repository's code-quality state directory (config.json, reports, lock) to the nearest .agent/skills/code-quality directory, overridable by TR_CODE_QUALITY_STATE, and never inherits another repository's configuration.",
+      "evidence": [
+        {
+          "resource": "repo://core/state.mjs#L1-L27",
+          "version": "repo-lines-v1:sha256:20bd1809488894b733ec640c8a8d607e7e7fbb5dfd828e5953fdf2f5f5c28017:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1260c326ca8c40df83ff1e96e47aee56",
+      "statement": "core/detect.mjs is a bootstrap that probes the repository (package manager, TypeScript, ESLint/Biome, Python tooling, SSSS verification scripts, plugin manifest) and proposes a version-3 config; it writes nothing unless invoked through the CLI with --apply.",
+      "evidence": [
+        {
+          "resource": "repo://core/detect.mjs#L1-L15",
+          "version": "repo-lines-v1:sha256:ce2e67b84ac1ebc865950f92794bb1a57196776194ae559a9d83e3c22dd5d969:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1OWM0Nzg3MmI3MWYxMjU4OTk0Mjg5MjQ2NGU3NjRjMGRiMzUwYzIwYjcyMjI4NjQ1NjE1Y2MzNmUwYTA3MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyYzRlYTAyMWE4YTg1YmMxNjA1MWE4NjliY2UxZDJmNmIwYjc5YzU0MzAxMzhkMmQzY2FmMjBkMTc2ODgwOGYifQ"
+        },
+        {
+          "resource": "repo://core/detect.mjs#L48-L101",
+          "version": "repo-lines-v1:sha256:b6722f8761556481bb65c863f9a347a40967e6459939e0f63c0462c7db12641a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZjc0MmY3ZTViZWQwYzVjMThlNTIwMzI5YjNjNWIwYWRkYmZmMGFlMmUyNWUwNDE1ODAwOTJhZmI2NzIyNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0YmE5MmM4ZWY5YWVhYTFjNmQ4MTU1YjljY2JlNDlmOTQyYjhmN2YyNDU3YjBjMDlkZjIxMGQzYTQwYmFhMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d96216fff964475ca072d42800adc177",
+      "statement": "core/config.schema.json defines the version-3 repo configuration contract (required version, toolchain and checks), including lock, memory, env, sourceExtensions, remote execution fields and per-check tier, kind, cmd, parser, patterns, scope and baseline properties.",
+      "evidence": [
+        {
+          "resource": "repo://core/config.schema.json#L1-L87",
+          "version": "repo-lines-v1:sha256:d0e975e9216b05f45549b85f7b651149a9bab5648c4ec080a20b94f6380bb041:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f10dcf27c8294d7c999cb172b4858cb8",
+      "statement": "core/dependencies.mjs only reports dependency readiness and delegates package-manager preparation to the Total Recall host's ensureDependencies, reached through core/host.mjs; when readiness fails the run records the failure and no gate runs.",
+      "evidence": [
+        {
+          "resource": "repo://core/check.mjs#L682-L686",
+          "version": "repo-lines-v1:sha256:30ba678cc4fbd92be2a87904850554723c572fdd211b39370441d8d49d61c069:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzVjZDJlOTc2OTQ5MWQzNjY5ZGQzMDM4YTVjOGNjZDhkNTA3Yjg1ZTUxZDk5MGYzZTQwZjNhZmQyYzE5ZWVkOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjYxNGI3ZDYxZGQ0MTIzOTAwZTk4NjMzNzI0MDVmYjE1YzE5YWMyNGMxODk4NzA5NDk1MDc5OWFhYjhjMDQzNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmQwZjJkM2EzYWFkYTI3NTg2NDU3OGQwYTQzOTE1NjM4ZDU0M2ZlY2EyYzk0ODU4ZGI5NDEyMTFlODZjZWYyYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjkxYTA3YTk4MWYwNmJjZDcyYmIwYWZkZTBjZTM3NGFmZjRjZjk4OWU2YWUzYTU2NWM5MDU3ZjFlMWEzZmZhNCJ9"
+        },
+        {
+          "resource": "repo://core/dependencies.mjs#L1-L15",
+          "version": "repo-lines-v1:sha256:a0a0500509ce651d8a7cfb1ca7d8246cd7c8ad9ef7d2fcbfe57439113fc40dcd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzNjZmNDk0MmUxNzQ1ODk4NzU4ZWU5ZThmODZiMDczNzY0MThlMTQ2ZTg0YjA4YTYyN2U2ODE2MTViYmVhNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://core/host.mjs#L1-L40",
+          "version": "repo-lines-v1:sha256:b66f68ec421d820312528eccdeeeb72ad0b1afe3486b7f0bb9fa7a24d0a5c862:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzYzE2MmIxYTc4ZDNiM2FjNTZkOGFhNjA5OWMxMGExNTY4Y2UzODRmN2ZlOTMyNTFhNzM4MThjMGM3YzEwZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-12T23:01:51.516Z"
+    "at": "2026-11-15T10:20:52.690Z"
   }
 }
