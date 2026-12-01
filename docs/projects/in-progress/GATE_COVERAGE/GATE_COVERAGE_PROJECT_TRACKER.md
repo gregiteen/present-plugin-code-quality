@@ -61,6 +61,11 @@ Red gates found:
 - [ ] Release: SSSS 0.14.6 in core and every bundled plugin together, then code-quality 0.4.0 and SSSS plugin 0.2.3 in core's bundle (A-013, A-014)
 - [ ] Commit and push: plugin, core hook, and each repository's `config.json`
 - [ ] Owners to fix the four red gates
+- [x] A-020: run tests in total-recall, festech.live and gro-crm (`code-quality-check --tier remote`, 2026-11-28). total-recall: 9 of 9 green, `npm test` exit 0 in 445s at d1f157d4. festech.live: red, see below. gro-crm: `mini` timed out at the 900s default
+- [x] gro-crm: `checks.0.timeoutSeconds` set to 2700 (the suite took 797s on 2026-11-21 and 1225s on 2026-11-25). The first rerun failed in 0.3s on the lock the killed run left (A-021); after removing it, `--tier remote` passed at ff87807: `mini` exit 0 in 1334s (737 tests and 25 subtests passed), `browser` exit 0 in 81s. Shown as stale only because another session edits gro-crm during the run
+- [ ] festech.live: 6 of 869 tests and `ssss-bridge` fail, all from the uncommitted SSSS 0.11.2 → 0.14.6 pin in the working tree: four core types missing from the registry (`resource`, `role`, `trigger`, `thread`), four files importing SSSS by a non-physical path (`routers/pages.ts`, `routers/pwa.ts`, `SsssKernelBridge.ts`, `SsssSqlAdapters.ts`), and `asset` writes missing `name` and `encoding` (ai and brand integration tests)
+- [ ] A-020: at source, tests run under `full` on the Mini; `run` refuses unreachable gates; `coverage` reports skipped tests as a failure
+- [ ] A-020: run tests in festech-modular, ultrachat-ai-powered, openwiki and deepseek-harness
 
 ## Action Log
 
@@ -80,3 +85,5 @@ Red gates found:
 | 2026-11-25T02:28:00Z | Claude (Claude Code) | Ran gates in 46 repositories, one at a time; removed the 19 dependency folders the run installed | 41 green, 5 not | saved reports |
 | 2026-11-25T02:33:00Z | Claude (Claude Code) | Fixed a type-gate false positive (`typescript` as a library) and removed it from tr-plugin-design; made state folders ignore reports and locks | 67/67, design green | saved reports |
 | 2026-11-25T02:40:00Z | Claude (Claude Code) | Core full suite | 451 files, 4039 tests, exit 0 | vitest log |
+| 2026-11-25T04:47:00Z | Claude (Claude Code) | Confirmed the two failures a peer session reported after 3.51.0: the bundled alerts plugin lacks its declared skill (A-017); the cloud server refuses auth routes since its plugin files changed (A-018) | Recorded before any change | `curl` on the cloud, daemon log, scaffold copy |
+| 2026-12-01T08:10Z | Codex | Fleet sweep preserved the gate audit, quick start, checked-in OpenWiki surfaces and current brain dependency pin | Both configured fast gates passed on the Mini | `total-recall code-quality run --json` |
