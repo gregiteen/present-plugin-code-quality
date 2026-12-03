@@ -65,3 +65,6 @@ Code Quality owns tier normalization, gate selection and report wording. Each pr
 Normalize legacy tier values at selection and display boundaries, preserving stored gate declarations and skipped IDs. The checker records its actual hostname beside the tier and revision. For full selection, including a direct selection of a full gate, verify the configured node against the current OS or local Mesh identity before launching commands. Reuse `remoteNode` and the existing `TR_CODE_QUALITY_NODE` override. Keep the remaining snapshot settings and the Core wrapper's transport and source checks independent.
 
 Declare the host-supported terminal execution allowance on `run`. The checker retains its per-gate timeouts and the Core plugin runner retains the scoped API and composition timeout.
+## Gate procedure ownership
+
+Skill Manager owns revision-checked edits of the canonical Code Quality skill. The gate runner acquires the machine-wide lock and records the exact source revision. The report reader marks evidence stale when the checkout changes. The skill links these parts through the supported command path.

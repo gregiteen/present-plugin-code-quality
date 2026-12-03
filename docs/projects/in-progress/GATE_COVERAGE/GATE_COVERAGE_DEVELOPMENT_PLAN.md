@@ -55,3 +55,6 @@ The local collector and repair watcher both ran under Automations on the Mac min
 - Sync the approved Code Quality owner into Core's bundled scaffold with `npm run sync:scaffold-plugins -- --plugin code-quality --source ../tr-plugin-code-quality`. This updates the bundled plugin and `scripts/scaffold-plugins.json` together. Verify the bundle and the release gate on Core's actual candidate. Regenerate installed standalone command metadata during normal plugin registration so its help reflects the owner manifest.
 
 - Verify the terminal execution allowance passes manifest validation. Rerun the Core suite through the public full command to test the path that previously timed out.
+## Gate procedure ownership
+
+- [x] Compare the legacy direction with the current CLI, runner and report reader. Apply the reviewed update through Skill Manager and verify its new revision, rejection of a stale request, and plugin conformance.

@@ -40,7 +40,9 @@ total-recall code-quality plugin-check  # Validate the plugin in this repository
 total-recall code-quality gate-status  # One line: does this repository have gates, and did the last run pass
 ```
 
-The default `fast` tier runs only fast gates. Use `full` for the complete suite, including existing gates declared as `remote`. Run on the repository's sanctioned machine. A configured `remoteNode` or `TR_CODE_QUALITY_NODE` requires a matching local OS or Mesh identity for full gates. Read the tier, executing host, revision, skipped gates and verdict with `report --json`.
+The default `fast` tier runs only fast gates. Use `full` to run every configured gate. Start the one-shot gate in the background on the repository’s sanctioned machine and join it before using the result. The runner acquires its machine-wide lock before checks start. Leave an active lock to its owning run.
+
+A configured `remoteNode` or `TR_CODE_QUALITY_NODE` requires a matching local OS or Mesh identity for full gates. Read the tier, executing host, revision, skipped gates and verdict with `report --json`. Verify that the current checkout matches the recorded source and that the report is current. Use `report --runs --json` to retrieve the exact run receipt.
 
 `plugin-check` compares the manifest release with the explicit version of the declared skill whose ID matches the plugin ID. It reads `metadata.version` first and falls back to top-level `version`. Legacy primary skills without either version still pass this check. Declare an imported skill under a distinct skill ID to preserve its upstream version. Every declared skill file must exist.
 

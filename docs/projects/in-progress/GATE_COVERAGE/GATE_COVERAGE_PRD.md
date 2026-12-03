@@ -46,3 +46,6 @@ Copying skills out of repositories; shrinking plugin dependencies (A-008); chang
 Existing `remote` gate declarations remain valid and participate in `full`. Explicit `fast` and single-gate selections continue to disclose skipped coverage. A historical report with omitted gates keeps that coverage evidence. A full run on a different host from the configured node must fail before running gates.
 
 The terminal full command must allow the configured suite to finish within the host's terminal execution allowance. Keep the existing limits for composed and API runs.
+## Gate procedure ownership
+
+The Code Quality skill teaches agents to run a finite background gate on the sanctioned machine, respect the existing lock, join the run and verify the verdict against current source before using it. The Core capsule can defer this procedure to the owning skill.
