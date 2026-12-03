@@ -13,7 +13,7 @@ Inspect quality evidence across the repositories registered on this node. Run de
 
 Use the `code-quality` Total Recall plugin (`total-recall code-quality`) for fleet triage and repository gate work.
 
-Every active repository must have a Total Recall project brain, SSSS and configured code-quality gates; passing tests alone is no substitute for gates. Creating a project through `init`, `new`, `brain ensure` or `plugin create` configures gates from the repository and never overwrites an existing gate list. At session start, report every repository without gates (`coverage`, `gate-status`) and set them up with `ensure`. When a repository cannot be covered, improve this shared plugin or the scaffold instead of working around it locally.
+Every active repository must have a Total Recall project brain, SSSS and configured code-quality gates; passing tests alone is no substitute for gates. Creating or ensuring a project brain through `init --project`, `new` (it runs `init --project`), `brain ensure`, `brain register` or `plugin create` configures gates from the repository while this plugin is enabled, and never overwrites an existing gate list. Plain `init` without `--project` sets up no gates. At session start, report every repository without gates (`coverage`, `gate-status`) and set them up with `ensure`. When a repository cannot be covered, improve this shared plugin or the scaffold instead of working around it locally.
 
 ## Commands
 
