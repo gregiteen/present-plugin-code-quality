@@ -41,3 +41,9 @@ The local collector and repair watcher both ran under Automations on the Mac min
 2. Read the primary skill through the existing host parser and report a mismatch through the existing finding structure. Keep other reference validation and document legacy and imported skill behavior in the owner skill.
 3. Bump the owner patch release in `plugin.json`, `package.json`, the root package-lock entries and the primary skill.
 4. Rerun the real CLI matrix and join the owner suite on the Mac mini. Record outcomes in the tracker and leave commit recording to Metaharness. The installed link remains on 0.4.2 during verification.
+
+## CQ-LOCAL-FULL — Remove the old tier from launch instructions
+
+1. Audit the schema, selector, public CLI, installed skill and callers of the old tier.
+2. Implement and test Code Quality's compatibility behavior. Migrate the Core gate configuration and release instructions to `full`.
+3. On the Mac mini, verify that the public full command starts all configured checks locally and records the exact revision, host and suite outcome. Verify an existing older project gate still runs and an explicitly sanctioned-node mismatch remains enforced.

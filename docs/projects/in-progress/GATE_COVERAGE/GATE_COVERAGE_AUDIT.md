@@ -143,3 +143,7 @@ Verified on 0.4.3. The same full owner fixture returned exits 0, 1 and 1 in both
 - [x] Baseline run before any change (section 8)
 - [x] Every finding has a severity and a disposition
 - [x] Audit status set to Complete and the commit recorded
+
+## CQ-LOCAL-FULL — Full tests carry a misleading tier name
+
+The Core repository still declares its Vitest gate with tier `remote`, although the configured test machine is the current Mac mini. The checker runs the suite where invoked. On December 2 the ordinary `code-quality run --tier full` excluded that gate in Core, so the coordinator used the owner checker with `--tier remote` to select it locally. An operator reasonably interpreted the public name as a network transfer. The audit owner is Code Quality. Core owns its gate configuration and release references.

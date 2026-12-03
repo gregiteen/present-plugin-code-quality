@@ -86,6 +86,12 @@ Red gates found:
 - [ ] Observe live delivery and recovery for an expected heartbeat outage.
 - [ ] Verify one genuine eligible failure through managed dispatch, independent gates and owner integration. Leave the repair watcher unconfigured until a scoped checkout is authorized.
 
+## Full gate and test host (CQ-LOCAL-FULL)
+
+- [x] Reproduce the difference between the public full tier and Core's configured test tier.
+- [ ] Implement and verify the public full-tier migration in Code Quality and Core.
+- [ ] Verify the complete local gate through the public command and record the tested revision.
+
 ## Action Log
 
 | Timestamp (UTC) | Agent | Action / files or commands | Result | Evidence |
@@ -121,3 +127,4 @@ Red gates found:
 | 2026-12-03T01:46:24Z | Codex | Read the five owner documents, checked the host parser, registry and import contracts, and reproduced the initial CLI behavior on the Mac mini. | The first minimal fixture lacked a required Home. With the existing scaffold flag, matching and stale versions exited 0 and the missing file exited 1. The parent independently saw 0, 0 and 1 in both output modes with the full owner fixture. | A-024 and PLUGIN-SKILL-01 |
 | 2026-12-03T01:48:21Z | Codex | Ran the real CLI regression before changing the checker, then added primary skill validation and bumped the patch release. | Both stale-version cases reproduced the defect. The checker now uses host frontmatter and keeps supporting skill versions independent. | `test/plugin-check.test.mjs`, `core/plugin-check.mjs`, owner skill and release metadata |
 | 2026-12-03T01:49:18Z | Codex | Joined the full Mac mini gate run and the direct CLI rerun in both output modes. Checked the owner release metadata and Plugin Manager link. | All three gates and 83 tests passed. The CLI returned 0, 1 and 1 as expected. The candidate is 0.4.3 and Plugin Manager reports the active link at 0.4.2. | `27d3828e-bc5f-471f-9c15-57bc38e9ac21` and Metaharness job `mx6w5khu-f6704017` |
+| 2026-12-03T02:18:30Z | Codex | Recorded Greg's launch concern in the five Code Quality plan documents and tied the Core gate to its configured host. | The Mac mini ran Core's `remote` selection locally. The earlier owner full gate independently passed all three checks on the Module Skill compliance revision. Tier naming and compatibility work are open. | CQ-LOCAL-FULL, Core gate config, and owner gate `49f24c3d-6656-43f6-b09a-1dcf285e46aa`. |

@@ -57,3 +57,7 @@ Callers: `init --project` (so `new` inherits it), `brain ensure`, and `plugin cr
 Code Quality checks the manifest-declared skill file after the existing referenced-file checks. It uses the Total Recall host's safe plugin file resolver and frontmatter parser. It selects `metadata.version` before top-level `version`, following the registry's precedence for explicit releases. A registry fallback such as `schema_version` or `0.0.0` for absent metadata supplies no release to compare. JSON findings and the generic gate's `file:line: error: message` output share the same diagnostic.
 
 The manifest ID establishes release ownership. A declared primary skill with an explicit version follows its plugin's release, including one originally copied by `plugin create --from-skill`. An author keeping an imported skill's upstream version can declare it under a distinct skill ID. Legacy skills without an explicit release remain valid. Supporting skills retain their own release policy and participate in the existing referenced-file checks.
+
+## CQ-LOCAL-FULL — Tier selection and host policy
+
+Code Quality owns tier normalization, gate selection and report wording. Each project owns its declared test commands and sanctioned host configuration. Migrate Core's test declaration and release entry points to the full tier. Use compatibility handling for existing configurations or invocations that still say `remote`, so an old config cannot silently omit its tests. Host routing remains an explicit transport decision outside tier selection.
