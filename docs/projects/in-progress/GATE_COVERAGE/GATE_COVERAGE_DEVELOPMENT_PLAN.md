@@ -17,3 +17,20 @@
 7. Run `code-quality ensure` across active registered repositories.
 8. Run gates where dependencies exist; read the reports.
 9. Commit, update the tracker, report.
+
+## Node-local fleet status (A-022)
+
+1. Reuse the coverage adapter and report state to expose a versioned summary and explicit local findings.
+2. Declare the read operation, ship the matching Code Quality skill and expose it as an SSSS page block.
+3. On the Mac mini, verify current registered evidence, degraded and missing states, privacy of the default payload and the existing owner gates. Keep master acceptance open for the authenticated global projection and repair loop.
+
+## Mesh collection and repair (A-023)
+
+1. Add a compact node census, authenticated collector and SSSS readback. Observe an unsupported peer, a stale heartbeat and a return without reclassifying cached evidence as current.
+2. Declare selected-node placement. Deliver heartbeat changes with stable Operator Alerts IDs and use the collector receipt for state reconciliation.
+3. Validate an observed, clean-worktree gate failure and reserve its repair record. Use Metaharness to repair in an isolated branch, then use Code Quality to run the original gate configuration independently. Confirm closure is refused until fresh evidence covers the resulting revision and original failed gates.
+4. Run the owner gates and the real Mesh collection on the Mac mini. Record the installed peer versions, scheduled observation and managed repair outcome independently.
+
+## Verified pilot and remaining rollout
+
+The local collector and repair watcher both ran under Automations on the Mac mini. The repair watcher has an empty authorization list. Music Generator passed at the current revision, so its old failure did not justify dispatch. The owner release check remains blocked by the Total Recall shell search hook. After release, verify current receipts from the cloud and laptop, place the collector on the designated global node and exercise live alert delivery and one qualified repair.

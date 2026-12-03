@@ -21,6 +21,9 @@ Every active repository has configured code-quality gates, SSSS and a Total Reca
 5. `total-recall init --project`, `new`, `brain ensure` and `plugin create` run the provisioning hook of every enabled plugin that declares one. (A-001, A-006)
 6. `plugin create` also gives the new repository a project brain, so it is SSSS and Total Recall from the start. (A-006)
 7. The gate list is tracked in git where the repository ignores `.agent/`. (A-005)
+8. Code Quality exposes a versioned, read-only status operation for the current node's registered estate. It counts inventory and evidence gaps, lists active anomalies for authorized local use and reports an empty active scope as unobserved. Failed, stale, invalid and missing evidence remain distinguishable. The default receipt excludes private repository paths, repository names and raw report text. (A-022, FIN-17 and FIN-18)
+9. Collect authenticated node summaries and plugin inventory through Mesh. Persist redacted current status and significant transitions with native SSSS. Track five-minute heartbeat gaps only for named expected nodes. Keep old, offline, unplaced and unsupported peers visible. Reuse Operator Alerts for outage escalation and verified return. (A-023, FIN-16 to FIN-18)
+10. Open one repair case for a fresh software gate failure in an explicitly selected registered repository. Bound Metaharness to an isolated repair and independent gates. Record the dispatch receipt and keep the case open until a newer, clean report for the current revision has passed every originally failed gate. (A-023, FIN-19)
 
 ## Acceptance
 
@@ -28,6 +31,7 @@ Every active repository has configured code-quality gates, SSSS and a Total Reca
 - Every active repository has a valid gate list, confirmed by `code-quality coverage --json` after the rollout.
 - Fast gates are run where dependencies are present. Every result is reported from the saved report.
 - Repositories that could not be covered are listed with the reason.
+- The status operation succeeds with a readable degraded receipt. An unavailable inventory exits nonzero. Exercise both JSON output and the private findings view.
 
 ## Out of scope
 

@@ -18,6 +18,16 @@
 
 ## The hook
 
+### Fleet status receipt
+
+The Code Quality owner projects its existing registered-project coverage and cached gate reports into a node-local `code-quality.fleet-status/v1` receipt. The receipt reports observation time, inventory scope, health, counts and distinct anomaly kinds. The explicit private findings view includes project label, configuration state, report time, verdict and stored/current revisions. No gate, state write or network call is scheduled. Existing report and startup contracts keep their current behavior. Authenticated Mesh delivery and durable cross-node SSSS projection belong to the shared receipt pipeline under FIN-18.
+
+The collector uses registered node identity and the existing authenticated Mesh command to request only a fixed data operation. The collector projects recognized IDs, versioned numeric counts and explicit coverage statuses. Plugin inventory and plugin-reported runtime status carry separate evidence. The selected Automations runner keeps one current projection and a transition ledger in its global brain's private Plugin State Store. Expected nodes are configured on that collector. An outage or recovery keeps a stable Operator Alerts event identity. Alerts send no agent for the transport failure.
+
+Repository repair is local to the sanctioned verification node. The project registry and a current gate report from clean source establish target and failure. The case reserves the source revision and gate configuration digest before dispatch. The repair watcher advances one explicitly authorized repository case at a time. Metaharness dispatches the repair to an isolated branch. Code Quality runs the original tier independently from the reserved gate configuration. It verifies Git ancestry, a new clean revision and each originally failed gate. Capture aborts, failed checks and uncertain launch outcomes in the case.
+
+The checker assigns each gate run a unique ID and correlates the cached report, private SSSS run ledger and native structured system log. The repair case retains the source and verification run IDs. Report readers keep existing gate exit semantics.
+
 A plugin declares `runtime.modules["project-provision"]`, an ES module exporting `provisionProject({ projectRoot, dryRun })` that returns `{ ok, summary, ... }`. Core's `src/core/project-provisioning.mjs` runs each enabled plugin's hook in turn and reports the results. One failing hook never stops the others. Core knows nothing about gates.
 
 Callers: `init --project` (so `new` inherits it), `brain ensure`, and `plugin create`.

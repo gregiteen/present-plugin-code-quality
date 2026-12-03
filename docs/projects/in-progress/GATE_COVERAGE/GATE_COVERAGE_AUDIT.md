@@ -105,6 +105,18 @@ A repository with no gates should say so when a session starts, and creating a r
 
 ## 13. Impact on the requested change
 
+### A-022. Fleet status and anomaly baseline (2026-12-01)
+
+On the Mac mini, Code Quality 0.4.1 returned 75 registered projects, 67 active and 13 active without recorded gates. The 75 latest report states were 48 stale, 19 missing, 4 failed, 1 infrastructure failure and 3 clean. The report reader can retain a failed verdict after HEAD moves. A fleet consumer needs the failed verdict and its revision evidence before deciding whether to recheck or repair. The coverage payload carries private paths and has no versioned status summary. This gap blocks the first Code Quality contribution to FIN-17 and FIN-18.
+
+The owner plugin is linked to this checkout and its manifest is valid. The local server health check returned 3.52.17. The instruction endpoint returned HTTP 500 during startup verification. The local fleet inventory operation itself exited 0. The startup error remains separate from the inventory evidence.
+
+### A-023. Cross-node reporting and repair handoff (2026-12-01)
+
+Authenticated Mesh execution reached the cloud and laptop. Both returned exit 2 for `code-quality status` because their current release lacks the operation. The local Alerts responder is enabled and already owns deduplication, dispatch limits and Metaharness handoff. Its standing deploy configuration makes direct reuse for unattended write actions too broad. Automations supports selected-node placement and failed-run receipts. Native Plugin State Store supports versioned private SSSS writes and segmented append-only records. No Code Quality scheduler, global status projection or source-matched repair case existed in the linked checkout.
+
+The first local live sweep recorded five enrolled nodes. The Mac mini supplied current evidence, two reachable peers lacked the operation and two peers were offline. Plugin Manager observed 43 installations on the Mac mini. The bounded probe recorded 37 structured owner responses and five failed probes, plus Code Quality's degraded verdict. A structured reply establishes command response. Plugin-specific runtime health still depends on owner evidence.
+
 A-001 to A-006 shape the change. A-007 and A-008 limit how verification can run: the disk cannot hold dependencies for every repository.
 
 ## 14. Decisions
