@@ -24,6 +24,7 @@ Every active repository has configured code-quality gates, SSSS and a Total Reca
 8. Code Quality exposes a versioned, read-only status operation for the current node's registered estate. It counts inventory and evidence gaps, lists active anomalies for authorized local use and reports an empty active scope as unobserved. Failed, stale, invalid and missing evidence remain distinguishable. The default receipt excludes private repository paths, repository names and raw report text. (A-022, FIN-17 and FIN-18)
 9. Collect authenticated node summaries and plugin inventory through Mesh. Persist redacted current status and significant transitions with native SSSS. Track five-minute heartbeat gaps only for named expected nodes. Keep old, offline, unplaced and unsupported peers visible. Reuse Operator Alerts for outage escalation and verified return. (A-023, FIN-16 to FIN-18)
 10. Open one repair case for a fresh software gate failure in an explicitly selected registered repository. Bound Metaharness to an isolated repair and independent gates. Record the dispatch receipt and keep the case open until a newer, clean report for the current revision has passed every originally failed gate. (A-023, FIN-19)
+11. `code-quality plugin-check` compares the explicit release in a declared primary skill (the skill ID matches the plugin ID) with the manifest release. It reports the skill path and both versions in JSON and text and exits 1 on mismatch. Legacy primary skills without an explicit release still pass the version check. Independently versioned imports can retain their version under a distinct skill ID. All declared skill files still have to exist. (A-024, PLUGIN-SKILL-01)
 
 ## Acceptance
 
@@ -32,6 +33,7 @@ Every active repository has configured code-quality gates, SSSS and a Total Reca
 - Fast gates are run where dependencies are present. Every result is reported from the saved report.
 - Repositories that could not be covered are listed with the reason.
 - The status operation succeeds with a readable degraded receipt. An unavailable inventory exits nonzero. Exercise both JSON output and the private findings view.
+- The real CLI accepts matching releases in both supported frontmatter locations, rejects stale releases, and still rejects a missing declared skill. The owner regression covers legacy and independent versions.
 
 ## Out of scope
 

@@ -119,6 +119,16 @@ The first local live sweep recorded five enrolled nodes. The Mac mini supplied c
 
 A-001 to A-006 shape the change. A-007 and A-008 limit how verification can run: the disk cannot hold dependencies for every repository.
 
+### A-024. Primary skill release drift (PLUGIN-SKILL-01)
+
+On the Mac mini at owner revision `01f0c7a` (Code Quality 0.4.2), the real `total-recall code-quality plugin-check` runner returned exit 0 for a primary skill at 0.4.2 and at 0.4.1. Removing the file returned exit 1 with the existing missing-path diagnostic. The parent reproduced these results in JSON and text with the owner's full plugin fixture. The owner reproduced them in JSON with a minimal scaffold, then used the full fixture for the regression.
+
+`core/plugin-check.mjs` compares the package and manifest versions and checks declared skill paths for existence. It never reads skill release metadata. Total Recall's skill registry uses the host frontmatter parser and gives `metadata.version` precedence over top-level `version`. The host's `plugin create --from-skill` copies the skill as-is and declares it under the new plugin's ID without retaining an import marker. Such a skill therefore needs an explicit choice of release ownership.
+
+Disposition (P1). Check an explicit primary skill release against the manifest and preserve the existing file checks. The owner handles this in its isolated checkout as the child of `lesson-fix-40d919be950568ad`.
+
+Verified on 0.4.3. The same full owner fixture returned exits 0, 1 and 1 in both JSON and text for matching, stale and deleted skill files. The stale finding names `skills/code-quality/SKILL.md` and directs the author to update 0.4.1 to the manifest's 0.4.3. The joined full-tier Mac mini run passed all three gates and all 83 owner tests. See the tracker for the run receipt.
+
 ## 14. Decisions
 
 | Question | Default taken |

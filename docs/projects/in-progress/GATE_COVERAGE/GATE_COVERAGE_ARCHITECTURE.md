@@ -51,3 +51,9 @@ Callers: `init --project` (so `new` inherits it), `brain ensure`, and `plugin cr
 ## Boundary
 
 `ensure` writes only `.agent/skills/code-quality/config.json`, its `.gitignore` (reports and locks) and the project vault record. It does not run any gate.
+
+## Primary skill release validation (A-024)
+
+Code Quality checks the manifest-declared skill file after the existing referenced-file checks. It uses the Total Recall host's safe plugin file resolver and frontmatter parser. It selects `metadata.version` before top-level `version`, following the registry's precedence for explicit releases. A registry fallback such as `schema_version` or `0.0.0` for absent metadata supplies no release to compare. JSON findings and the generic gate's `file:line: error: message` output share the same diagnostic.
+
+The manifest ID establishes release ownership. A declared primary skill with an explicit version follows its plugin's release, including one originally copied by `plugin create --from-skill`. An author keeping an imported skill's upstream version can declare it under a distinct skill ID. Legacy skills without an explicit release remain valid. Supporting skills retain their own release policy and participate in the existing referenced-file checks.

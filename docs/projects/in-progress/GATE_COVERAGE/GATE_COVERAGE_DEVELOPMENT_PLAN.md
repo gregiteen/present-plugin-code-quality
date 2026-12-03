@@ -34,3 +34,10 @@
 ## Verified pilot and remaining rollout
 
 The local collector and repair watcher both ran under Automations on the Mac mini. The repair watcher has an empty authorization list. Music Generator passed at the current revision, so its old failure did not justify dispatch. The owner release check remains blocked by the Total Recall shell search hook. After release, verify current receipts from the cloud and laptop, place the collector on the designated global node and exercise live alert delivery and one qualified repair.
+
+## Primary skill release check (PLUGIN-SKILL-01)
+
+1. Capture the 0.4.2 failure to reject an older primary skill through the actual Total Recall CLI with an isolated runtime plugin path. Add a regression that fails on that implementation.
+2. Read the primary skill through the existing host parser and report a mismatch through the existing finding structure. Keep other reference validation and document legacy and imported skill behavior in the owner skill.
+3. Bump the owner patch release in `plugin.json`, `package.json`, the root package-lock entries and the primary skill.
+4. Rerun the real CLI matrix and join the owner suite on the Mac mini. Record outcomes in the tracker and leave commit recording to Metaharness. The installed link remains on 0.4.2 during verification.

@@ -1,7 +1,7 @@
 ---
 name: code-quality
 description: "Check fleet quality status, triage repository anomalies and run deterministic code-quality gates."
-version: 0.4.2
+version: 0.4.3
 repo_scoped: false
 ---
 
@@ -39,6 +39,8 @@ total-recall code-quality repair-watch --json  # Advance the authorized automati
 total-recall code-quality plugin-check  # Validate the plugin in this repository; exits 1 on a problem
 total-recall code-quality gate-status  # One line: does this repository have gates, and did the last run pass
 ```
+
+`plugin-check` compares the manifest release with the explicit version of the declared skill whose ID matches the plugin ID. It reads `metadata.version` first and falls back to top-level `version`. Legacy primary skills without either version still pass this check. Declare an imported skill under a distinct skill ID to preserve its upstream version. Every declared skill file must exist.
 
 An empty active scope is `unobserved`. Missing paths or active evidence gaps yield `degraded`. A degraded receipt can be read successfully. A failed inventory operation exits nonzero. A failure may also carry stale evidence. Recheck the current source before using a stale failure to authorize repair. Keep the findings view private. The status operation reads cached reports and starts no gates.
 

@@ -37,8 +37,17 @@
 - [x] Coverage report shows no active repository without gates
 - [ ] Commits recorded
 
+### PLUGIN-SKILL-01
+
+- [x] Reproduce the stale primary skill acceptance through the real CLI (A-024).
+- [x] Add primary skill release validation and bump the owner release to 0.4.3.
+- [x] Verify the real CLI regression and join the owner suite on the Mac mini.
+
 ## Verification Log
 
+- PLUGIN-SKILL-01 on Gregorys-Mac-mini (Node v25.9.0). The focused `node --test test/plugin-check.test.mjs` before the fix exited 1. Both stale-version assertions received exit 0 from the real runner, producing 9 passes and 3 failures including the parent test.
+- After the fix, the full owner fixture through `total-recall code-quality plugin-check` returned 0 for matching 0.4.3, 1 for stale 0.4.1 and 1 for the deleted skill, in JSON and text. The stale result identified `skills/code-quality/SKILL.md` and directed the author to update the skill to 0.4.3. The missing case retained `skills[0].path is missing: ./skills/code-quality/SKILL.md`.
+- Joined `total-recall code-quality run --tier full` with the isolated owner on the Mac mini. Run `27d3828e-bc5f-471f-9c15-57bc38e9ac21` exited 0 with three passing gates, no skipped checks and no findings. `ssss-validate`, `plugin-compliance` and `test` each exited 0. Raw `npm run test` output recorded 83 passes, 0 failures, 0 cancelled and 0 skipped in 8919.978709 ms. The receipt identifies base `01f0c7afda824a4951106eae5ea072df0f9c246f` with the candidate changes in the working tree.
 - Plugin: `npm test` 67/67. The regression tests fail on the old code for the contract, the plugin check and the toolchain shadowing.
 - SSSS plugin: `npm test` 36/36, two new tests proven to fail on the old resolver with the same message the machine showed.
 - Core: full suite `npx vitest run` 451 files, 4039 tests, exit 0, on the working tree with other sessions' uncommitted work.
@@ -109,3 +118,6 @@ Red gates found:
 | 2026-12-02T03:22:47Z | Codex | Recheck the prior Music Generator failure on its current clean revision. | Both gates passed at `a8b989a2`. Repair refused to start without an eligible current failure. | Run `c667225e-26a4-4323-97ac-7f3a40fe5f08` |
 | 2026-12-02T03:24:10Z | Codex | Verify the Code Quality implementation and release boundary. | All three configured gates passed, including 75 tests. Native system log and SSSS persisted the same gate run ID. Metaharness's router benchmark passed its configured thresholds on 34 cases. The required push search remains blocked by the preflight hook. | Gate run `eb1abba9-2039-443f-a472-bb72f957ea3e` · Benchmark `a519d293-7e1c-4237-8730-31b839ad153f` |
 | 2026-12-03T02:15Z | Claude Code (subagent) | Found the A-022 and A-023 work (status receipt, fleet collector, repair cases, gate run receipts, 0.4.2) uncommitted a day later; no session was editing this checkout. Re-ran the gates and committed it in three commits: source with tests, blocks, manifest and package files; skill correction; project documents. Corrected the skill: gates are provisioned by `init --project`, `new` (it runs `init --project`), `brain ensure`, `brain register` and `plugin create`; plain `init` runs no provisioning. | `npm test` 75/75, `code-quality plugin-check` passed, `plugin-manager audit-skills` 43/43, installed `status --json` returned a `code-quality.fleet-status/v1` receipt (degraded, 67 active). Not done: no push or release; peer receipts, live heartbeat alert and a real repair remain open as listed above. | Core `src/cli/init.mjs` (provisioning inside the `--project` block), `src/cli/new.mjs` (runs `init --project`), `src/cli/brain.mjs` (`ensure` and `register`); `core/provision.mjs` |
+| 2026-12-03T01:46:24Z | Codex | Read the five owner documents, checked the host parser, registry and import contracts, and reproduced the initial CLI behavior on the Mac mini. | The first minimal fixture lacked a required Home. With the existing scaffold flag, matching and stale versions exited 0 and the missing file exited 1. The parent independently saw 0, 0 and 1 in both output modes with the full owner fixture. | A-024 and PLUGIN-SKILL-01 |
+| 2026-12-03T01:48:21Z | Codex | Ran the real CLI regression before changing the checker, then added primary skill validation and bumped the patch release. | Both stale-version cases reproduced the defect. The checker now uses host frontmatter and keeps supporting skill versions independent. | `test/plugin-check.test.mjs`, `core/plugin-check.mjs`, owner skill and release metadata |
+| 2026-12-03T01:49:18Z | Codex | Joined the full Mac mini gate run and the direct CLI rerun in both output modes. Checked the owner release metadata and Plugin Manager link. | All three gates and 83 tests passed. The CLI returned 0, 1 and 1 as expected. The candidate is 0.4.3 and Plugin Manager reports the active link at 0.4.2. | `27d3828e-bc5f-471f-9c15-57bc38e9ac21` and Metaharness job `mx6w5khu-f6704017` |
