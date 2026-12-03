@@ -67,4 +67,6 @@ Normalize legacy tier values at selection and display boundaries, preserving sto
 Declare the host-supported terminal execution allowance on `run`. The checker retains its per-gate timeouts and the Core plugin runner retains the scoped API and composition timeout.
 ## Gate procedure ownership
 
+The canonical Code Quality skill describes when to request a full suite. Its durable receipt records the scope, source and host used to determine reuse. The Core release command uses the npm lifecycle once and leaves full-suite scheduling to the operator.
+
 Skill Manager owns revision-checked edits of the canonical Code Quality skill. The gate runner acquires the machine-wide lock and records the exact source revision. The report reader marks evidence stale when the checkout changes. The skill links these parts through the supported command path.

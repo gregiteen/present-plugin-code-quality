@@ -40,6 +40,8 @@ total-recall code-quality plugin-check  # Validate the plugin in this repository
 total-recall code-quality gate-status  # One line: does this repository have gates, and did the last run pass
 ```
 
+Use focused tests for the changed behavior and nearby regressions. Ask the operator for approval before starting any full suite, including a release check or a rerun. Reuse an existing passing full receipt when it matches the current clean revision, gate configuration, and sanctioned host.
+
 The default `fast` tier runs only fast gates. Use `full` to run every configured gate. Start the one-shot gate in the background on the repository’s sanctioned machine and join it before using the result. The runner acquires its machine-wide lock before checks start. Leave an active lock to its owning run.
 
 A configured `remoteNode` or `TR_CODE_QUALITY_NODE` requires a matching local OS or Mesh identity for full gates. Read the tier, executing host, revision, skipped gates and verdict with `report --json`. Verify that the current checkout matches the recorded source and that the report is current. Use `report --runs --json` to retrieve the exact run receipt.

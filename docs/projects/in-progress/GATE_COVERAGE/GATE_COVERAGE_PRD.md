@@ -48,4 +48,6 @@ Existing `remote` gate declarations remain valid and participate in `full`. Expl
 The terminal full command must allow the configured suite to finish within the host's terminal execution allowance. Keep the existing limits for composed and API runs.
 ## Gate procedure ownership
 
+Use focused checks for routine changes. Obtain explicit operator approval before any full test suite, whether it is the first release check or a rerun. Reuse an applicable passing receipt when the clean revision, gate configuration and execution host match.
+
 The Code Quality skill teaches agents to run a finite background gate on the sanctioned machine, respect the existing lock, join the run and verify the verdict against current source before using it. The Core capsule can defer this procedure to the owning skill.

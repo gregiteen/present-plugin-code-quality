@@ -57,4 +57,6 @@ The local collector and repair watcher both ran under Automations on the Mac min
 - Verify the terminal execution allowance passes manifest validation. Rerun the Core suite through the public full command to test the path that previously timed out.
 ## Gate procedure ownership
 
+- [x] Save the operator approval and focused-check workflow through Skill Manager, check live readback and replace the older Core-scoped direction.
+
 - [x] Compare the legacy direction with the current CLI, runner and report reader. Apply the reviewed update through Skill Manager and verify its new revision, rejection of a stale request, and plugin conformance.

@@ -153,4 +153,6 @@ Owner source at `0d09f0c` already offers `fast` and `full` in the native CLI and
 The first Core release-scale test via public `run --tier full` passed the eight pre-suite gates and hit the plugin wrapper's 600-second deadline. Core allows its Vitest gate 1,800 seconds. The host supports a separate terminal-only `cli_timeout_ms`, which the owner has not declared for `run`.
 ## Gate procedure duplicated in the Core capsule
 
+The old Core-scoped `invariants-85137813` instructed agents to run the full suite following significant changes. This sent agents to the same slow gate during implementation. The operator explicitly requires approval before full suites and prefers focused verification for routine changes.
+
 The Core edit capsule still delivers a 308-token historical Code Quality direction. Its file paths and tier labels predate the installed CLI. The canonical owner skill explains the current CLI and report fields. The gate implementation also owns background task execution guidance, the machine-wide lock, and stale source verification.
