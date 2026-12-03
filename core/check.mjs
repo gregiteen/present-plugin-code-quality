@@ -27,16 +27,17 @@
  */
 
 import { spawn, execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import {
   readFileSync, writeFileSync, openSync, writeSync, closeSync,
-  unlinkSync, existsSync, mkdirSync, statSync, readdirSync, realpathSync
+  unlinkSync, existsSync, mkdirSync, statSync, readdirSync, realpathSync, renameSync
 } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { stateDir } from './state.mjs';
 import { ensureGateDependencies } from './dependencies.mjs';
+import { gateRunStore, qualityLog } from './fleet-io.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -85,8 +86,10 @@ function loadConfig() {
     );
   }
   let cfg;
+  let contents;
   try {
-    cfg = JSON.parse(readFileSync(CONFIG_PATH, 'utf8'));
+    contents = readFileSync(CONFIG_PATH, 'utf8');
+    cfg = JSON.parse(contents);
   } catch (err) {
     fail(`config.json is not valid JSON: ${err.message}`);
   }
@@ -122,7 +125,7 @@ function loadConfig() {
     if (c.tier && !['fast', 'full', 'remote'].includes(c.tier)) problems.push(`${where}: unknown tier "${c.tier}"`);
   });
   if (problems.length) fail(`config.json is invalid:\n   - ${problems.join('\n   - ')}`);
-  return cfg;
+  return { config: cfg, configDigest: createHash('sha256').update(contents).digest('hex') };
 }
 
 function fail(msg, code = 1) {
@@ -130,7 +133,7 @@ function fail(msg, code = 1) {
   process.exit(code);
 }
 
-const config = loadConfig();
+const { config, configDigest } = loadConfig();
 const REPO_ROOT = path.resolve(
   flagValue('--repo') || config.repoRoot || path.resolve(SKILL_DIR, '../../..')
 );
@@ -713,6 +716,7 @@ async function main() {
   const startedAt = new Date().toISOString();
   const startedMs = Date.now();
   const testedHead = gitHead();
+  const cleanAtStart = cleanSource();
   console.error(` [code-quality] ${config.toolchain} — ${checks.length} check(s) in ${REPO_ROOT}`);
 
   const dependencies = await ensureGateDependencies(REPO_ROOT, { enabled: config.installDependencies !== false });
@@ -743,6 +747,7 @@ async function main() {
   const sources = trackedSources();
   const report = {
     schema: 3,
+    runId: randomUUID(),
     toolchain: config.toolchain,
     repoRoot: REPO_ROOT,
     tier: TIER,
@@ -754,6 +759,8 @@ async function main() {
     finishedAt: new Date().toISOString(),
     durationMs: Date.now() - startedMs,
     gitHead: testedHead,
+    configDigest,
+    cleanSource: cleanAtStart && testedHead === gitHead() && cleanSource(),
     sourceFileCount: sources.length,
     dependencies,
     checks: results.map(({ raw, findings: _f, ...meta }) => meta),
@@ -763,7 +770,9 @@ async function main() {
   };
 
   mkdirSync(REPORT_DIR, { recursive: true });
-  writeFileSync(REPORT_JSON, JSON.stringify(report, null, 2));
+  const candidate = `${REPORT_JSON}.${report.runId}.tmp`;
+  writeFileSync(candidate, JSON.stringify(report, null, 2));
+  renameSync(candidate, REPORT_JSON);
   writeFileSync(REPORT_TXT, results.map((r) => `# ${r.id}\n${r.raw.trim()}`).join('\n\n'));
 
   console.error(
@@ -788,10 +797,28 @@ async function main() {
   );
   const toolFailed = results.some((r) => !r.ok);
   const blocking = findings.filter((f) => f.severity !== 'warning' && f.severity !== 'info');
+  const exitCode = report.infrastructureFailure || opaqueFailure ? 2 : toolFailed || blocking.length ? 1 : 0;
+  const receipt = {
+    runId: report.runId, startedAt, finishedAt: report.finishedAt, revision: testedHead, tier: TIER, exitCode,
+    configuration: configDigest, cleanSource: report.cleanSource,
+    ran: report.checks.length, skipped: report.skippedChecks.length, blocking: blocking.length,
+    failedGates: results.filter(result => !result.ok).map(result => result.id).filter(id => /^[a-z0-9][a-z0-9_.-]{0,95}$/i.test(id)),
+  };
+  try {
+    (await gateRunStore(REPORT_DIR)).append(receipt, { idempotencyKey: report.runId });
+    await qualityLog('Recorded repository gate run', receipt);
+  } catch {
+    console.error(JSON.stringify({ subsystem: 'code-quality', level: 'warn', message: 'Gate run receipt could not be recorded', runId: report.runId }));
+  }
   releaseLocks();
-  process.exit(
-    report.infrastructureFailure || opaqueFailure ? 2 : toolFailed || blocking.length ? 1 : 0
-  );
+  process.exit(exitCode);
+}
+
+function cleanSource() {
+  try {
+    return execFileSync('git', ['status', '--porcelain=v1', '--untracked-files=all'],
+      { cwd: REPO_ROOT, encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'] }).trim() === '';
+  } catch { return false; }
 }
 
 main().catch((err) => {
