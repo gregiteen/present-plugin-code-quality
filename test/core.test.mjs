@@ -12,6 +12,7 @@ let root;
 let home;
 let repo;
 let skillDir;
+const fixtureEnv = () => ({ ...process.env, HOME: home, TR_CODE_QUALITY_STATE: '', TR_CODE_QUALITY_NODE: '' });
 
 function makeRepo({ git = true } = {}) {
   repo = path.join(root, 'repo');
@@ -30,7 +31,7 @@ function writeConfig(config) {
 
 function runCheck(...args) {
   const result = spawnSync(process.execPath, [path.join(CORE, 'check.mjs'), ...args], {
-    cwd: repo, encoding: 'utf8', env: { ...process.env, HOME: home },
+    cwd: repo, encoding: 'utf8', env: fixtureEnv(),
   });
   const reportFile = path.join(skillDir, 'reports', 'latest.json');
   return { ...result, report: fs.existsSync(reportFile) ? JSON.parse(fs.readFileSync(reportFile, 'utf8')) : null };
@@ -60,19 +61,60 @@ test('passing command and grep gates exit 0 and write a report', () => {
 
 test('the native run command executes configured gates and rejects lock bypass flags', () => {
   makeRepo();
-  writeConfig({ checks: [{ id: 'syntax', tier: 'fast', cmd: [process.execPath, '--check', 'app.mjs'] }] });
+  writeConfig({ checks: [
+    { id: 'syntax', cmd: [process.execPath, '--check', 'app.mjs'] },
+    { id: 'suite', tier: 'full', cmd: [process.execPath, '--test', 'app.mjs'] },
+    { id: 'legacy-suite', tier: 'remote', cmd: [process.execPath, '--test', 'app.mjs'] },
+  ] });
   const entry = pathToFileURL(path.join(CORE, '..', 'cli.mjs')).href;
   const invoke = (...args) => spawnSync(process.execPath, ['--input-type=module', '-e',
     `const { run } = await import(${JSON.stringify(entry)}); await run(['node', 'owner', 'code-quality', ...process.argv.slice(1)])`,
-    'run', ...args, '--json'], { cwd: repo, encoding: 'utf8', env: { ...process.env, HOME: home } });
+    'run', ...args, '--json'], { cwd: repo, encoding: 'utf8', env: fixtureEnv() });
   const denied = invoke('--no-global-lock');
   assert.equal(denied.status, 2);
   assert.equal(JSON.parse(denied.stdout).ok, false);
-  const result = invoke('--tier', 'fast');
-  assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(JSON.parse(result.stdout), { ok: true, exitCode: 0, tier: 'fast' });
-  const report = JSON.parse(fs.readFileSync(path.join(skillDir, 'reports', 'latest.json'), 'utf8'));
-  assert.deepEqual(report.ranChecks, ['syntax']);
+  const readReport = () => JSON.parse(fs.readFileSync(path.join(skillDir, 'reports', 'latest.json'), 'utf8'));
+  const fast = invoke('--tier', 'fast');
+  assert.equal(fast.status, 0, fast.stderr);
+  assert.deepEqual(JSON.parse(fast.stdout), { ok: true, exitCode: 0, tier: 'fast' });
+  assert.deepEqual(readReport().ranChecks, ['syntax']);
+  assert.deepEqual(readReport().skippedChecks, [{ id: 'suite', tier: 'full' }, { id: 'legacy-suite', tier: 'full' }]);
+
+  for (const spelling of ['full', 'remote']) {
+    const full = invoke('--tier', spelling);
+    assert.equal(full.status, 0, full.stderr);
+    assert.deepEqual(JSON.parse(full.stdout), { ok: true, exitCode: 0, tier: 'full' });
+    const report = readReport();
+    assert.equal(report.tier, 'full');
+    assert.equal(report.host, os.hostname());
+    assert.deepEqual(report.ranChecks, ['syntax', 'suite', 'legacy-suite']);
+    assert.deepEqual(report.skippedChecks, []);
+  }
+});
+
+test('the sanctioned host applies to full and targeted full gates before any command starts', () => {
+  makeRepo();
+  const checks = [
+    { id: 'probe', cmd: [process.execPath, '--check', 'app.mjs'] },
+    { id: 'legacy-suite', tier: 'remote', cmd: [process.execPath, '-e', `require('node:fs').writeFileSync('suite-ran', '')`] },
+  ];
+  writeConfig({ remoteNode: 'another-host.invalid', checks });
+
+  const fast = runCheck('--tier', 'fast');
+  assert.equal(fast.status, 0, fast.stderr);
+  for (const args of [['--tier', 'full'], ['--tier', 'remote'], ['--only', 'legacy-suite']]) {
+    const denied = runCheck(...args);
+    assert.equal(denied.status, 2, denied.stderr);
+    assert.match(denied.stderr, /Full gates require the configured test host another-host\.invalid/);
+    assert.equal(denied.report.runId, fast.report.runId);
+    assert.equal(fs.existsSync(path.join(repo, 'suite-ran')), false);
+  }
+
+  writeConfig({ remoteNode: os.hostname(), checks });
+  const full = runCheck('--tier', 'full');
+  assert.equal(full.status, 0, full.stderr);
+  assert.equal(fs.existsSync(path.join(repo, 'suite-ran')), true);
+  assert.deepEqual(full.report.ranChecks, ['probe', 'legacy-suite']);
 });
 
 test('restores locked dependencies a disk cleanup removed, before any gate runs', () => {
@@ -204,7 +246,7 @@ test('repo env expands ${REPO_ROOT} and ${env:NAME} for command gates', () => {
       'const r=require("fs").realpathSync(process.cwd()); process.exit(require("fs").realpathSync(process.env.PROBE_ROOT)===r && process.env.PROBE_PATH.endsWith(":extra") ? 0 : 1)'] }],
   });
   const result = spawnSync(process.execPath, [path.join(CORE, 'check.mjs')], {
-    cwd: repo, encoding: 'utf8', env: { ...process.env, HOME: home, CQ_TEST_EXTRA: 'extra' },
+    cwd: repo, encoding: 'utf8', env: { ...fixtureEnv(), CQ_TEST_EXTRA: 'extra' },
   });
   assert.equal(result.status, 0, result.stderr);
 });
@@ -286,7 +328,7 @@ test('the code-quality command reads the report and refuses what it cannot do', 
   const cli = pathToFileURL(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'cli.mjs')).href;
   const invoke = (cwd, ...args) => spawnSync(process.execPath, ['--input-type=module', '-e',
     `const { run } = await import(${JSON.stringify(cli)}); await run(['node', 'total-recall', 'code-quality', ...${JSON.stringify(args)}]);`,
-  ], { cwd, encoding: 'utf8', env: { ...process.env, HOME: home, TR_PACKAGE_ROOT: '' } });
+  ], { cwd, encoding: 'utf8', env: { ...fixtureEnv(), TR_PACKAGE_ROOT: '' } });
 
   const outside = invoke(root, 'report');
   assert.equal(outside.status, 2);
@@ -310,7 +352,7 @@ test('the report CLI returns one truthful JSON document and reads real cached ga
   const cli = pathToFileURL(path.resolve(CORE, '..', 'cli.mjs')).href;
   const invoke = (...args) => spawnSync(process.execPath, ['--input-type=module', '-e',
     `const { run } = await import(${JSON.stringify(cli)}); await run(['node', 'total-recall', 'code-quality', 'report', ...${JSON.stringify(args)}]);`,
-  ], { cwd: repo, encoding: 'utf8', env: { ...process.env, HOME: home } });
+  ], { cwd: repo, encoding: 'utf8', env: fixtureEnv() });
   const missing = invoke('--json');
   assert.equal(missing.status, 1);
   assert.equal(JSON.parse(missing.stdout).status, 'missing');

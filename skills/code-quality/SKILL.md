@@ -21,7 +21,7 @@ Every active repository must have a Total Recall project brain, SSSS and configu
 total-recall code-quality --help
 total-recall code-quality report  # Read the latest gate report or --review-diagnostics, with --json for machine output. Never starts a check
 total-recall code-quality report --runs --json  # Read up to 20 private, durable gate run receipts
-total-recall code-quality run  # Run the selected repository's configured fast or full gates once and persist the report
+total-recall code-quality run --tier full  # Run every configured gate in the current checkout and persist the report
 total-recall code-quality snapshot  # Copy the exact source under test (git file lists of this repo and linked plugin repos, secrets refused) to the test node, with a SHA-256 manifest
 total-recall code-quality gate  # List, add or remove this repository's gates (validated, recorded in the project vault)
 total-recall code-quality config  # Get, set, validate, check, rebuild or import the repo-layer config
@@ -39,6 +39,8 @@ total-recall code-quality repair-watch --json  # Advance the authorized automati
 total-recall code-quality plugin-check  # Validate the plugin in this repository; exits 1 on a problem
 total-recall code-quality gate-status  # One line: does this repository have gates, and did the last run pass
 ```
+
+The default `fast` tier runs only fast gates. Use `full` for the complete suite, including existing gates declared as `remote`. Run on the repository's sanctioned machine. A configured `remoteNode` or `TR_CODE_QUALITY_NODE` requires a matching local OS or Mesh identity for full gates. Read the tier, executing host, revision, skipped gates and verdict with `report --json`.
 
 `plugin-check` compares the manifest release with the explicit version of the declared skill whose ID matches the plugin ID. It reads `metadata.version` first and falls back to top-level `version`. Legacy primary skills without either version still pass this check. Declare an imported skill under a distinct skill ID to preserve its upstream version. Every declared skill file must exist.
 

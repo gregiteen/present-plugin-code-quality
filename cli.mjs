@@ -31,6 +31,7 @@ import { currentFleet, sampleNode, watchFleet } from './core/fleet-observations.
 import { repairCase, watchRepairs } from './core/fleet-repair.mjs';
 import { registeredProjects, DEFAULT_ACTIVE_DAYS } from './core/fleet.mjs';
 import { checkPlugin, formatPluginCheck } from './core/plugin-check.mjs';
+import { normalizeTier } from './core/tier.mjs';
 
 const SHORTHAND = new Set(['get', 'set', 'unset', 'validate', 'schema', 'rebuild', 'import', 'check']);
 
@@ -130,7 +131,8 @@ export async function run(argv = []) {
       if (rest.includes('--runs')) {
         if (rest.some(arg => !['--runs', '--json'].includes(arg))) { fail('Use report --runs [--json].', 2); return; }
         const store = await gateRunStore(path.join(findSkillDir(), 'reports'));
-        console.log(JSON.stringify({ runs: store.readTail(20) }, null, 2));
+        const runs = store.readTail(20).map(run => ({ ...run, tier: normalizeTier(run.tier) ?? run.tier }));
+        console.log(JSON.stringify({ runs }, null, 2));
         return;
       }
       if (wantsStructuredReport(rest)) {
@@ -258,13 +260,13 @@ export async function run(argv = []) {
     const json = rest.includes('--json');
     const repoArg = valueOf(rest, '--repo');
     const options = rest.filter((arg, i) => arg !== '--json' && arg !== '--repo' && rest[i - 1] !== '--repo');
-    const tier = options.length ? options[1] : 'fast';
+    const tier = normalizeTier(options.length ? options[1] : 'fast');
     const emitFailure = (exitCode, error) => {
       if (json) console.log(JSON.stringify({ ok: false, exitCode, error }));
       else console.error(error);
       process.exitCode = exitCode;
     };
-    if ((options.length && (options.length !== 2 || options[0] !== '--tier')) || !['fast', 'full'].includes(tier)) {
+    if ((options.length && (options.length !== 2 || options[0] !== '--tier')) || !tier) {
       return emitFailure(2, usage);
     }
     try {

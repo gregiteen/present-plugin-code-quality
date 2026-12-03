@@ -89,8 +89,9 @@ Red gates found:
 ## Full gate and test host (CQ-LOCAL-FULL)
 
 - [x] Reproduce the difference between the public full tier and Core's configured test tier.
-- [ ] Implement and verify the public full-tier migration in Code Quality and Core.
-- [ ] Verify the complete local gate through the public command and record the tested revision.
+- [x] Implement and verify the public full tier in Code Quality.
+- [x] Verify the complete local gate through the public command and record the tested source.
+- [ ] Reconcile Core's recorded gate list, sync the scaffold bundle, and update the release checklist. Core commit `6de2ec7f` changed the tracked gate and README.
 
 ## Action Log
 
@@ -128,3 +129,8 @@ Red gates found:
 | 2026-12-03T01:48:21Z | Codex | Ran the real CLI regression before changing the checker, then added primary skill validation and bumped the patch release. | Both stale-version cases reproduced the defect. The checker now uses host frontmatter and keeps supporting skill versions independent. | `test/plugin-check.test.mjs`, `core/plugin-check.mjs`, owner skill and release metadata |
 | 2026-12-03T01:49:18Z | Codex | Joined the full Mac mini gate run and the direct CLI rerun in both output modes. Checked the owner release metadata and Plugin Manager link. | All three gates and 83 tests passed. The CLI returned 0, 1 and 1 as expected. The candidate is 0.4.3 and Plugin Manager reports the active link at 0.4.2. | `27d3828e-bc5f-471f-9c15-57bc38e9ac21` and Metaharness job `mx6w5khu-f6704017` |
 | 2026-12-03T02:18:30Z | Codex | Recorded Greg's launch concern in the five Code Quality plan documents and tied the Core gate to its configured host. | The Mac mini ran Core's `remote` selection locally. The earlier owner full gate independently passed all three checks on the Module Skill compliance revision. Tier naming and compatibility work are open. | CQ-LOCAL-FULL, Core gate config, and owner gate `49f24c3d-6656-43f6-b09a-1dcf285e46aa`. |
+| 2026-12-03T02:47:22Z | Codex | Audited the live owner link, selector, report and Core handoff on the Mac mini. | The public CLI exposes `full`, while the shared checker still excludes legacy gates at that tier. The owner checkout was clean at `0d09f0c`. Core's tracked config identifies the host in prose and its wrapper supports explicit node routing. | `core/check.mjs`, `core/config.schema.json`, `total-recall plugin info code-quality`, Core `scripts/code-quality-gate.mjs` |
+| 2026-12-03T02:51:37Z | Codex | Ran the public full selection in the owner checkout. | SSSS validation, plugin compliance and all 85 tests passed, with zero skipped gates. This first run was on edited source based on `0d09f0c`. | `94a331b1-e885-4557-9cd5-c4550f526293` |
+| 2026-12-03T02:54:16Z | Codex | Tested an old tier declaration using private temporary report state on the Mini. | The first attempt inferred the wrong repository from the state directory. The next selected the correct checkout and all gates, then its nested test fixtures inherited the parent state. The retry uses `repoRoot` and isolates child fixture state. | `c07e9468-5bc1-42ba-b87a-1e7ee9cff063`, `8543c100-6f9a-4001-adca-8c5f6d4c7ab4` |
+| 2026-12-03T02:55Z | Codex | Rechecked the concurrent Core migration read-only. | Core commit `6de2ec7f` updated the tracked Vitest gate and README. Core config validation still fails on record drift. Bundled Code Quality is still 0.4.1 and the local push checklist still says `remote`. | Core release handoff in the development plan |
+| 2026-12-03T02:57:16Z | Codex | Ran the installed CLI with the legacy tier from Core revision `a867f1e8` in a temporary copy of the owner gate config. Used the Mac mini's recorded Mesh identity and the existing owner checkout and dependencies. | Native `run --tier full` ran all three gates and 85 tests, exit 0, with zero skipped. The legacy standalone invocation ran the selected test and reported tier `full` with two skipped gates. A mismatched sanctioned node exited 2 and left the report byte-for-byte intact. The temporary state was removed. | Full run `de0042f1-4d14-4cd9-b069-08709e3c04dc`; targeted run `09758c15-e4ef-4106-bbc2-e226f99ddc62` |

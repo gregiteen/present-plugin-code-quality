@@ -61,3 +61,5 @@ The manifest ID establishes release ownership. A declared primary skill with an 
 ## CQ-LOCAL-FULL — Tier selection and host policy
 
 Code Quality owns tier normalization, gate selection and report wording. Each project owns its declared test commands and sanctioned host configuration. Migrate Core's test declaration and release entry points to the full tier. Use compatibility handling for existing configurations or invocations that still say `remote`, so an old config cannot silently omit its tests. Host routing remains an explicit transport decision outside tier selection.
+
+Normalize legacy tier values at selection and display boundaries, preserving stored gate declarations and skipped IDs. The checker records its actual hostname beside the tier and revision. For full selection, including a direct selection of a full gate, verify the configured node against the current OS or local Mesh identity before launching commands. Reuse `remoteNode` and the existing `TR_CODE_QUALITY_NODE` override. Keep the remaining snapshot settings and the Core wrapper's transport and source checks independent.

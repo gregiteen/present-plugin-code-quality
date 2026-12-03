@@ -30,7 +30,7 @@
       },
       {
         "name": "run",
-        "description": "Run the selected repository's configured fast or full gates once and persist the report",
+        "description": "Run the fast gates or all configured gates (full) on this host and save the report",
         "effect": "write",
         "timeoutMs": 600000,
         "args": [
@@ -215,7 +215,7 @@
     {
       "name": "code-quality-check",
       "handler": "./commands/check.mjs",
-      "description": "Run this repo's gates once and write reports/latest.json (--tier fast|full|remote, --only <id>).",
+      "description": "Run this repo's gates on this host and write reports/latest.json (--tier fast|full, --only <id>).",
       "background": true
     },
     {

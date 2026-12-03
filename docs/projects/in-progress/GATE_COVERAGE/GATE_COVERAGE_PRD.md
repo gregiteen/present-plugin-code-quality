@@ -42,3 +42,5 @@ Copying skills out of repositories; shrinking plugin dependencies (A-008); chang
 ## CQ-LOCAL-FULL — A predictable full gate
 
 `total-recall code-quality run --tier full` must run the complete configured suite on the configured test machine. Host choice and tier selection must be independently observable. The launch-facing word for the complete suite is `full`. Preserve enforcement of a configured sanctioned host and keep existing projects' test gates active during migration.
+
+Existing `remote` gate declarations remain valid and participate in `full`. Explicit `fast` and single-gate selections continue to disclose skipped coverage. A historical report with omitted gates keeps that coverage evidence. A full run on a different host from the configured node must fail before running gates.

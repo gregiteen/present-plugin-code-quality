@@ -124,7 +124,9 @@ test('every repository gets at least one gate, and the floor gate works', async 
   const result = await ensureGates(repo);
   assert.deepEqual(result.gates, ['conflict-markers']);
   spawnSync('git', ['add', '.'], { cwd: repo });
-  const run = () => spawnSync(process.execPath, [path.join(CORE, 'check.mjs')], { cwd: repo, encoding: 'utf8', env: { ...process.env, HOME: repo } });
+  const run = () => spawnSync(process.execPath, [path.join(CORE, 'check.mjs')], {
+    cwd: repo, encoding: 'utf8', env: { ...process.env, HOME: repo, TR_CODE_QUALITY_STATE: '', TR_CODE_QUALITY_NODE: '' },
+  });
   assert.equal(run().status, 0);
   fs.writeFileSync(path.join(repo, 'README.md'), 'a\n<<<<<<< HEAD\nb\n');
   assert.equal(run().status, 1, 'a conflict marker fails the floor gate');

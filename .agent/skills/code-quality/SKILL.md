@@ -18,14 +18,14 @@ TypeScript, one is Python, two have no linter at all.
 ## The loop
 
 ```bash
-node .agent/skills/code-quality/scripts/check.mjs
+total-recall code-quality run --tier full
 ```
 
 **Run it as a background job.** It is a one-shot: it runs the gates once, writes
 `reports/latest.json`, and exits. Then read the result:
 
 ```bash
-node .agent/skills/code-quality/scripts/report.mjs
+total-recall code-quality report
 ```
 
 The working loop is: launch check in the background → fix the worst files from
@@ -49,41 +49,24 @@ that motivated this and the five bugs in the v2 daemon.
 
 | Command | What it does |
 |:---|:---|
-| `check.mjs` | Run tier `fast` gates once, write report, exit |
-| `check.mjs --tier full` | Add conformance suites and test runs |
-| `check.mjs --tier remote` | Everything, including heavy builds (Mac Mini / droplet) |
-| `check.mjs --only <id>` | Run one gate |
-| `check.mjs --steal-lock` | Break a lock you are certain is dead |
-| `report.mjs` | Worst files first (default) |
-| `report.mjs worst <n>` | Page deeper into the worst-files list |
-| `report.mjs type` | Group by error code |
-| `report.mjs file <pattern>` | Everything in one file |
-| `report.mjs count` | Totals per gate and per code |
-| `report.mjs raw <id>` | Raw tool output for one gate |
-| `detect.mjs` | Probe the repo, propose a starting config |
+| `total-recall code-quality run` | Run tier `fast` gates once and save the report |
+| `total-recall code-quality run --tier full` | Run every configured gate |
+| `total-recall code-quality-check --only <id>` | Run one gate |
+| `total-recall code-quality report` | Read the latest report |
+| `total-recall code-quality report --json` | Read the tier, host, revision and gate coverage |
+| `total-recall code-quality report raw <id>` | Read raw tool output for one gate |
+| `total-recall code-quality detect` | Propose a starting config |
 
 ## Tiers
 
 Gates declare a tier so the default run stays laptop-safe.
 
 - **fast** — typecheck, lint, format, registry validation, grep gates. Default.
-- **full** — SSSS conformance suites, contract tests, projection/replay tests.
-- **remote** — full builds, monorepo test runs, and typechecks that need more
-  than ~4 GB of heap. **Not on the 8 GB laptop.**
+- **full** — every configured gate, including tests and any legacy gates declared as `remote`.
 
-### Where `remote` actually runs
+### Test host
 
-Read this repository's `code-quality` skill, `config.json`, and remote runner
-before choosing a host. Discover the host and checkout through repository
-configuration; do not reuse a machine name, address, memory limit, or command
-from another project. Non-login SSH sessions may need an explicit runtime PATH.
-
-Remote checkouts drift from local. Before trusting a remote result, confirm the
-files it covered match yours — hash the differing paths on both sides rather
-than assuming, and say which commit the result reflects.
-
-A bounded run never masquerades as full coverage: `check.mjs` logs what it
-skipped and `report.mjs` prints `⚠️ NOT run: …` at the top of every partial report.
+Run the full gate in this checkout on the Mac mini. The CLI executes on the current host and verifies any configured `remoteNode` or `TR_CODE_QUALITY_NODE` before starting full gates. Check the saved host and revision alongside the verdict. A bounded run lists skipped checks in its report.
 
 ## Rules
 

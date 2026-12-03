@@ -45,5 +45,11 @@ The local collector and repair watcher both ran under Automations on the Mac min
 ## CQ-LOCAL-FULL — Remove the old tier from launch instructions
 
 1. Audit the schema, selector, public CLI, installed skill and callers of the old tier.
-2. Implement and test Code Quality's compatibility behavior. Migrate the Core gate configuration and release instructions to `full`.
-3. On the Mac mini, verify that the public full command starts all configured checks locally and records the exact revision, host and suite outcome. Verify an existing older project gate still runs and an explicitly sanctioned-node mismatch remains enforced.
+2. Implement Code Quality's compatibility behavior through the shared runner, report and documented entry points. Record the Core config, bundled plugin sync and release instructions that require a separate Core change.
+3. On the Mac mini, verify that the public full command starts all configured checks locally and records the exact revision, host and suite outcome. Verify the legacy gate spelling and invocation, old partial report evidence and an explicit sanctioned-node mismatch. Run the owner gates in the existing checkout and record their exit status.
+
+### Core release handoff
+
+- Core commit `6de2ec7f` put its Vitest gate under `full`, kept `npm test` and the 1,800-second timeout, and updated `README.md`. Core's `code-quality config validate` still detects drift from `system/skills/code-quality.md`. Import the approved gate list into that record, then verify validation. Bind the sanctioned Mini in private configuration using `remoteNode` or the existing `TR_CODE_QUALITY_NODE` override.
+- Update the pre-release push checklist to invoke `total-recall code-quality run --tier full` on the Mini. Core's `scripts/code-quality-gate.mjs` currently selects fast in both branches. If the release uses that wrapper, require `full` in its release path and run it directly when already on the sanctioned node. For off-host invocation, retain Mesh routing, the snapshot path and the source-identity comparison before running gates.
+- Sync the approved Code Quality owner into Core's bundled scaffold with `npm run sync:scaffold-plugins -- --plugin code-quality --source ../tr-plugin-code-quality`. This updates the bundled plugin and `scripts/scaffold-plugins.json` together. Verify the bundle and the release gate on Core's actual candidate. Regenerate installed standalone command metadata during normal plugin registration so its help reflects the owner manifest.

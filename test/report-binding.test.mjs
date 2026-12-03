@@ -74,6 +74,33 @@ test('a report accepts its own repository, nested directories and canonical path
   assert.equal(JSON.parse(direct.stdout).reportFile, file, 'default report belongs to the caller');
 });
 
+test('reports display the canonical tier and retain historical skipped coverage', t => {
+  const f = fixture(t);
+  const repo = f.createRepo('repo');
+  f.writeReport(repo, { tier: 'remote' });
+  const legacy = f.invoke(repo, ['--json']);
+  assert.equal(legacy.status, 0, legacy.stderr);
+  const completed = JSON.parse(legacy.stdout);
+  assert.equal(completed.tier, 'full');
+  assert.equal(completed.host, null);
+
+  const skippedChecks = [{ id: 'legacy-suite', tier: 'remote' }];
+  const file = f.writeReport(repo, { tier: 'full', host: os.hostname(), skippedChecks });
+  const before = fs.readFileSync(file, 'utf8');
+  const partial = f.invoke(repo, ['--json']);
+  assert.equal(partial.status, 1, partial.stderr);
+  const view = JSON.parse(partial.stdout);
+  assert.equal(view.status, 'partial');
+  assert.equal(view.host, os.hostname());
+  assert.deepEqual(view.skippedChecks, [{ id: 'legacy-suite', tier: 'full' }]);
+  assert.match(view.reasons.join('\n'), /Not run \(tier full\): legacy-suite\(full\)/);
+  const human = f.invoke(repo);
+  assert.equal(human.status, 1, human.stderr);
+  assert.ok(human.stdout.includes(`at tier=full on ${os.hostname()}`));
+  assert.match(human.stdout, /NOT run: legacy-suite\(full\)/);
+  assert.equal(fs.readFileSync(file, 'utf8'), before);
+});
+
 test('foreign reports are refused in JSON, review, human and raw views even with explicit state', t => {
   const f = fixture(t);
   const owner = f.createRepo('owner');
