@@ -388,3 +388,51 @@ test('the report CLI returns one truthful JSON document and reads real cached ga
   assert.equal(invalid.status, 1);
   assert.equal(JSON.parse(invalid.stdout).status, 'unreadable');
 });
+
+test('the monitor stops a gate that prints nothing for the stall window and fails the run as infrastructure', () => {
+  makeRepo();
+  writeConfig({ stallSeconds: 1, checks: [
+    { id: 'silent', cmd: [process.execPath, '-e', 'setTimeout(() => {}, 20000)'] },
+  ] });
+  const started = Date.now();
+  const run = runCheck();
+  assert.equal(run.status, 2, run.stderr);
+  assert.ok(Date.now() - started < 15000, 'the stalled gate was not stopped early');
+  assert.equal(run.report.checks[0].stalled, true);
+  assert.equal(run.report.checks[0].ok, false);
+  assert.equal(run.report.infrastructureFailure, true);
+  assert.equal(run.report.monitor.stallSeconds, 1);
+  assert.match(run.stderr, /STALLED/);
+});
+
+test('the monitor stops a gate while host load stays above the overload limit', () => {
+  makeRepo();
+  writeConfig({ monitor: { maxLoadPerCore: 0, overloadSeconds: 0, sampleSeconds: 1 }, checks: [
+    { id: 'busy', cmd: [process.execPath, '-e', 'const t = setInterval(() => console.log("tick"), 200); setTimeout(() => clearInterval(t), 20000)'] },
+  ] });
+  const run = runCheck();
+  assert.equal(run.status, 2, run.stderr);
+  assert.equal(run.report.checks[0].overloaded, true);
+  assert.equal(run.report.infrastructureFailure, true);
+  assert.match(run.stderr, /OVERLOADED HOST/);
+});
+
+test('a gate that keeps printing is not stalled and passes', () => {
+  makeRepo();
+  writeConfig({ stallSeconds: 1, checks: [
+    { id: 'chatty', cmd: [process.execPath, '-e', 'let n = 0; const t = setInterval(() => { console.log(n); if (++n === 12) clearInterval(t); }, 200)'] },
+  ] });
+  const run = runCheck();
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(run.report.checks[0].stalled, false);
+  assert.equal(run.report.checks[0].overloaded, false);
+});
+
+test('invalid monitor settings fail at startup', () => {
+  makeRepo();
+  writeConfig({ stallSeconds: 0, monitor: { maxLoadPerCore: -1 }, checks: [{ id: 'probe', cmd: [process.execPath, '-e', '0'] }] });
+  const run = runCheck();
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /stallSeconds must be/);
+  assert.match(run.stderr, /monitor\.maxLoadPerCore must be/);
+});

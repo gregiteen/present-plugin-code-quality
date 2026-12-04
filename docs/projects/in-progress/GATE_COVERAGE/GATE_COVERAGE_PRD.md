@@ -51,3 +51,14 @@ The terminal full command must allow the configured suite to finish within the h
 Use focused checks for routine changes. Obtain explicit operator approval before any full test suite, whether it is the first release check or a rerun. Reuse an applicable passing receipt when the clean revision, gate configuration and execution host match.
 
 The Code Quality skill teaches agents to run a finite background gate on the sanctioned machine, respect the existing lock, join the run and verify the verdict against current source before using it. The Core capsule can defer this procedure to the owning skill.
+
+## Monitored full suites — 2026-12-04
+
+This replaces the approval requirement under "Gate procedure ownership". Agents start full suites and full gates without asking Greg. The runner guarantees the monitoring:
+
+- It counts itself as Metaharness managed load while it runs.
+- It stops a gate that produces no output for the stall window (default 300 seconds, configurable as `stallSeconds` globally or per gate) and records `stalled`.
+- It samples the one-minute load per core while a gate runs. When load stays above the overload limit (default 2.0 per core, `monitor.maxLoadPerCore`) for the configured sustained window (default 120 seconds, `monitor.overloadSeconds`), it stops the gate and records `overloaded`.
+- A stalled or overloaded gate is an infrastructure failure: exit 2, never a pass. The report names the reason.
+
+The agent still starts the run in the background on the sanctioned node, joins it and reads the real report and exit status. Reuse an applicable passing receipt when the clean revision, gate configuration and host match.

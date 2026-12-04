@@ -60,3 +60,11 @@ The local collector and repair watcher both ran under Automations on the Mac min
 - [x] Save the operator approval and focused-check workflow through Skill Manager, check live readback and replace the older Core-scoped direction.
 
 - [x] Compare the legacy direction with the current CLI, runner and report reader. Apply the reviewed update through Skill Manager and verify its new revision, rejection of a stale request, and plugin conformance.
+
+## Monitored full suites — 2026-12-04
+
+- [x] Add stall and sustained-overload stopping to `runCheck`, with report fields and exit 2.
+- [x] Keep `registerManagedLoad()` so a gate counts as Metaharness managed load.
+- [x] Add focused tests in `test/core.test.mjs`: a silent gate is stopped as stalled; an overload limit of 0 stops a gate as overloaded; a gate that keeps printing passes.
+- [x] Replace the approval paragraph in the canonical skill through Skill Manager, and in `skills/code-quality/SKILL.md`.
+- [x] Run the full gate on the Mac mini (monitored by the runner itself) and record the receipt: `3dd72346`.

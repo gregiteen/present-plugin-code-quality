@@ -70,3 +70,7 @@ Declare the host-supported terminal execution allowance on `run`. The checker re
 The canonical Code Quality skill describes when to request a full suite. Its durable receipt records the scope, source and host used to determine reuse. The Core release command uses the npm lifecycle once and leaves full-suite scheduling to the operator.
 
 Skill Manager owns revision-checked edits of the canonical Code Quality skill. The gate runner acquires the machine-wide lock and records the exact source revision. The report reader marks evidence stale when the checkout changes. The skill links these parts through the supported command path.
+
+## Run monitor — 2026-12-04
+
+`runCheck` in `core/check.mjs` owns the monitor, since it already owns the child process group and timeout. Each output chunk resets a stall timer. A one-shot interval samples `os.loadavg()[0] / os.cpus().length` every 10 seconds; consecutive samples above the limit accumulate overload time, and any sample below it resets the count. On stall or overload the runner sends SIGTERM to the process group and SIGKILL five seconds later, which is the existing timeout path. The result carries `stalled` or `overloaded`, and the report adds `monitor: { stallSeconds, maxLoadPerCore, overloadSeconds }`. `infrastructureFailure` includes both reasons, so the exit is 2. Configuration is read from `config.json` (`stallSeconds`, `monitor`) and validated at start. `registerManagedLoad()` registers the run with Metaharness `registerExternalLoad` and releases it on exit.

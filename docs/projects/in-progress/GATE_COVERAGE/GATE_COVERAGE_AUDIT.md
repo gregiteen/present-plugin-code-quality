@@ -156,3 +156,9 @@ The first Core release-scale test via public `run --tier full` passed the eight 
 The old Core-scoped `invariants-85137813` instructed agents to run the full suite following significant changes. This sent agents to the same slow gate during implementation. The operator explicitly requires approval before full suites and prefers focused verification for routine changes.
 
 The Core edit capsule still delivers a 308-token historical Code Quality direction. Its file paths and tier labels predate the installed CLI. The canonical owner skill explains the current CLI and report fields. The gate implementation also owns background task execution guidance, the machine-wide lock, and stale source verification.
+
+## Full-suite approval superseded by runner monitoring — 2026-12-04
+
+On 2026-12-04 Greg replaced the approval requirement: agents may start full suites and full gates without asking, as long as the run is monitored. The global invariant `full-suites-allowed-when-monitored` holds that rule. He then required the plugin itself to provide the monitoring, not only the skill text.
+
+The approval requirement from `ef662f2` was only skill text and these documents. No code enforced it. The runner in `core/check.mjs` already runs in the background, holds a machine-wide lock and a repo lock, and kills a gate at its timeout (default 900 seconds). It has no stall detection: a gate that prints nothing for 14 minutes looks the same as one that is working. It has no host-load watch either: a full suite can push the host far past Metaharness admission while agents wait. The uncommitted `registerManagedLoad()` change makes Metaharness count a gate run as a managed job, but nothing stops a run that overloads the host.
