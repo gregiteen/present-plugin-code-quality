@@ -40,7 +40,7 @@ import { ensureGateDependencies } from './dependencies.mjs';
 import { gateRunStore, qualityLog } from './fleet-io.mjs';
 import { hostRoot } from './host.mjs';
 import { normalizeTier } from './tier.mjs';
-import { createOverloadMonitor, createTreeCpuMeter, externalLoadPerCore, hostLoad } from './monitor.mjs';
+import { createGateLoadMeter, createOverloadMonitor } from './monitor.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -685,18 +685,17 @@ function runCheck(check) {
     armStall();
 
     // Only load outside the gate's own process tree counts: a gate that is the host's main consumer keeps running.
-    const treeMeter = createTreeCpuMeter(child.pid);
-    treeMeter.sample();
+    const loadMeter = createGateLoadMeter(child.pid);
+    loadMeter.sample();
     const overloadMonitor = createOverloadMonitor(MONITOR);
     const sampler = setInterval(() => {
       if (stopped()) return;
-      const { load, cores } = hostLoad();
-      const treeCores = treeMeter.sample();
-      const external = externalLoadPerCore({ load, cores, treeCores });
-      peakLoadPerCore = Math.max(peakLoadPerCore, external);
+      const load = loadMeter.sample();
+      const external = load?.externalPerCore ?? null;
+      if (load) peakLoadPerCore = Math.max(peakLoadPerCore, load.externalPerCore);
       if (overloadMonitor.observe(external)) {
         overloaded = true;
-        console.error(`     [code-quality] ${check.id}: external host load ${external.toFixed(2)} per core (outside this gate's ${treeCores.toFixed(2)} cores) stayed above ${MONITOR.maxLoadPerCore} for ${MONITOR.overloadSeconds}s; stopping it as overloaded.`);
+        console.error(`     [code-quality] ${check.id}: external host load ${external.toFixed(2)} per core (gate CPU use: ${load.treeCores.toFixed(2)} cores) stayed above ${MONITOR.maxLoadPerCore} for ${MONITOR.overloadSeconds}s; stopping it as overloaded.`);
         stop();
       }
     }, MONITOR.sampleSeconds * 1000);

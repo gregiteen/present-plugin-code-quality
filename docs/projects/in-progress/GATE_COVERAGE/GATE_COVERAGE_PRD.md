@@ -58,7 +58,7 @@ This replaces the approval requirement under "Gate procedure ownership". Agents 
 
 - It counts itself as Metaharness managed load while it runs.
 - It stops a gate that produces no output for the stall window (default 300 seconds, configurable as `stallSeconds` globally or per gate) and records `stalled`.
-- It samples the one-minute load per core while a gate runs. When load stays above the overload limit (default 2.0 per core, `monitor.maxLoadPerCore`) for the configured sustained window (default 120 seconds, `monitor.overloadSeconds`), it stops the gate and records `overloaded`.
+- It samples external load per core while a gate runs. When external load stays above `monitor.maxLoadPerCore` (default 2.0) for `monitor.overloadSeconds` (default 120 seconds), it stops the gate and records `overloaded`.
 - A stalled or overloaded gate is an infrastructure failure: exit 2, never a pass. The report names the reason.
 
 The agent still starts the run in the background on the sanctioned node, joins it and reads the real report and exit status. Reuse an applicable passing receipt when the clean revision, gate configuration and host match.
@@ -69,3 +69,4 @@ The agent still starts the run in the background on the sanctioned node, joins i
 - R-MON-2: External load per core above `monitor.maxLoadPerCore` for `monitor.overloadSeconds` stops the gate as `overloaded` (exit 2).
 - R-MON-3: A gate that is the host's main consumer keeps running.
 - R-MON-4: The stall stop is unchanged.
+- R-MON-5: Include queued external work in the overload decision. Gate workers that are ready to run, as well as gate workers already using CPU, are excluded from external load. A missing sample provides no evidence of sustained external overload.

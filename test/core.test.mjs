@@ -30,8 +30,12 @@ function writeConfig(config) {
 }
 
 function runCheck(...args) {
+  return runCheckWithEnv({}, ...args);
+}
+
+function runCheckWithEnv(env, ...args) {
   const result = spawnSync(process.execPath, [path.join(CORE, 'check.mjs'), ...args], {
-    cwd: repo, encoding: 'utf8', env: fixtureEnv(),
+    cwd: repo, encoding: 'utf8', env: { ...fixtureEnv(), ...env },
   });
   const reportFile = path.join(skillDir, 'reports', 'latest.json');
   return { ...result, report: fs.existsSync(reportFile) ? JSON.parse(fs.readFileSync(reportFile, 'utf8')) : null };
@@ -405,12 +409,61 @@ test('the monitor stops a gate that prints nothing for the stall window and fail
   assert.match(run.stderr, /STALLED/);
 });
 
-test('the monitor stops a gate while host load stays above the overload limit', () => {
+function overloadFixture({ external }) {
+  const bin = path.join(root, 'bin');
+  const pidFile = path.join(root, 'gate.pid');
+  fs.mkdirSync(bin);
+  // Supply scheduler samples to make the runner assertion independent of host
+  // activity. The command under the runner is a real CPU-bound process.
+  fs.writeFileSync(path.join(bin, 'ps'), `#!/bin/sh
+case "$1" in
+  -A|-eL) ;;
+  *) PATH="${process.env.PATH}" exec ps "$@" ;;
+esac
+gate_pid=$(cat "${pidFile}" 2>/dev/null)
+if [ "$1" = "-A" ]; then
+  printf 'root 1 ?? 0.0 ${external ? 'R' : 'S'} 31T 0:00.00 0:00.00 init 0 1 0:00.00\\n'
+  if [ -n "$gate_pid" ]; then
+    printf 'runner %s ?? 100.0 R 31T 0:00.00 0:00.90 node 1 %s 0:00.90\\n' "$gate_pid" "$gate_pid"
+  fi
+else
+  printf '1 ${external ? 'R' : 'S'} 0 1 00:00:00 1\\n'
+  if [ -n "$gate_pid" ]; then
+    printf '%s R 1 %s 00:00:01 %s\\n' "$gate_pid" "$gate_pid" "$gate_pid"
+  fi
+fi
+`, { mode: 0o755 });
+  return {
+    env: { PATH: `${bin}${path.delimiter}${process.env.PATH}` },
+    cmd: [process.execPath, '-e', `
+      require('node:fs').writeFileSync(${JSON.stringify(pidFile)}, String(process.pid));
+      const end = Date.now() + ${external ? 12_000 : 3000};
+      while (Date.now() < end) {}
+    `],
+  };
+}
+
+const needsProcessSampling = { skip: !['darwin', 'linux'].includes(process.platform) };
+
+test('a busy gate above the overload limit keeps running when the load is its own', needsProcessSampling, () => {
   makeRepo();
+  const { env, cmd } = overloadFixture({ external: false });
   writeConfig({ monitor: { maxLoadPerCore: 0, overloadSeconds: 0, sampleSeconds: 1 }, checks: [
-    { id: 'busy', cmd: [process.execPath, '-e', 'const t = setInterval(() => console.log("tick"), 200); setTimeout(() => clearInterval(t), 20000)'] },
+    { id: 'busy-gate', cmd },
   ] });
-  const run = runCheck();
+  const run = runCheckWithEnv(env);
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(run.report.checks[0].overloaded, false);
+  assert.equal(run.report.checks[0].peakLoadPerCore, 0);
+});
+
+test('the monitor stops a gate while external load stays above the overload limit', needsProcessSampling, () => {
+  makeRepo();
+  const { env, cmd } = overloadFixture({ external: true });
+  writeConfig({ monitor: { maxLoadPerCore: 0, overloadSeconds: 1, sampleSeconds: 1 }, checks: [
+    { id: 'busy', cmd },
+  ] });
+  const run = runCheckWithEnv(env);
   assert.equal(run.status, 2, run.stderr);
   assert.equal(run.report.checks[0].overloaded, true);
   assert.equal(run.report.infrastructureFailure, true);

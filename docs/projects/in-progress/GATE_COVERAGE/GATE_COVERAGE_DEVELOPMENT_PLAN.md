@@ -74,4 +74,8 @@ The local collector and repair watcher both ran under Automations on the Mac min
 - [x] Add `core/monitor.mjs` (process-tree CPU meter, external load, sustained-overload decision) and use it in `runCheck`.
 - [x] Tests in `test/monitor.test.mjs`: a busy child alone above the limit is not overloaded; external overload is still stopped once sustained; the meter measures a real busy child. The existing monitor tests in `test/core.test.mjs` still pass.
 - [x] Run `total-recall code-quality-check --tier fast`; result in the tracker.
-- [ ] Release (version bump, publish, propagate) is out of scope for this task.
+- [x] Match scheduler pressure and CPU attribution by process tree. Cover queued descendants, sustained external load at the runner entry point and sampling gaps.
+- [x] Rerun `total-recall code-quality-check --tier fast` from this checkout on the Mac mini. Run `407f0513-74b3-4f2b-97af-99e35682ce9d` exited 0 with both fast gates passing.
+- [x] Run `total-recall code-quality-check --tier full` after fast. Run `ed47a4c0-2c63-4198-966e-00287ebbf424` exited 0 on the Mac mini with all three gates green and 95 tests passing.
+
+Release is out of scope for this task.

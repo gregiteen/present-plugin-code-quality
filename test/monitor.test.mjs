@@ -1,70 +1,104 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { setTimeout } from 'node:timers/promises';
 import {
-  parseCpuTime, parseProcessTable, treeCpuByPid, createTreeCpuMeter, externalLoadPerCore, createOverloadMonitor,
+  parseCpuTime, parseProcessTable, createGateLoadMeter, createOverloadMonitor,
 } from '../core/monitor.mjs';
 
-test('ps CPU times parse in macOS and Linux formats', () => {
+test('reads CPU time and runnable threads from macOS and Linux ps', () => {
   assert.equal(parseCpuTime('0:01.50'), 1.5);
   assert.equal(parseCpuTime('01:02'), 62);
   assert.equal(parseCpuTime('1:00:00'), 3600);
   assert.equal(parseCpuTime('2-00:00:01'), 172801);
   assert.ok(Number.isNaN(parseCpuTime('garbage')));
-  assert.deepEqual(parseProcessTable('  10  1 0:02.00\nnot a row\n 11 10 00:03\n'), [
-    { pid: 10, ppid: 1, cpuSeconds: 2 }, { pid: 11, ppid: 10, cpuSeconds: 3 },
+
+  const mac = parseProcessTable([
+    'runner    10 ?? 100.0 R 41T 0:00.10 0:00.90 node 1 10 0:02.00',
+    '          10    100.0 R 41T 0:00.10 0:00.90      1 10 0:02.00',
+    '          10      0.0 S 41T 0:00.00 0:00.00      1 10 0:02.00',
+  ].join('\n'), 'darwin');
+  assert.deepEqual(mac.get(10), { pid: 10, ppid: 1, pgid: 10, runnable: 2, cpu: new Map([[10, 2]]) });
+
+  const linux = parseProcessTable([
+    '10 Rl 1 10 00:00:01 10',
+    '10 Dl 1 10 00:00:02 11',
+    '10 Sl 1 10 00:00:00 12',
+    '20 R 10 10 00:00:00 20',
+  ].join('\n'), 'linux', 20);
+  assert.deepEqual(linux.get(10), { pid: 10, ppid: 1, pgid: 10, runnable: 2, cpu: new Map([[10, 1], [11, 2], [12, 0]]) });
+  assert.equal(linux.has(20), false);
+});
+
+const row = (pid, ppid, pgid, seconds, runnable = 0) =>
+  [pid, { pid, ppid, pgid, runnable, cpu: new Map([[pid, seconds]]) }];
+
+test('a busy gate alone stays below the external limit even when its tree has queued workers', () => {
+  let now = 0;
+  let table = new Map([
+    row(5, 1, 5, 0), row(6, 5, 5, 0), row(7, 6, 7, 0), row(8, 1, 5, 0), row(9, 1, 9, 100),
   ]);
+  const meter = createGateLoadMeter(5, { cores: 4, readTable: () => table, now: () => now });
+  const monitor = createOverloadMonitor({ maxLoadPerCore: 0.5, overloadSeconds: 0 });
+  meter.sample();
+  now = 1000;
+  table = new Map([
+    row(5, 1, 5, 1, 1), row(6, 5, 5, 1, 3), row(7, 6, 7, 1, 3),
+    row(8, 1, 5, 1, 3), row(9, 1, 9, 100),
+  ]);
+  const load = meter.sample();
+  assert.deepEqual(load, { treeCores: 4, externalPerCore: 0 });
+  assert.equal(monitor.observe(load.externalPerCore), false);
 });
 
-test('the tree is the spawned process and all descendants, not siblings', () => {
-  const rows = [
-    { pid: 5, ppid: 1, cpuSeconds: 1 }, { pid: 6, ppid: 5, cpuSeconds: 2 }, { pid: 7, ppid: 6, cpuSeconds: 3 },
-    { pid: 8, ppid: 1, cpuSeconds: 9 },
-  ];
-  assert.deepEqual([...treeCpuByPid(rows, 5).keys()].sort(), [5, 6, 7]);
+test('external pressure includes both CPU demand and queued work', () => {
+  let now = 0;
+  let table = new Map([row(5, 1, 5, 0, 20), row(6, 1, 6, 50, 9)]);
+  const meter = createGateLoadMeter(5, { cores: 4, readTable: () => table, now: () => now });
+  assert.equal(meter.sample().externalPerCore, 2.25);
+  now = 1000;
+  table = new Map([row(5, 1, 5, 1, 20), row(6, 1, 6, 53, 0)]);
+  assert.equal(meter.sample().externalPerCore, 0.75);
+  table = null;
+  assert.equal(meter.sample(), null);
 });
 
-test('the meter reports the tree CPU in cores between samples', () => {
-  let t = 0;
-  let table = [{ pid: 5, ppid: 1, cpuSeconds: 0 }, { pid: 6, ppid: 5, cpuSeconds: 0 }];
-  const meter = createTreeCpuMeter(5, { readTable: () => table, now: () => t });
-  assert.equal(meter.sample(), 0);
-  t = 10_000;
-  table = [{ pid: 5, ppid: 1, cpuSeconds: 10 }, { pid: 6, ppid: 5, cpuSeconds: 30 }];
-  assert.equal(meter.sample(), 4);
-});
-
-test('a busy child alone above the limit is not overloaded', () => {
-  // 8 cores, the host's load is 6 and all of it is the gate's own tree.
-  const monitor = createOverloadMonitor({ maxLoadPerCore: 0.5, overloadSeconds: 0, now: () => 0 });
-  assert.equal(externalLoadPerCore({ load: 6, cores: 8, treeCores: 6 }), 0);
-  assert.equal(monitor.observe(externalLoadPerCore({ load: 6, cores: 8, treeCores: 6 })), false);
-  assert.equal(monitor.observe(externalLoadPerCore({ load: 6, cores: 8, treeCores: 7 })), false, 'never negative');
-});
-
-test('external overload is still stopped once it is sustained', () => {
+test('external overload is stopped once sustained, with recovery and gaps resetting the window', () => {
   let t = 0;
   const monitor = createOverloadMonitor({ maxLoadPerCore: 0.5, overloadSeconds: 30, now: () => t });
-  const external = externalLoadPerCore({ load: 14, cores: 8, treeCores: 4 });
-  assert.equal(external, 1.25);
-  assert.equal(monitor.observe(external), false);
+  assert.equal(monitor.observe(1.25), false);
   t = 20_000;
-  assert.equal(monitor.observe(external), false);
+  assert.equal(monitor.observe(1.25), false);
   t = 30_000;
-  assert.equal(monitor.observe(external), true);
-  t = 40_000;
-  assert.equal(monitor.observe(0.1), false, 'a recovery resets the window');
-  assert.equal(monitor.observe(external), false);
+  assert.equal(monitor.observe(1.25), true);
+  assert.equal(monitor.observe(0.5), false);
+  assert.equal(monitor.observe(1.25), false);
+  t = 55_000;
+  assert.equal(monitor.observe(null), false);
+  t = 60_000;
+  assert.equal(monitor.observe(1.25), false);
+  t = 90_000;
+  assert.equal(monitor.observe(1.25), true);
 });
 
-test('the meter measures a real busy child process', async () => {
-  const child = spawn(process.execPath, ['-e', 'const end = Date.now() + 4000; while (Date.now() < end);'], { stdio: 'ignore' });
+test('measures CPU across a real gate and its busy grandchild', {
+  skip: !['darwin', 'linux'].includes(process.platform),
+}, async () => {
+  const command = `
+    const { spawn } = require('node:child_process');
+    const worker = spawn(process.execPath, ['-e', 'const end = Date.now() + 7500; while (Date.now() < end);'], { stdio: 'ignore' });
+    process.on('SIGTERM', () => worker.kill('SIGKILL'));
+  `;
+  const child = spawn(process.execPath, ['-e', command], { stdio: 'ignore', detached: true });
+  const exit = once(child, 'exit');
   try {
-    const meter = createTreeCpuMeter(child.pid);
+    const meter = createGateLoadMeter(child.pid);
     meter.sample();
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    assert.ok(meter.sample() > 0.3, 'a spinning child uses a large share of one core');
+    await setTimeout(2500);
+    assert.ok(meter.sample()?.treeCores > 0.3, 'the spinning grandchild uses a large share of one core');
   } finally {
-    child.kill('SIGKILL');
+    process.kill(-child.pid, 'SIGTERM');
+    await exit;
   }
 });

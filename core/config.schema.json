@@ -22,7 +22,7 @@
       "additionalProperties": false,
       "description": "Host-load watch while a gate runs",
       "properties": {
-        "maxLoadPerCore": { "type": "number", "minimum": 0, "default": 2, "description": "One-minute load per core above which the host counts as overloaded" },
+        "maxLoadPerCore": { "type": "number", "minimum": 0, "default": 2, "description": "External load per core above which the host counts as overloaded" },
         "overloadSeconds": { "type": "integer", "minimum": 0, "default": 120, "description": "Stop a gate once overload lasts this long, and report it as overloaded" },
         "sampleSeconds": { "type": "integer", "minimum": 1, "default": 10, "description": "How often the load is sampled" }
       }

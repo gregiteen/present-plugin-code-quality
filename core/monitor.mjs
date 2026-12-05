@@ -1,98 +1,127 @@
-/**
- * code-quality / core/monitor.mjs — overload accounting for the gate runner.
- *
- * A gate is stopped as overloaded only when the host is busy because of work
- * OUTSIDE the gate's own process tree. A gate that is itself the host's main
- * consumer (a parallel test suite) keeps running: its own CPU is subtracted
- * from the host load before it is compared with monitor.maxLoadPerCore.
- */
-
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import os from 'node:os';
+import { performance } from 'node:perf_hooks';
 
-/** Parses ps cumulative CPU time: `[DD-][HH:]MM:SS[.ss]`. Returns seconds, or NaN. */
+/** Cumulative ps CPU time in seconds, in BSD or procps format. */
 export function parseCpuTime(text) {
-  const match = /^\s*(?:(\d+)-)?(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)\s*$/.exec(String(text));
+  const match = /^(?:(\d+)-)?(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$/.exec(text);
   if (!match) return NaN;
   const [, days = 0, hours = 0, minutes, seconds] = match;
   return Number(days) * 86400 + Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds);
 }
 
-/** Parses `ps -A -o pid=,ppid=,time=` output into rows. Unparseable lines are skipped. */
-export function parseProcessTable(text) {
-  const rows = [];
-  for (const line of String(text).split('\n')) {
-    const match = /^\s*(\d+)\s+(\d+)\s+(\S+)\s*$/.exec(line);
+export function parseProcessTable(text, platform, samplerPid) {
+  const processes = new Map();
+  for (const line of text.split('\n')) {
+    // BSD ps -M prefixes its standard thread columns and repeats the process
+    // CPU total on each thread row. procps reports cumulative CPU per thread.
+    const match = platform === 'darwin'
+      ? /^\s*(?:\S+\s+)?(\d+)\s+(?:\S+\s+)?\d+(?:\.\d+)?\s+(\S+)\s+.*?\s+(\d+)\s+(\d+)\s+(\S+)\s*$/.exec(line)
+      : /^\s*(\d+)\s+(\S+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\d+)\s*$/.exec(line);
     if (!match) continue;
-    const cpuSeconds = parseCpuTime(match[3]);
-    if (Number.isFinite(cpuSeconds)) rows.push({ pid: Number(match[1]), ppid: Number(match[2]), cpuSeconds });
+    const [, pidText, state, ppid, pgid, time, thread = pidText] = match;
+    const pid = Number(pidText);
+    if (pid === samplerPid) continue;
+    let process = processes.get(pid);
+    if (!process) {
+      process = { pid, ppid: Number(ppid), pgid: Number(pgid), runnable: 0, cpu: new Map() };
+      processes.set(pid, process);
+    }
+    const cpuSeconds = parseCpuTime(time);
+    if (Number.isFinite(cpuSeconds)) process.cpu.set(Number(thread), cpuSeconds);
+    // Linux load includes tasks in uninterruptible sleep alongside runnable threads.
+    if (state[0] === 'R' || (platform === 'linux' && state[0] === 'D')) process.runnable++;
   }
-  return rows;
-}
-
-/** Cumulative CPU seconds by pid for `rootPid` and every descendant. */
-export function treeCpuByPid(rows, rootPid) {
-  const children = new Map();
-  for (const row of rows) children.set(row.ppid, [...(children.get(row.ppid) ?? []), row]);
-  const byPid = new Map(rows.map((row) => [row.pid, row]));
-  const result = new Map();
-  const queue = [rootPid];
-  while (queue.length) {
-    const pid = queue.pop();
-    if (result.has(pid)) continue;
-    const row = byPid.get(pid);
-    if (row) result.set(pid, row.cpuSeconds);
-    for (const child of children.get(pid) ?? []) queue.push(child.pid);
-  }
-  return result;
+  return processes;
 }
 
 function readProcessTable() {
-  return parseProcessTable(execFileSync('ps', ['-A', '-o', 'pid=,ppid=,time='], {
-    encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000, maxBuffer: 16 * 1024 * 1024,
-  }));
+  const args = {
+    darwin: ['-A', '-M', '-c', '-o', 'ppid=,pgid=,time='],
+    linux: ['-eL', '-o', 'pid=,stat=,ppid=,pgid=,time=,tid='],
+  }[process.platform];
+  if (!args) return null;
+  const sample = spawnSync('ps', args, {
+    encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' },
+    stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000, maxBuffer: 16 * 1024 * 1024,
+  });
+  if (sample.status !== 0) return null;
+  const processes = parseProcessTable(sample.stdout, process.platform, sample.pid);
+  return processes.size ? processes : null;
 }
 
-/**
- * Tracks the CPU of one process tree between samples. `sample()` returns the tree's CPU use in cores
- * since the previous call (0 on the first call or when the process table cannot be read).
- */
-export function createTreeCpuMeter(rootPid, { readTable = readProcessTable, now = Date.now } = {}) {
-  let previous = new Map();
-  let previousAt = null;
+function gatePids(processes, rootPid) {
+  const children = new Map();
+  const pending = [rootPid];
+  for (const { pid, ppid, pgid } of processes.values()) {
+    if (!children.has(ppid)) children.set(ppid, []);
+    children.get(ppid).push(pid);
+    // The gate runs in its own process group. Include workers reparented
+    // within this group and follow their children as well.
+    if (pgid === rootPid) pending.push(pid);
+  }
+  const gate = new Set();
+  while (pending.length) {
+    const pid = pending.pop();
+    if (gate.has(pid)) continue;
+    gate.add(pid);
+    for (const child of children.get(pid) ?? []) pending.push(child);
+  }
+  return gate;
+}
+
+/** Measure CPU consumed during the interval and scheduler demand at its end. */
+export function createGateLoadMeter(rootPid, {
+  readTable = readProcessTable, now = () => performance.now(), cores = os.cpus().length,
+} = {}) {
+  let previous = null;
   return {
     sample() {
+      const processes = readTable();
       const at = now();
-      let current;
-      try { current = treeCpuByPid(readTable(), rootPid); } catch { return 0; }
-      let used = 0;
-      for (const [pid, seconds] of current) used += Math.max(0, seconds - (previous.get(pid) ?? 0));
-      const elapsed = previousAt === null ? 0 : (at - previousAt) / 1000;
-      previous = current;
-      previousAt = at;
-      return elapsed > 0 ? used / elapsed : 0;
+      const baseline = previous;
+      previous = processes ? { processes, at } : null;
+      if (!processes) return null;
+
+      const gate = gatePids(processes, rootPid);
+      let gateCpu = 0;
+      let externalCpu = 0;
+      let externalRunnable = 0;
+      for (const { pid, runnable, cpu } of processes.values()) {
+        const oldCpu = baseline?.processes.get(pid)?.cpu;
+        let used = 0;
+        for (const [thread, seconds] of cpu) {
+          used += Math.max(0, seconds - (oldCpu?.get(thread) ?? 0));
+        }
+        if (gate.has(pid)) {
+          gateCpu += used;
+        } else {
+          externalCpu += used;
+          externalRunnable += runnable;
+        }
+      }
+      const elapsed = baseline ? (at - baseline.at) / 1000 : 0;
+      const externalCores = elapsed > 0 ? externalCpu / elapsed : 0;
+      return {
+        treeCores: elapsed > 0 ? gateCpu / elapsed : 0,
+        // Runnable work includes queued workers and can exceed available CPU.
+        externalPerCore: Math.max(externalCores, externalRunnable) / Math.max(1, cores),
+      };
     },
   };
 }
 
-/** Host load per core that the gate's own tree does not account for. Never negative. */
-export function externalLoadPerCore({ load, cores, treeCores }) {
-  return Math.max(0, load - Math.max(0, treeCores)) / Math.max(1, cores);
-}
-
-/**
- * Sustained-overload decision. Feed it one external load per sample; it reports when the load has stayed
- * above `maxLoadPerCore` for `overloadSeconds`.
- */
-export function createOverloadMonitor({ maxLoadPerCore, overloadSeconds, now = Date.now }) {
+export function createOverloadMonitor({ maxLoadPerCore, overloadSeconds, now = () => performance.now() }) {
   let since = null;
   return {
     observe(externalLoad) {
-      if (externalLoad <= maxLoadPerCore) { since = null; return false; }
-      since ??= now();
-      return now() - since >= overloadSeconds * 1000;
+      if (externalLoad === null || externalLoad <= maxLoadPerCore) {
+        since = null;
+        return false;
+      }
+      const at = now();
+      since ??= at;
+      return at - since >= overloadSeconds * 1000;
     },
   };
 }
-
-export const hostLoad = () => ({ load: os.loadavg()[0], cores: Math.max(1, os.cpus().length) });
