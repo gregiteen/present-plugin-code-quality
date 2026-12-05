@@ -68,3 +68,10 @@ The local collector and repair watcher both ran under Automations on the Mac min
 - [x] Add focused tests in `test/core.test.mjs`: a silent gate is stopped as stalled; an overload limit of 0 stops a gate as overloaded; a gate that keeps printing passes.
 - [x] Replace the approval paragraph in the canonical skill through Skill Manager, and in `skills/code-quality/SKILL.md`.
 - [x] Run the full gate on the Mac mini (monitored by the runner itself) and record the receipt: `3dd72346`.
+
+## Overload counts only external load — 2026-12-04
+
+- [x] Add `core/monitor.mjs` (process-tree CPU meter, external load, sustained-overload decision) and use it in `runCheck`.
+- [x] Tests in `test/monitor.test.mjs`: a busy child alone above the limit is not overloaded; external overload is still stopped once sustained; the meter measures a real busy child. The existing monitor tests in `test/core.test.mjs` still pass.
+- [x] Run `total-recall code-quality-check --tier fast`; result in the tracker.
+- [ ] Release (version bump, publish, propagate) is out of scope for this task.

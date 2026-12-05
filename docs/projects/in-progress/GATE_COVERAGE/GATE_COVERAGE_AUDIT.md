@@ -162,3 +162,9 @@ The Core edit capsule still delivers a 308-token historical Code Quality directi
 On 2026-12-04 Greg replaced the approval requirement: agents may start full suites and full gates without asking, as long as the run is monitored. The global invariant `full-suites-allowed-when-monitored` holds that rule. He then required the plugin itself to provide the monitoring, not only the skill text.
 
 The approval requirement from `ef662f2` was only skill text and these documents. No code enforced it. The runner in `core/check.mjs` already runs in the background, holds a machine-wide lock and a repo lock, and kills a gate at its timeout (default 900 seconds). It has no stall detection: a gate that prints nothing for 14 minutes looks the same as one that is working. It has no host-load watch either: a full suite can push the host far past Metaharness admission while agents wait. The uncommitted `registerManagedLoad()` change makes Metaharness count a gate run as a managed job, but nothing stops a run that overloads the host.
+
+## Overload monitor counts the gate's own load — 2026-12-04
+
+Core run `7efd73ca-e5de-4ed5-afe9-47bc48a8a17a` stopped `npm test` after eight checks. The runner's overload stop (commit `03d5bf5`) compared the host's one-minute load per core with `monitor.maxLoadPerCore`, and a parallel test suite is itself the host's main consumer, so the gate's own load tripped the stop. The stop reported the gate as `overloaded`, exit 2, and held Skill Manager job `mx9gnrbj-4d3d5de8`. Cancelled job `mx9goltw-bc090943` was the first attempt at this fix; this change replaces it.
+
+Cause: the sampler treated all host load as overload, including the gate's own process tree. Fix at source in `runCheck`: subtract the CPU of the spawned child and every descendant, and count only the remainder.

@@ -40,6 +40,7 @@ import { ensureGateDependencies } from './dependencies.mjs';
 import { gateRunStore, qualityLog } from './fleet-io.mjs';
 import { hostRoot } from './host.mjs';
 import { normalizeTier } from './tier.mjs';
+import { createOverloadMonitor, createTreeCpuMeter, externalLoadPerCore, hostLoad } from './monitor.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -161,7 +162,6 @@ const MONITOR = {
   overloadSeconds: config.monitor?.overloadSeconds ?? 120,
   sampleSeconds: config.monitor?.sampleSeconds ?? 10,
 };
-const loadPerCore = () => os.loadavg()[0] / Math.max(1, os.cpus().length);
 
 // ─── Locking (fail-closed) ────────────────────────────────────────────────────
 
@@ -684,16 +684,19 @@ function runCheck(check) {
     };
     armStall();
 
-    let overloadSince = null;
+    // Only load outside the gate's own process tree counts: a gate that is the host's main consumer keeps running.
+    const treeMeter = createTreeCpuMeter(child.pid);
+    treeMeter.sample();
+    const overloadMonitor = createOverloadMonitor(MONITOR);
     const sampler = setInterval(() => {
       if (stopped()) return;
-      const load = loadPerCore();
-      peakLoadPerCore = Math.max(peakLoadPerCore, load);
-      if (load <= MONITOR.maxLoadPerCore) { overloadSince = null; return; }
-      overloadSince ??= Date.now();
-      if (Date.now() - overloadSince >= MONITOR.overloadSeconds * 1000) {
+      const { load, cores } = hostLoad();
+      const treeCores = treeMeter.sample();
+      const external = externalLoadPerCore({ load, cores, treeCores });
+      peakLoadPerCore = Math.max(peakLoadPerCore, external);
+      if (overloadMonitor.observe(external)) {
         overloaded = true;
-        console.error(`     [code-quality] ${check.id}: host load ${load.toFixed(2)} per core stayed above ${MONITOR.maxLoadPerCore} for ${MONITOR.overloadSeconds}s; stopping it as overloaded.`);
+        console.error(`     [code-quality] ${check.id}: external host load ${external.toFixed(2)} per core (outside this gate's ${treeCores.toFixed(2)} cores) stayed above ${MONITOR.maxLoadPerCore} for ${MONITOR.overloadSeconds}s; stopping it as overloaded.`);
         stop();
       }
     }, MONITOR.sampleSeconds * 1000);

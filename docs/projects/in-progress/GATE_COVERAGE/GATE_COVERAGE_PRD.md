@@ -62,3 +62,10 @@ This replaces the approval requirement under "Gate procedure ownership". Agents 
 - A stalled or overloaded gate is an infrastructure failure: exit 2, never a pass. The report names the reason.
 
 The agent still starts the run in the background on the sanctioned node, joins it and reads the real report and exit status. Reuse an applicable passing receipt when the clean revision, gate configuration and host match.
+
+## Overload counts only external load — 2026-12-04
+
+- R-MON-1: Each sample measures the CPU of the gate's own process tree (the spawned child and all descendants). Only host load outside that tree counts toward overload.
+- R-MON-2: External load per core above `monitor.maxLoadPerCore` for `monitor.overloadSeconds` stops the gate as `overloaded` (exit 2).
+- R-MON-3: A gate that is the host's main consumer keeps running.
+- R-MON-4: The stall stop is unchanged.
