@@ -1,5 +1,5 @@
 ---
-type: testing workflow
+type: guide
 title: Testing Workflow
 description: Detailed description of the testing process and strategies used in the repository
 tags: [testing, workflow]
@@ -14,6 +14,8 @@ sources:
     resource: repo://test/snapshot.test.mjs
   - id: openwiki-source-823a1b25a9cb585677aca9fc
     resource: repo://test/state.test.mjs
+  - id: openwiki-source-fleet-tests
+    resource: repo://test/fleet-repair.test.mjs
 generated: { by: "openwiki/0.7.3", at: "2026-11-10T03:01:51.822Z" }
 verified:
   - by: openwiki/0.7.3
@@ -22,75 +24,24 @@ verified:
 
 ## Testing Workflow
 
-The testing workflow in the repository is designed to ensure code quality and reliability through a series of automated checks and reporting mechanisms. The workflow includes core testing components, key strategies, and a structured process for test execution and result verification.
+Run the suite with `npm test`, which is `node --test test/*.test.mjs` ([package.json](../../package.json)). Other scripts: `npm run validate` (`ssss conformance --engine`) and `npm run export` (`ssss export vault --profile sale --out dist/bundle.ucw.json`). Full gates and suites follow the repository's Code Quality skill: run them on the sanctioned test host, in the background, and read the real output and exit status ([skills/code-quality/SKILL.md](../../skills/code-quality/SKILL.md)). The runner now stops stalled or overloaded gates itself, see [Plugin core](../architecture/plugin-core.md).
 
-### Core Testing Components
+## Test files
 
-1. **Check Runner (`check.mjs`)**
-   - Executes code quality checks in a one-shot manner.
-   - Designed to run as a background job.
-   - Supports various check types, including commands and grep-based pattern checks.
-   - Automatically restores locked dependencies before execution ([repo://test/core.test.mjs]).
+| File | Covers |
+| --- | --- |
+| [core.test.mjs](../../test/core.test.mjs) | The check runner and CLI: passing/failing command and grep gates, `run --tier fast\|full\|remote` (legacy `remote` reads as `full`; skipped checks are recorded), rejection of `--no-global-lock` through `run`, the sanctioned-host refusal for `full`, `remote` and `--only` full gates before any command starts, dependency restoration, `${REPO_ROOT}`/`${env:NAME}` env expansion, the report CLI's single truthful JSON document. Fixtures clear `TR_CODE_QUALITY_STATE` and `TR_CODE_QUALITY_NODE` so a developer's environment cannot leak in. |
+| [report-binding.test.mjs](../../test/report-binding.test.mjs) | Reports are accepted only for their own repository (`foreign` otherwise). |
+| [state.test.mjs](../../test/state.test.mjs) | State-directory resolution: override, walk-up, `.git` boundary, home exclusion. |
+| [snapshot.test.mjs](../../test/snapshot.test.mjs) | The snapshot verb: git file lists, deny list, SHA-256 manifest. |
+| [dependencies.test.mjs](../../test/dependencies.test.mjs) | Host dependency mapping (`disabled`, `none`, `present`, `installed`, `failed`). |
+| [ensure.test.mjs](../../test/ensure.test.mjs) | `ensureGates`, `gateStatus`, `registeredProjects` and `detect`. |
+| [plugin-check.test.mjs](../../test/plugin-check.test.mjs) | Manifest, referenced files, skill/package version agreement and UI chunk validation. |
+| [fleet-status.test.mjs](../../test/fleet-status.test.mjs), [fleet-observations.test.mjs](../../test/fleet-observations.test.mjs), [fleet-repair.test.mjs](../../test/fleet-repair.test.mjs) | Node status anomalies, Mesh sampling and heartbeat reconciliation, repair eligibility and verification. |
+| [chunks.test.mjs](../../test/chunks.test.mjs), [ssss-conformance.test.mjs](../../test/ssss-conformance.test.mjs) | UI chunks in `ui/chunks/` against `plugin.json` and `package.json`; SSSS engine conformance. |
 
-2. **Report Generator (`report.mjs`)**
-   - Analyzes check results to identify issues.
-   - Provides multiple views of check results, including JSON format and human-readable reports.
-   - Ensures reports are only accepted from their own repository ([repo://test/report-binding.test.mjs]).
+## Strategies
 
-3. **State Management (`state.mjs`)**
-   - Manages configuration and state directories for tests.
-   - Ensures nested directories inherit repository state while nested repositories do not ([repo://test/state.test.mjs]).
-
-4. **Snapshot Testing (`snapshot.mjs`)**
-   - Captures and verifies the state of tracked and untracked source files.
-   - Excludes private and ignored files (e.g., `.env`, `.agent/`) from snapshots.
-   - Validates file integrity using SHA-256 hashes ([repo://test/snapshot.test.mjs]).
-
-### Key Testing Strategies
-
-1. **One-Shot Execution**
-   - Checks are run exactly once and then exit, ensuring reports reflect the current state after changes.
-
-2. **Automated Dependency Restoration**
-   - Locked dependencies are restored automatically before checks are executed ([repo://test/core.test.mjs]).
-
-3. **Isolated Test Environments**
-   - Each test runs in a temporary isolated directory.
-   - Ensures tests do not interfere with each other or the main repository state ([repo://test/core.test.mjs]).
-
-4. **Grep-Based Pattern Checks**
-   - Scans files for forbidden patterns (e.g., `@ts-nocheck`).
-   - Validates pattern lists and ensures they are non-empty ([repo://test/core.test.mjs]).
-
-5. **Foreign Report Rejection**
-   - Reports from other repositories are refused to maintain data integrity ([repo://test/report-binding.test.mjs]).
-
-### Testing Process
-
-1. **Test Initialization**
-   - Temporary directories and repositories are created for each test.
-   - Configuration files are written to set up the test environment.
-
-2. **Check Execution**
-   - Commands and grep-based checks are run against the test repository.
-   - Results are captured and stored in report files.
-
-3. **Result Verification**
-   - Assertions are made on the check results and reports.
-   - Expected behaviors, such as exit codes and report contents, are verified.
-
-### Reporting Mechanisms
-
-1. **File-Based Reports**
-   - Results are stored in JSON and text files.
-   - Reports include details of ran checks, findings, and any infrastructure failures ([repo://test/report-binding.test.mjs]).
-
-2. **Configuration Management**
-   - Configuration files store settings for checks and reporting.
-   - State directories ensure proper inheritance and isolation of configurations ([repo://test/state.test.mjs]).
-
-3. **Snapshot Integrity**
-   - Snapshots include tracked and untracked source files while excluding private files.
-   - File integrity is verified using SHA-256 hashes ([repo://test/snapshot.test.mjs]).
-
-This testing workflow ensures comprehensive code quality checks while maintaining isolation, reproducibility, and data integrity throughout the testing process.
+- **Isolated fixtures.** Tests build a temporary repository and home directory and spawn `core/check.mjs` or `cli.mjs` against it.
+- **Honest reports.** A gate that scans nothing, fails without parsed findings, or is skipped must not read as clean; the tests assert `ranChecks`, `skippedChecks` and the report status.
+- **No raw secrets or foreign state.** Foreign reports are refused, and snapshots exclude private files.

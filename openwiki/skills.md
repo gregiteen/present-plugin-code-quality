@@ -1,6 +1,8 @@
 ---
-type: "Reference"
+type: "reference"
 title: "Skills"
+description: "Where skills live and how they are laid out."
+tags: [skills]
 openwiki_generated: true
 ---
 

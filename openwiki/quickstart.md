@@ -6,6 +6,8 @@ tags: [getting-started]
 sources:
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
+  - id: openwiki-source-cli
+    resource: repo://cli.mjs
 generated: { by: "openwiki/0.7.3", at: "2026-10-31T00:55:12.846Z" }
 verified:
   - by: openwiki/0.7.3
@@ -14,22 +16,28 @@ verified:
 
 # Quickstart Guide
 
-Welcome to the OpenWiki Quickstart Guide! This page provides a high-level overview of the OpenWiki system and links to major domains.
+This wiki documents the Code Quality plugin (`tr-plugin-code-quality`): it runs a repository's configured quality gates once, writes an honest report, tracks gate coverage across registered projects, and watches quality across Mesh nodes.
 
-## Getting Started
+## Everyday commands
 
-### Core Concepts
-<!-- openwiki: broken internal link [../architecture.md] file "../architecture.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **[Architecture](../architecture.md)**: Overview of OpenWiki's architectural components
-<!-- openwiki: broken internal link [../memory.md] file "../memory.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **[Memory](../memory.md)**: How OpenWiki manages and retrieves knowledge
-<!-- openwiki: broken internal link [../skills.md] file "../skills.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **[Skills](../skills.md)**: Extending OpenWiki with specialized capabilities
+- `total-recall code-quality run [--tier fast|full] [--repo <path>] [--json]` runs the gates (default `fast`; `full` runs every configured gate).
+- `total-recall code-quality report [--json | --runs]` reads the last report and never starts a check.
+- `total-recall code-quality ensure`, `coverage`, `status`, `plugin-check` set up and inspect gates.
+- `total-recall code-quality fleet-report`, `fleet-watch`, `repair`, `repair-watch` cover the Mesh fleet.
 
-### Tools
-<!-- openwiki: broken internal link [../ide.md] file "../ide.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **[IDE](../ide.md)**: Development environment for OpenWiki
-<!-- openwiki: broken internal link [../secrets.md] file "../secrets.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **[Secrets](../secrets.md)**: Managing sensitive configuration
+## Architecture
 
-For detailed documentation on specific topics, please refer to the respective pages linked above.
+- [Architecture index](architecture/index.md)
+  - [Agent runtime](architecture/agent-runtime.md): CLI verbs, state resolution, host binding.
+  - [Plugin core](architecture/plugin-core.md): the check runner, tiers, monitoring, report statuses.
+  - [Gate coverage and setup](architecture/coverage-and-setup.md)
+  - [Fleet status and repair](architecture/fleet-and-repair.md)
+
+## Workflows
+
+- [Workflows index](workflows/index.md)
+  - [Testing workflow](workflows/testing.md)
+
+## Other pages
+
+- [Architecture (this brain)](architecture.md), [Memory](memory.md), [Skills](skills.md), [IDE](ide.md), [Secrets](secrets.md)

@@ -1,6 +1,8 @@
 ---
-type: "Reference"
+type: "reference"
 title: "IDE personalization"
+description: "Notes on IDE personalization for this brain."
+tags: [ide]
 openwiki_generated: true
 ---
 

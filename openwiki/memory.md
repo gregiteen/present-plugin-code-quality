@@ -1,6 +1,8 @@
 ---
-type: "Reference"
+type: "reference"
 title: "Memory"
+description: "How durable memory is written and recalled with the Total Recall CLI."
+tags: [memory]
 openwiki_generated: true
 ---
 

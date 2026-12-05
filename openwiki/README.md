@@ -1,6 +1,8 @@
 ---
-type: "Reference"
+type: "overview"
 title: "OpenWiki"
+description: "Overview of what OpenWiki holds for this brain."
+tags: [readme]
 openwiki_generated: true
 ---
 

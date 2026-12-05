@@ -1,6 +1,8 @@
 ---
-type: "Reference"
+type: "reference"
 title: "Secrets & API keys"
+description: "Where secrets and API keys are managed."
+tags: [secrets]
 openwiki_generated: true
 ---
 

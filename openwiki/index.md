@@ -14,5 +14,5 @@ okf_version: "0.2"
 
 # Directories
 
-- [architecture](architecture/)
-- [workflows](workflows/)
+- [architecture](architecture/index.md) - runtime, core, coverage and fleet pages
+- [workflows](workflows/index.md) - testing
