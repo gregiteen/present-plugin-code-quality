@@ -1,16 +1,12 @@
 ---
-type: "Reference"
-title: "IDE personalization"
-openwiki_generated: true
+title: IDE and agent entry points
+description: Agents use the Total Recall CLI and Code Quality's declared operations from the target checkout.
+type: reference
+tags: [code-quality, cli, agents]
 ---
 
-# IDE personalization
+# IDE and agent entry points
 
-```bash
-npx total-recall connect claude-code   # CLAUDE.md
-npx total-recall connect codex         # AGENTS.md
-npx total-recall connect cursor        # .cursor/rules/
-npx total-recall connect gemini        # GEMINI.md
-```
+IDE personalization and instruction-file generation are outside the Code Quality plugin. An agent invokes `total-recall code-quality` from the target checkout and uses the published [Code Quality skill](../skills/code-quality/SKILL.md) for the run and reporting procedure. The manifest declares the CLI handler, the `code-quality-check` background command, and Home and report panels. [Plugin manifest](../plugin.json) · [CLI implementation](../cli.mjs)
 
-Total Recall only writes inside managed inject markers. Your local rules stay intact.
+See [Agent runtime](architecture/agent-runtime.md) for checkout resolution and [Testing workflow](workflows/testing.md) for the background run procedure.

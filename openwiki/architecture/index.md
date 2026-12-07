@@ -1,4 +1,16 @@
-# Files
+---
+title: Code Quality architecture index
+description: Find the CLI runtime, gate runner, monitoring, and storage architecture.
+type: overview
+tags: [code-quality, architecture, navigation]
+---
 
-- [Agent Runtime Architecture](agent-runtime.md) - Implements and manages agent lifecycle, execution, and integration with the platform and skills ecosystem.
-- [Plugin Core Architecture](plugin-core.md) - Core components and mechanisms of the code quality plugin
+# Architecture index
+
+- [Architecture overview](../architecture.md)
+- [Agent runtime](agent-runtime.md)
+- [Plugin core and gate monitor](plugin-core.md)
+- [Workflow index](../workflows/index.md)
+- [Wiki index](../index.md)
+
+The manifest binds the CLI, standalone commands, and runtime modules to their implementations. [Plugin manifest](../../plugin.json)

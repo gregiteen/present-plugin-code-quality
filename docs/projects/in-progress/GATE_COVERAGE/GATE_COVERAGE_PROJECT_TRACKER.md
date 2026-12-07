@@ -54,7 +54,7 @@
 - End to end in an isolated home: `brain ensure` gave an npm repository `ssss-validate, test` and a docs-only repository `conflict-markers`.
 - Rollout: 52 repositories recorded (42 created, 2 imported, 7 already there, core's drift recorded from its committed file). `coverage` reports no active repository without gates. 77 of 77 registered repositories are ready for Total Recall and SSSS; six that had no brain got one.
 - Gates run: 46 repositories at full tier (fast for `ssss` and `portfolio-site`). 42 fully green after the fixes; `tr-plugin-auth`, `tr-plugin-cloudroom`, `tr-plugin-collab` and `tr-plugin-creative-search` are red for reasons of their own (below).
-- Not run: `total-recall`, `festech.live`, `festech-modular`, `gro-crm`, `ultrachat-ai-powered`, `deepseek-harness`, `openwiki` gate runs.
+- Not run: `total-recall`, `a product web app`, `a modular product app`, `gro-crm`, `a chat product app`, `deepseek-harness`, `openwiki` gate runs.
 
 Red gates found:
 
@@ -70,11 +70,11 @@ Red gates found:
 - [ ] Release: SSSS 0.14.6 in core and every bundled plugin together, then code-quality 0.4.0 and SSSS plugin 0.2.3 in core's bundle (A-013, A-014)
 - [ ] Commit and push: plugin, core hook, and each repository's `config.json`
 - [ ] Owners to fix the four red gates
-- [x] A-020: run tests in total-recall, festech.live and gro-crm (`code-quality-check --tier remote`, 2026-11-28). total-recall: 9 of 9 green, `npm test` exit 0 in 445s at d1f157d4. festech.live: red, see below. gro-crm: `mini` timed out at the 900s default
+- [x] A-020: run tests in total-recall, a product web app and gro-crm (`code-quality-check --tier remote`, 2026-11-28). total-recall: 9 of 9 green, `npm test` exit 0 in 445s at d1f157d4. a product web app: red, see below. gro-crm: `mini` timed out at the 900s default
 - [x] gro-crm: `checks.0.timeoutSeconds` set to 2700 (the suite took 797s on 2026-11-21 and 1225s on 2026-11-25). The first rerun failed in 0.3s on the lock the killed run left (A-021); after removing it, `--tier remote` passed at ff87807: `mini` exit 0 in 1334s (737 tests and 25 subtests passed), `browser` exit 0 in 81s. Shown as stale only because another session edits gro-crm during the run
-- [ ] festech.live: 6 of 869 tests and `ssss-bridge` fail, all from the uncommitted SSSS 0.11.2 → 0.14.6 pin in the working tree: four core types missing from the registry (`resource`, `role`, `trigger`, `thread`), four files importing SSSS by a non-physical path (`routers/pages.ts`, `routers/pwa.ts`, `SsssKernelBridge.ts`, `SsssSqlAdapters.ts`), and `asset` writes missing `name` and `encoding` (ai and brand integration tests)
+- [ ] a product web app: 6 of 869 tests and `ssss-bridge` fail, all from the uncommitted SSSS 0.11.2 → 0.14.6 pin in the working tree: four core types missing from the registry (`resource`, `role`, `trigger`, `thread`), four files importing SSSS by a non-physical path (`routers/pages.ts`, `routers/pwa.ts`, `SsssKernelBridge.ts`, `SsssSqlAdapters.ts`), and `asset` writes missing `name` and `encoding` (ai and brand integration tests)
 - [ ] A-020: at source, tests run under `full` on the Mini; `run` refuses unreachable gates; `coverage` reports skipped tests as a failure
-- [ ] A-020: run tests in festech-modular, ultrachat-ai-powered, openwiki and deepseek-harness
+- [ ] A-020: run tests in a modular product app, a chat product app, openwiki and deepseek-harness
 
 ### Node-local status delivery
 

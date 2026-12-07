@@ -202,10 +202,3 @@ el.replaceChildren(strong);
 - [references/vulnerability-catalog.md](./references/vulnerability-catalog.md) — Complete catalog of all 30 findings from the May 2026 audit
 - [references/threat-model.md](./references/threat-model.md) — Threat model for the Cloudflare tunnel + REST API surface
 
-<!-- BEGIN INJECTED MEMORY: do not edit by hand; rebuilt by total-recall surface -->
-<!-- @route: tfidf, generated_at: 2026-05-21T06:00:44.284Z -->
-
-- **security-audit-protocol** (confidence 1, importance 4):
-  Security audit protocol and hardening requirements
-
-<!-- END INJECTED MEMORY -->

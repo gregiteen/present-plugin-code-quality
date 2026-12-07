@@ -2,6 +2,7 @@
   "version": 3,
   "toolchain": "javascript",
   "globalLock": true,
+  "stallSeconds": 300,
   "lock": {
     "staleAfterMinutes": 45
   },
@@ -43,6 +44,34 @@
         "test"
       ],
       "parser": "generic"
+    },
+    {
+      "id": "white-label",
+      "tier": "fast",
+      "kind": "grep-forbid",
+      "description": "Open-source plugin stays generic: no personal home paths, mesh addresses, machine names or product repositories",
+      "extensions": [
+        ".mjs",
+        ".js",
+        ".cjs",
+        ".json",
+        ".md",
+        ".css",
+        ".html",
+        ".yaml",
+        ".yml",
+        ".txt"
+      ],
+      "ignorePaths": [
+        "^\\.agent/"
+      ],
+      "patterns": [
+        {
+          "pattern": "/Users/[A-Za-z0-9._-]+/|~/(Github|github)/|\\b100\\.64\\.[0-9]+\\.[0-9]+\\b|\\bmacmini\\b|festech|moogie|ultrachat",
+          "code": "WHITE-LABEL",
+          "message": "Replace personal paths, addresses, machine names or product names with a generic example."
+        }
+      ]
     }
   ]
 }

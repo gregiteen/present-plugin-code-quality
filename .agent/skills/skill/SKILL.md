@@ -257,25 +257,3 @@ When downloading, importing, or adding external skills from registries like `ski
 - Initial version. Mixed universal skill format with Total Recall memory compiler internals, causing agent confusion.
 
 
-<!-- BEGIN INJECTED MEMORY: do not edit by hand; rebuilt by total-recall surface -->
-<!-- @route: tfidf, generated_at: 2026-05-21T06:00:44.284Z -->
-
-- **inviolable-ide-instruction-7a4d8913** (confidence 1, importance critical):
-  Inviolable IDE Instruction: # Temporary Cursor Rules for testing
-
-- **always-reply-to-all-messages** (confidence 1, importance critical):
-  Always reply directly to all user messages without exception
-
-- **chocolate-brownies** (confidence 0.95, importance 4):
-  Chocolate brownies must be fudgey and rich
-
-- **security-audit-protocol** (confidence 1, importance 4):
-  Security audit protocol and hardening requirements
-
-- **operating-instructions** (confidence 1, importance 5):
-  Total Recall Core Operating Protocol
-
-- **no-cursor-or-windsurf-mentions** (confidence 1, importance critical):
-  Do not mention Cursor or Windsurf
-
-<!-- END INJECTED MEMORY -->

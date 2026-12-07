@@ -11,17 +11,14 @@ This repository has no deploy step. `main` is what users get: `total-recall plug
 ## 1. Pre-flight (all must pass)
 
 ```bash
-git status --short                      # only the changes you mean to ship
-npm test                                # node:test suite; must be all pass, none skipped
+total-recall git status --short                   # only the changes you mean to ship
+total-recall code-quality run --tier full --json  # every configured gate, in the background on the sanctioned node
+total-recall code-quality report --json           # read the verdict: exit 0, nothing skipped, current revision
 ```
 
-White-label scan. The plugin is open source and generic: no personal home paths, machine names, mesh addresses, or product repos.
+The full gate needs no operator approval: the plugin monitors the run (Metaharness load, stall and overload stops). Join it and read its report and exit status.
 
-```bash
-git grep -nE '/Users/[A-Za-z0-9._-]+/|~/(Github|github)/|\b100\.64\.[0-9]+\.[0-9]+\b|\bmacmini\b|festech|moogie|ultrachat' -- . ':!.agent/'
-```
-
-Any match is a blocker: replace it with a generic example.
+The gates include `white-label`, a `grep-forbid` gate that keeps the open-source plugin generic: no personal home paths, machine names, mesh addresses or product repository names outside `.agent/`. A finding is a blocker. Fix the text with a generic example; never narrow the gate. List the gates with `total-recall code-quality gate list`.
 
 Manifest check, against the Total Recall install you have:
 
@@ -34,15 +31,17 @@ The install must succeed: it validates `plugin.json` and copies only the files a
 
 ## 2. Version
 
-Bump `version` in **both** `plugin.json` and `package.json`, to the same value, whenever shipped behavior changes (semver: a config schema change that rejects configs valid before is a major bump). Pure docs or test changes need no bump.
+Bump `version` in `plugin.json`, `package.json`, `package-lock.json` and the `code-quality` skill to the same value whenever shipped behavior changes (semver: a config schema change that rejects configs valid before is a major bump). Pure docs or test changes need no bump. `total-recall code-quality plugin-check` verifies the manifest and skill agree.
 
 ## 3. Commit, tag, push
 
 ```bash
-git commit -m "<what changed and why>"
-git tag v<version>                      # only when the version changed
-git push origin main --follow-tags
+total-recall git commit -m "<what changed and why>"
+total-recall git tag v<version>                   # only when the version changed
+total-recall git push origin main --follow-tags
 ```
+
+`total-recall git push` checks outgoing commits for secrets and rules before git's own push.
 
 ## 4. Adopters
 

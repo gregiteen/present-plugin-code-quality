@@ -1,35 +1,38 @@
 ---
+title: Code Quality quickstart
+description: Inspect a repository's gate configuration, run its checks, and read the saved evidence.
 type: guide
-title: Quickstart Guide
-description: A routing map and links to major domains in OpenWiki
-tags: [getting-started]
-sources:
-  - id: openwiki-source-23775c3de52f3ab95a13cb8b
-    resource: repo://README.md
-generated: { by: "openwiki/0.7.3", at: "2026-10-31T00:55:12.846Z" }
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-12T23:01:51.516Z
+tags: [code-quality, getting-started, gates]
 ---
 
-# Quickstart Guide
+# Code Quality quickstart
 
-Welcome to the OpenWiki Quickstart Guide! This page provides a high-level overview of the OpenWiki system and links to major domains.
+Run these commands through the installed Total Recall CLI from the target checkout. The detector previews a proposal in `proposal.checks`. `ensure` sets up gates for a repository with a project brain and preserves existing gate lists. [Repository README](../README.md) · [CLI implementation](../cli.mjs) · [Gate setup implementation](../core/ensure.mjs)
 
-## Getting Started
+```sh
+total-recall code-quality detect --json
+total-recall code-quality ensure --dry-run --json
+total-recall code-quality ensure
+total-recall code-quality gate list
+```
 
-### Core Concepts
-<!-- openwiki: broken internal link [../architecture.md] file "../architecture.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **[Architecture](../architecture.md)**: Overview of OpenWiki's architectural components
-<!-- openwiki: broken internal link [../memory.md] file "../memory.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **[Memory](../memory.md)**: How OpenWiki manages and retrieves knowledge
-<!-- openwiki: broken internal link [../skills.md] file "../skills.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **[Skills](../skills.md)**: Extending OpenWiki with specialized capabilities
+Run a one-shot check in the background on the sanctioned host and join it before using the result. The default `fast` tier selects fast gates. `full` selects every configured gate, including checks with a legacy `remote` declaration. The runner executes on its current host. [Code Quality skill](../skills/code-quality/SKILL.md) · [Runner](../core/check.mjs) · [Tier normalization](../core/tier.mjs)
 
-### Tools
-<!-- openwiki: broken internal link [../ide.md] file "../ide.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **[IDE](../ide.md)**: Development environment for OpenWiki
-<!-- openwiki: broken internal link [../secrets.md] file "../secrets.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **[Secrets](../secrets.md)**: Managing sensitive configuration
+```sh
+total-recall code-quality run --tier fast --json
+total-recall code-quality report --json
+total-recall code-quality report --runs --json
+```
 
-For detailed documentation on specific topics, please refer to the respective pages linked above.
+For a full run use `total-recall code-quality run --tier full`. In the cached report, check `host`, `gitHead`, `currentHead`, `ranChecks`, `skippedChecks`, and `status`. A run that passed the gates it selected can still produce a `partial` report. Use `report raw <check-id>` for command output. [Runner](../core/check.mjs) · [Report views](../core/report.mjs) · [Report adapter](../core/report-data.mjs)
+
+## Where to go next
+
+- [Gate setup and coverage](workflows/gate-setup.md)
+- [Plugin core and gate monitor](architecture/plugin-core.md)
+- [Saved reports and run receipts](workflows/reporting.md)
+- [Fleet quality status and Mesh collection](workflows/fleet-status.md)
+- [Source-bound repairs](workflows/repairs.md)
+- [Plugin validation](workflows/plugin-validation.md)
+- [Testing workflow](workflows/testing.md)
+- [Full wiki index](index.md)

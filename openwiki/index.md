@@ -1,18 +1,21 @@
 ---
 okf_version: "0.2"
+title: Code Quality OpenWiki
+description: Find Code Quality setup, execution, reporting, and fleet workflows.
+type: overview
+tags: [code-quality, navigation]
 ---
 
-# Files
+# Code Quality OpenWiki
 
-- [Architecture (this brain)](architecture.md)
-- [IDE personalization](ide.md)
-- [Memory](memory.md)
-- [Quickstart Guide](quickstart.md) - A routing map and links to major domains in OpenWiki
-- [OpenWiki](README.md)
-- [Secrets & API keys](secrets.md)
-- [Skills](skills.md)
+- [Quickstart](quickstart.md)
+- [About this wiki](README.md)
+- [Architecture overview](architecture.md)
+- [Architecture index](architecture/index.md)
+- [Workflow index](workflows/index.md)
+- [Gate records and memory](memory.md)
+- [Code Quality skill](skills.md)
+- [IDE and agent entry points](ide.md)
+- [Secrets and data boundaries](secrets.md)
 
-# Directories
-
-- [architecture](architecture/)
-- [workflows](workflows/)
+The wiki covers the Total Recall `code-quality` plugin and its repository and node operations. [Plugin manifest](../plugin.json) · [CLI implementation](../cli.mjs)

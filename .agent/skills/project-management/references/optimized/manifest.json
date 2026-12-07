@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "source_sha256": "d4eb87d277be3239ac81f37393e3a549eb4faf55b6a319bf8c196f20b70d305b",
-  "entrypoint_sha256": "638e43246fca628c00c5efc024d4864ab155c7569e5d573c7bd8523c6d58ae74",
+  "source_sha256": "118c3e4dfd720f4ed63cefcc36c2cd988a6c898e1239cee100a6c8ebbd7b3f80",
+  "entrypoint_sha256": "0c8277a2ebd83ae201e0c1f3e312f6d5c0b7c8bbb7b75e37ca202d7eb626bcce",
   "sections": [
     {
       "path": "references/optimized/section-01.md",
@@ -145,7 +145,7 @@
     },
     {
       "path": "references/optimized/section-36.md",
-      "sha256": "85c38a03c2848f6fb757e05c0ba72b3c8a8e6cc2d4f03e9748476e97c565b6b9"
+      "sha256": "9e9da390f0955552ee63d4d01c39a4e0bb3b83ebb403206f43e20c4298d93959"
     },
     {
       "path": "references/optimized/index.md",
@@ -153,7 +153,7 @@
     },
     {
       "path": "references/optimized/original.md",
-      "sha256": "d4eb87d277be3239ac81f37393e3a549eb4faf55b6a319bf8c196f20b70d305b"
+      "sha256": "118c3e4dfd720f4ed63cefcc36c2cd988a6c898e1239cee100a6c8ebbd7b3f80"
     }
   ]
 }
