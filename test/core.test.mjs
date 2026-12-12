@@ -29,13 +29,26 @@ function writeConfig(config) {
   fs.writeFileSync(path.join(skillDir, 'config.json'), JSON.stringify({ version: 3, toolchain: 'javascript', sourceExtensions: ['.mjs'], ...config }));
 }
 
-function runCheck(...args) {
+function runCheckEnv(env, ...args) {
   const result = spawnSync(process.execPath, [path.join(CORE, 'check.mjs'), ...args], {
-    cwd: repo, encoding: 'utf8', env: fixtureEnv(),
+    cwd: repo, encoding: 'utf8', env: { ...fixtureEnv(), ...env },
   });
   const reportFile = path.join(skillDir, 'reports', 'latest.json');
   return { ...result, report: fs.existsSync(reportFile) ? JSON.parse(fs.readFileSync(reportFile, 'utf8')) : null };
 }
+
+function runCheck(...args) {
+  return runCheckEnv({}, ...args);
+}
+
+// A live host's load average cannot be set on demand, so the monitor's overload
+// decision is driven through the documented diagnostic sample override: `host`
+// is the 1-minute load average, `own` the load the gate's own tree contributes.
+const loadSample = (host, own) => ({ TR_CODE_QUALITY_LOAD_SAMPLE: JSON.stringify({ host, own }) });
+
+// Long enough to be sampled at least once, short enough not to slow the suite.
+const chattyGate = (ticks = 12) => [process.execPath, '-e',
+  `let n = 0; const t = setInterval(() => { console.log('tick ' + n); if (++n >= ${ticks}) clearInterval(t); }, 250)`];
 
 beforeEach(() => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), 'cq-core-'));
@@ -400,21 +413,72 @@ test('the monitor stops a gate that prints nothing for the stall window and fail
   assert.ok(Date.now() - started < 15000, 'the stalled gate was not stopped early');
   assert.equal(run.report.checks[0].stalled, true);
   assert.equal(run.report.checks[0].ok, false);
+  assert.equal(run.report.checks[0].overloaded, false);
+  assert.equal(run.report.checks[0].overloadCause, null);
   assert.equal(run.report.infrastructureFailure, true);
   assert.equal(run.report.monitor.stallSeconds, 1);
   assert.match(run.stderr, /STALLED/);
 });
 
-test('the monitor stops a gate while host load stays above the overload limit', () => {
+test('the monitor stops a gate when foreign load is above the limit', () => {
   makeRepo();
-  writeConfig({ monitor: { maxLoadPerCore: 0, overloadSeconds: 0, sampleSeconds: 1 }, checks: [
+  writeConfig({ stallSeconds: 30, monitor: { maxLoadPerCore: 0.5, overloadSeconds: 0, sampleSeconds: 1, maxHostLoadPerCore: 1000 }, checks: [
     { id: 'busy', cmd: [process.execPath, '-e', 'const t = setInterval(() => console.log("tick"), 200); setTimeout(() => clearInterval(t), 20000)'] },
   ] });
-  const run = runCheck();
+  const run = runCheckEnv(loadSample(1000, 0));
   assert.equal(run.status, 2, run.stderr);
   assert.equal(run.report.checks[0].overloaded, true);
+  assert.equal(run.report.checks[0].overloadCause, 'foreign-load');
   assert.equal(run.report.infrastructureFailure, true);
   assert.match(run.stderr, /OVERLOADED HOST/);
+});
+
+// The defect this suite exists for: `test: host load 3.20 per core stayed above 2
+// for 120s; stopping it as overloaded.` A suite raising host load with its own
+// children was stopped by the load it created, and a stopped gate is never a pass.
+test('the monitor does not stop a gate for load its own process tree created', () => {
+  makeRepo();
+  writeConfig({ stallSeconds: 30, monitor: { maxLoadPerCore: 0.5, overloadSeconds: 0, sampleSeconds: 1, maxHostLoadPerCore: 100000 }, checks: [
+    { id: 'suite', cmd: chattyGate() },
+  ] });
+  const run = runCheckEnv(loadSample(1000, 1000));
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(run.report.checks[0].overloaded, false);
+  assert.equal(run.report.checks[0].ok, true);
+  assert.equal(run.report.checks[0].overloadCause, null);
+  assert.equal(run.report.checks[0].peakForeignLoadPerCore, 0);
+  assert.equal(run.report.infrastructureFailure, false);
+  assert.doesNotMatch(run.stderr, /OVERLOADED HOST/);
+});
+
+// The same host reading, with the same measured tree, but foreign load above the
+// limit: the guard must still fire. Attribution must not become an excuse.
+test('the monitor still stops a gate when the load is not the gate\'s own', () => {
+  makeRepo();
+  writeConfig({ stallSeconds: 30, monitor: { maxLoadPerCore: 0.5, overloadSeconds: 0, sampleSeconds: 1, maxHostLoadPerCore: 100000 }, checks: [
+    { id: 'suite', cmd: chattyGate(80) },
+  ] });
+  const run = runCheckEnv(loadSample(1000, 1));
+  assert.equal(run.status, 2, run.stderr);
+  assert.equal(run.report.checks[0].overloaded, true);
+  assert.equal(run.report.checks[0].overloadCause, 'foreign-load');
+  assert.equal(run.report.infrastructureFailure, true);
+  assert.match(run.stderr, /OVERLOADED HOST/);
+  assert.match(run.stderr, /beyond this gate's own process tree/);
+});
+
+// A gate's own tree is discounted against the contention limit, never against the
+// host-survival ceiling: a runaway gate must still be stopped.
+test('the host-survival ceiling still stops a gate whose own tree is taking the host down', () => {
+  makeRepo();
+  writeConfig({ stallSeconds: 30, monitor: { maxLoadPerCore: 0.5, overloadSeconds: 0, sampleSeconds: 1, maxHostLoadPerCore: 1 }, checks: [
+    { id: 'runaway', cmd: chattyGate(80) },
+  ] });
+  const run = runCheckEnv(loadSample(1000, 1000));
+  assert.equal(run.status, 2, run.stderr);
+  assert.equal(run.report.checks[0].overloaded, true);
+  assert.equal(run.report.checks[0].overloadCause, 'host-ceiling');
+  assert.match(run.stderr, /host-survival ceiling/);
 });
 
 test('a gate that keeps printing is not stalled and passes', () => {
@@ -435,4 +499,15 @@ test('invalid monitor settings fail at startup', () => {
   assert.equal(run.status, 1);
   assert.match(run.stderr, /stallSeconds must be/);
   assert.match(run.stderr, /monitor\.maxLoadPerCore must be/);
+});
+
+test('a host-survival ceiling below the contention limit is refused, not silently fatal', () => {
+  makeRepo();
+  writeConfig({ monitor: { maxLoadPerCore: 4, maxHostLoadPerCore: 2 }, checks: [{ id: 'probe', cmd: [process.execPath, '-e', '0'] }] });
+  const run = runCheck();
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /monitor\.maxHostLoadPerCore must be at least monitor\.maxLoadPerCore/);
+
+  writeConfig({ monitor: { maxLoadPerCore: 2, maxHostLoadPerCore: -1 }, checks: [{ id: 'probe', cmd: [process.execPath, '-e', '0'] }] });
+  assert.match(runCheck().stderr, /monitor\.maxHostLoadPerCore must be a number of at least 0/);
 });
