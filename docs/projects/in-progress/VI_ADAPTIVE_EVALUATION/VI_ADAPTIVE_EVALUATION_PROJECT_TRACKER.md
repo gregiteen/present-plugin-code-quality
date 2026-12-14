@@ -53,3 +53,43 @@ Deploy: manual development and testing authorized; production release remains su
 - 2026-12-13T06:58:16.687201+00:00 — E6 selector v3: frozen 72 new synthetic subjects, 12 base templates in three generator families (cardinality, independent set, dependent XOR network); 36 SAT/UNSAT pairs. A fitted 1-nearest-neighbor selector trained only on the 36 verified UNSAT v2 cases, using prespecified syntax features and proof-byte objective, was evaluated without test tuning. Both static methods and offline selected outcomes verified 36/36 UNSAT, 0/36 false accepts; 72 independent candidate replays agreed. Fixed/adaptive/selector proof bytes 17790/17310/17790; adaptive 2.7% smaller than fixed. Training comparison counts {'tie': 22, 'fixed_smaller': 14}; test comparison counts {'tie': 22, 'fixed_smaller': 5, 'adaptive_smaller': 9}; retrospective per-case best-method lower bound 17202 bytes (not deployable baseline). All training labels chose fixed, so the fitted selector collapsed to fixed on all 72 test cases; no learning advantage demonstrated. Exact/order-normalized overlap excluded against 432 prior subjects. Graph and XOR themes remain related; transformations and templates are correlated. Offline counterfactual reuse, not measured end-to-end selector latency; no external blindness, LLM inference, production trust or generalization claim. Source 241ccb47be71ea00e8bb4e520e352152bd4faf5e57b03d182225271417046236; manifest 8ed1b9a78eaf1eec39c1df21b2f88bb1c937201c3f2da12bce30645632e1d73e; corpus e644d71211839b867634690c991319d5b6851a9fab7cf5843148d71292872194; model aeaf32221d88d9d865ee2766e77a1d2615d049859e8429aac65439226b7ab2d8; result f0ba9b2220127a1894f3a6d2376a23f3e69f19aa20497899d0c5f43044754828. Exit 0. No paid calls, new repo, dispatch or deployment; milestones remain open.
 
 - 2026-12-13T07:17:29.053424+00:00 — E6 selector v4: frozen 48 new synthetic subjects (24 SAT/UNSAT pairs, 12 templates across cycle exact cover, circuit equivalence miters and strict ordering). Training combines frozen v2/v3 results: 63 fixed and 9 adaptive target labels. Each of three policies executed one separate worker attempt per case under identical worker limits; 144 invocations, 72 independent candidate replays agreed. All three verified 24/24 UNSAT and accepted 0/24 SAT. Fixed/adaptive/selector evidence bytes 6570/6500/6570; adaptive 1.1% smaller. Test comparison counts {'tie': 17, 'fixed_smaller': 3, 'adaptive_smaller': 4}. The fitted selector still chose fixed on all 48 cases, despite diverse targets. No selector benefit demonstrated. Median worker-plus-selection wall ms {'resolution': 86.28, 'adaptive': 80.66, 'selector': 84.45}; median selector choice overhead 0.12 ms. Exact/order-normalized overlap excluded against 504 prior subjects; related SAT/graph concepts and correlated transforms remain. Timing excludes independent batch replay and is not a controlled end-to-end latency claim. No external blinding, LLM inference, production trust or generalization claim. Prior artifacts preserved. Source 69fe5381f4ae50830a0b3f0e7cc8e1074f56a7d08d18740c57bc041313d94ed9; manifest 1b8a12a88e6f1b92dd7cbde6b7bc98a7aa36805b20c7a14492f00e075b6fc0a1; corpus 77593beacda18682c055e0af53e8ae0f46cb2f84f8ba71ba30d4603329447ad9; model 7e732a8007d3540fb97441c593d0b8a37f5e0fedacf66d169ea972ec27f3b905; result 2f9958a4d2f86f5e05954ba70079481f675c52f4e2301dbd954b53fb6bd8a03a. Exit 0. No paid calls, new repo, dispatch or deployment; acceptance remains open.
+
+
+## Consolidated Open Tasks (Merged 2026-12-13)
+
+> Merged from archived sibling folders in `docs/projects/archived/consolidated-2026-12-13/` to enforce one active project per repository without losing open tasks.
+
+### From `CODE_QUALITY_CARD` (16 open)
+- [ ] Inspect card rendering on dark dashboard at 360px mobile viewport
+- [ ] Inspect card rendering on dark dashboard at 768px tablet viewport
+- [ ] Inspect card rendering on dark dashboard at 1280px desktop viewport
+- [ ] Confirm complete eradication of legacy template code and simulated state
+- [ ] Await operator authorization for git push and npm package publication
+- [ ] Add `report --review-diagnostics [--json]`.
+- [ ] Test it with passing, failing and stale reports.
+- [ ] CQ-B02. Prove configuration, real check execution and cached report consumption through an installed owner on the Mac mini. Verify lock release and source/coverage evidence before card acceptance.
+- [ ] CQ-C07. Mac mini: `npm install`, `npm test`, `code-quality report --json`, SSSS chunk validation against the real `ui-chunk` schema. Record raw results.
+- [ ] CQ-C08. Host check: confirm the dashboard host handles the card's `run-check` event (the card no longer calls `host.run('check')`) and passes `view` to `code-quality-home`.
+- [ ] CQ-C09. Save the chunk contract and the `check`→`config check` routing finding to Total Recall memory (`total-recall remember`); not possible in a session without a shell.
+- [ ] Sync the bundled copy into Total Recall core and verify through the installed `code-quality-check`.
+- [ ] Reports carry repository root and revision
+- [ ] Foreign and ancestor reports refused
+- [ ] Gates configured where required
+- [ ] Missing tiers run and read
+
+### From `GATE_COVERAGE` (13 open)
+- [ ] Bundled plugin copy synced (held: syncing it alone makes core refuse mixed SSSS pins, see A-014)
+- [ ] Commits recorded
+- [ ] Release: SSSS 0.14.6 in core and every bundled plugin together, then code-quality 0.4.0 and SSSS plugin 0.2.3 in core's bundle (A-013, A-014)
+- [ ] Commit and push: plugin, core hook, and each repository's `config.json`
+- [ ] Owners to fix the four red gates
+- [ ] a product web app: 6 of 869 tests and `ssss-bridge` fail, all from the uncommitted SSSS 0.11.2 → 0.14.6 pin in the working tree: four core types missing from the registry (`resource`, `role`, `trigger`, `thread`), four files importing SSSS by a non-physical path (`routers/pages.ts`, `routers/pwa.ts`, `SsssKernelBridge.ts`, `SsssSqlAdapters.ts`), and `asset` writes missing `name` and `encoding` (ai and brand integration tests)
+- [ ] A-020: at source, tests run under `full` on the Mini; `run` refuses unreachable gates; `coverage` reports skipped tests as a failure
+- [ ] A-020: run tests in a modular product app, a chat product app, openwiki and deepseek-harness
+- [ ] Complete the release checks and publish the owner change.
+- [ ] Verify current peer receipts after rollout and move the fleet collector to the designated global node.
+- [ ] Observe live delivery and recovery for an expected heartbeat outage.
+- [ ] Verify one genuine eligible failure through managed dispatch, independent gates and owner integration. Leave the repair watcher unconfigured until a scoped checkout is authorized.
+- [ ] Reconcile Core's recorded gate list, sync the scaffold bundle, and update the release checklist. Core commit `6de2ec7f` changed the tracked gate and README.
+
+| 2026-12-14T04:51:58.779Z | Antigravity | Thoughtfully merged 29 open task(s) from archived sibling project folders into VI_ADAPTIVE_EVALUATION | Verified zero open tasks lost during one-project-per-repo consolidation |
