@@ -162,3 +162,8 @@ The Core edit capsule still delivers a 308-token historical Code Quality directi
 On 2026-12-04 Greg replaced the approval requirement: agents may start full suites and full gates without asking, as long as the run is monitored. The global invariant `full-suites-allowed-when-monitored` holds that rule. He then required the plugin itself to provide the monitoring, not only the skill text.
 
 The approval requirement from `ef662f2` was only skill text and these documents. No code enforced it. The runner in `core/check.mjs` already runs in the background, holds a machine-wide lock and a repo lock, and kills a gate at its timeout (default 900 seconds). It has no stall detection: a gate that prints nothing for 14 minutes looks the same as one that is working. It has no host-load watch either: a full suite can push the host far past Metaharness admission while agents wait. The uncommitted `registerManagedLoad()` change makes Metaharness count a gate run as a managed job, but nothing stops a run that overloads the host.
+## CLI help in a fresh home
+
+The Total Recall 3.52.26 isolated package help audit reported seven Code Quality failures. `snapshot --help` entered snapshot preparation, `gate-status --help` entered gate inspection, and the namespace, `config`, `gate`, `detect`, and `init` failed to give usable help in a fresh home.
+
+The owner full gate passed SSSS validation, plugin compliance and the white-label check. Its test gate failed on the only existing real npm snapshot-inventory test. On npm 12.2.3 the array-only parser tries to parse a nested array from the package-keyed object and throws.

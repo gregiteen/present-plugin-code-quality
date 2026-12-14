@@ -58,7 +58,13 @@ This replaces the approval requirement under "Gate procedure ownership". Agents 
 
 - It counts itself as Metaharness managed load while it runs.
 - It stops a gate that produces no output for the stall window (default 300 seconds, configurable as `stallSeconds` globally or per gate) and records `stalled`.
-- It samples the one-minute load per core while a gate runs. When load stays above the overload limit (default 2.0 per core, `monitor.maxLoadPerCore`) for the configured sustained window (default 120 seconds, `monitor.overloadSeconds`), it stops the gate and records `overloaded`.
-- A stalled or overloaded gate is an infrastructure failure: exit 2, never a pass. The report names the reason.
+- It samples the one-minute load per core while a gate runs. When the load that the gate's own process tree does not account for stays above the overload limit (default 2.0 per core, `monitor.maxLoadPerCore`) for the configured sustained window (default 120 seconds, `monitor.overloadSeconds`), it stops the gate and records `overloaded`.
+- Load the gate's own children create is excluded, because a full suite raises host load by design and judging the raw host figure stops the gate being measured (2026-12-07: `test: host load 3.20 per core stayed above 2 for 120s; stopping it as overloaded`). A gate whose own tree still drives the host past `monitor.maxHostLoadPerCore` (default `max(8, maxLoadPerCore × 4)`) is stopped anyway, so the runaway protection survives.
+- A stalled or overloaded gate is an infrastructure failure: exit 2, never a pass. The report names the reason and `overloadCause`.
 
 The agent still starts the run in the background on the sanctioned node, joins it and reads the real report and exit status. Reuse an applicable passing receipt when the clean revision, gate configuration and host match.
+## CLI help in a fresh home
+
+Both `--help` and `-h` must describe the namespace and affected commands before fetching repository state, preparing a snapshot, or invoking the host config handler. Existing non-help behavior must continue through the same handlers.
+
+Snapshot inventory must accept a single valid npm pack inventory in either the array or package-keyed object format. It must fail before preparing a transfer if the inventory is malformed.

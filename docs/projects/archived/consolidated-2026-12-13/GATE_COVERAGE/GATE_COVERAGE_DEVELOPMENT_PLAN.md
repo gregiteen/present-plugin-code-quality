@@ -68,3 +68,17 @@ The local collector and repair watcher both ran under Automations on the Mac min
 - [x] Add focused tests in `test/core.test.mjs`: a silent gate is stopped as stalled; an overload limit of 0 stops a gate as overloaded; a gate that keeps printing passes.
 - [x] Replace the approval paragraph in the canonical skill through Skill Manager, and in `skills/code-quality/SKILL.md`.
 - [x] Run the full gate on the Mac mini (monitored by the runner itself) and record the receipt: `3dd72346`.
+
+## Load attribution — 2026-12-07
+
+- [x] Prove the defect from the source: the sampler compared `os.loadavg()[0] / os.cpus().length` with `monitor.maxLoadPerCore`, and `os.loadavg()` is host-wide, so the gate's own children counted against the gate.
+- [x] Add `core/load.mjs`: read the gate's process group, count the processes in load-average states, and subtract them, leaving `foreignPerCore`.
+- [x] Judge `monitor.maxLoadPerCore` on foreign load, and add the `monitor.maxHostLoadPerCore` host-survival ceiling so a gate's own runaway tree is still stopped.
+- [x] Add `test/load.test.mjs` and monitor cases in `test/core.test.mjs` for the three behaviours: own-tree load does not stop, foreign load still stops, a silent gate still stops as stalled — plus the ceiling case and startup validation.
+- [x] Verify the new tests fail against the restored defect (mutation run) before trusting them.
+- [x] Run `npm test` and the full gate through the repo's own runner on the Mac mini.
+## CLI help in a fresh home
+
+Reproduce the seven cases, add the early help paths, then verify both flags with no project brain. Run the owner checks on the Mac mini and verify the aligned Core projection.
+
+Verify the inventory normalization with both formats and an invalid inventory. Rerun the existing real npm pack fixture and the owner suite.
