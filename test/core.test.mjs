@@ -7,6 +7,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { detect } from '../core/detect.mjs';
 import { registryFixture } from './registry-fixture.mjs';
+import { hostRoot } from '../core/host.mjs';
+import { writeOwnerFixture } from './dependency-owner-fixture.mjs';
 
 const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'core');
 let root;
@@ -136,7 +138,7 @@ test('restores locked dependencies a disk cleanup removed, before any gate runs'
   registryFixture(repo, fixtureEnv(), 'dep');
   writeConfig({ checks: [{ id: 'needs-dep', tier: 'fast', cmd: [process.execPath, '-e', "require('dep') === 42 || process.exit(1)"] }] });
 
-  const first = runCheck();
+  const first = runCheckEnv({ TR_PACKAGE_ROOT: writeOwnerFixture(root, hostRoot()) });
   assert.equal(first.status, 0, first.stderr);
   assert.equal(first.report.dependencies.action, 'installed');
   assert.equal(first.report.dependencies.manager, 'npm');

@@ -127,6 +127,21 @@ test('foreign reports are refused in JSON, review, human and raw views even with
   assert.equal(fs.existsSync(f.stateAt(caller)), false, 'reader must not configure the caller');
 });
 
+test('raw gate diagnostics retain failure tail and match exact gate IDs', t => {
+  const f = fixture(t);
+  const repo = f.createRepo('repo');
+  f.writeReport(repo, { checks: [{ id: 'probe', ok: false, exitCode: 1 }], findings: [] });
+  fs.writeFileSync(path.join(f.stateAt(repo), 'reports', 'latest.txt'), '# probe-other\nWRONG-GATE\n\n# probe\nSTART-DIAGNOSTICS\n' + 'noise\n'.repeat(30000) + 'FINAL-FAILURE-DETAIL\n');
+  const result = f.invoke(repo, ['raw', 'probe']);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stdout, /START-DIAGNOSTICS/);
+  assert.match(result.stdout, /middle omitted/);
+  assert.match(result.stdout, /FINAL-FAILURE-DETAIL/);
+  assert.doesNotMatch(result.stdout, /WRONG-GATE/);
+  const all = f.invoke(repo, ['raw']);
+  assert.match(all.stdout, /FINAL-FAILURE-DETAIL/);
+});
+
 test('nested repositories cannot inherit ancestor reports or use them through an override', t => {
   const f = fixture(t);
   const ancestor = f.createRepo('ancestor');

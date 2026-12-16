@@ -16,6 +16,9 @@ timestamp: 2026-12-12T02:07:00Z
 Deploy: manual development and testing authorized; automated dispatch remains disabled.
 
 ## Dependency gates
+
+Raw report regression fixed and targeted tests pass. Full plugin test suite and versioned release verification required before publication.
+
 VI_UNIVERSAL_VERIFICATION_CONTRACT, VI_FORMAL_REASONING, existing Code Quality GATE_COVERAGE and Metaharness evaluation-batch; owner boundary approval before new plugin registration.
 
 ## Ordered work (not scheduled)
@@ -50,3 +53,13 @@ Before measuring, pin formal v2 corpus/results and replay sources. Compare label
 - 2026-12-13T06:58:16.687201+00:00 — E6 selector v3: frozen 72 new synthetic subjects, 12 base templates in three generator families (cardinality, independent set, dependent XOR network); 36 SAT/UNSAT pairs. A fitted 1-nearest-neighbor selector trained only on the 36 verified UNSAT v2 cases, using prespecified syntax features and proof-byte objective, was evaluated without test tuning. Both static methods and offline selected outcomes verified 36/36 UNSAT, 0/36 false accepts; 72 independent candidate replays agreed. Fixed/adaptive/selector proof bytes 17790/17310/17790; adaptive 2.7% smaller than fixed. Training comparison counts {'tie': 22, 'fixed_smaller': 14}; test comparison counts {'tie': 22, 'fixed_smaller': 5, 'adaptive_smaller': 9}; retrospective per-case best-method lower bound 17202 bytes (not deployable baseline). All training labels chose fixed, so the fitted selector collapsed to fixed on all 72 test cases; no learning advantage demonstrated. Exact/order-normalized overlap excluded against 432 prior subjects. Graph and XOR themes remain related; transformations and templates are correlated. Offline counterfactual reuse, not measured end-to-end selector latency; no external blindness, LLM inference, production trust or generalization claim. Next: preregister diversified training set with both methods winning, preserve v3 as a diagnostic, and evaluate on a new untouched test corpus with actual one-attempt execution.
 
 - 2026-12-13T07:17:29.053424+00:00 — E6 selector v4: frozen 48 new synthetic subjects (24 SAT/UNSAT pairs, 12 templates across cycle exact cover, circuit equivalence miters and strict ordering). Training combines frozen v2/v3 results: 63 fixed and 9 adaptive target labels. Each of three policies executed one separate worker attempt per case under identical worker limits; 144 invocations, 72 independent candidate replays agreed. All three verified 24/24 UNSAT and accepted 0/24 SAT. Fixed/adaptive/selector evidence bytes 6570/6500/6570; adaptive 1.1% smaller. Test comparison counts {'tie': 17, 'fixed_smaller': 3, 'adaptive_smaller': 4}. The fitted selector still chose fixed on all 48 cases, despite diverse targets. No selector benefit demonstrated. Median worker-plus-selection wall ms {'resolution': 86.28, 'adaptive': 80.66, 'selector': 84.45}; median selector choice overhead 0.12 ms. Exact/order-normalized overlap excluded against 504 prior subjects; related SAT/graph concepts and correlated transforms remain. Timing excludes independent batch replay and is not a controlled end-to-end latency claim. No external blinding, LLM inference, production trust or generalization claim. Prior artifacts preserved. Next: report stratified class imbalance and feature collisions, establish a preregistered family-grouped validation protocol and compare calibrated abstention with static routing before further test spending.
+
+
+## Code Quality release and consumer consolidation
+- [x] Verify four owner gates, push commit 039cbf0 and tag v0.4.8, publish and share through Plugin Manager.
+- [x] Verify linked Mac mini and cloud runtime; audit twelve registered local consumers for duplicate plugin installs.
+- [x] Repair missing/unrecorded gate configurations in PAT, CarbonX DNA, Documenso and Hedgehog; verify readback.
+- [x] Remove Portfolio Site's duplicate runner, detector and reporter; update all five owning project documents and preserve gate configuration.
+- [ ] Verify Portfolio Site full gates and integrate the scoped cleanup; migrate other legacy executables only after dependency/reference audit and owner documentation.
+- [ ] Reconcile Festech configuration drift without losing authored changes; resolve remaining active coverage gaps with the owning projects.
+- [ ] Verify cloud inventory refresh and remaining mesh peers; reconcile the core bundle and every registered consumer before declaring fleet completion.

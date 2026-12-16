@@ -7,17 +7,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { hostRoot, nativeHostRoot } from '../core/host.mjs';
 import { registryFixture } from './registry-fixture.mjs';
+import { ownerFixture as fixtureSource, writeOwnerFixture } from './dependency-owner-fixture.mjs';
 
 const HOST = hostRoot();
 const CHECK = fileURLToPath(new URL('../core/check.mjs', import.meta.url));
-const ownerSource = pathToFileURL(path.join(HOST, 'src/core/ensure-dependencies.mjs')).href;
-
-// Exercise the actual owner's dependency graph rather than copying one module
-// whose transitive imports cannot resolve from a synthetic host directory.
-function ownerFixture({ runningPackage } = {}) {
-  if (!runningPackage) return `export { ensureDependencies } from ${JSON.stringify(ownerSource)};\n`;
-  return `import { ensureDependencies as ensure } from ${JSON.stringify(ownerSource)};\nexport const ensureDependencies = (root, options) => ensure(root, { ...options, packageRoot: ${JSON.stringify(fs.realpathSync(runningPackage))} });\n`;
-}
+const ownerFixture = options => fixtureSource(HOST, options);
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cq-dependency-owner-'));
@@ -25,7 +19,7 @@ function fixture(t) {
   const repo = path.join(root, 'repo');
   const state = path.join(repo, '.agent/skills/code-quality');
   fs.mkdirSync(state, { recursive: true });
-  const env = { ...process.env, HOME: root, TR_PACKAGE_ROOT: HOST, TR_CODE_QUALITY_STATE: state,
+  const env = { ...process.env, HOME: root, TR_PACKAGE_ROOT: writeOwnerFixture(root, HOST), TR_CODE_QUALITY_STATE: state,
     npm_config_cache: path.join(root, 'cache'), npm_config_offline: 'true', npm_config_audit: 'false', npm_config_fund: 'false' };
   const write = (file, data) => {
     fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
