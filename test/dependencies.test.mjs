@@ -3,13 +3,21 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { hostRoot, nativeHostRoot } from '../core/host.mjs';
+import { registryFixture } from './registry-fixture.mjs';
 
 const HOST = hostRoot();
 const CHECK = fileURLToPath(new URL('../core/check.mjs', import.meta.url));
-const ownerSource = path.join(HOST, 'src/core/ensure-dependencies.mjs');
+const ownerSource = pathToFileURL(path.join(HOST, 'src/core/ensure-dependencies.mjs')).href;
+
+// Exercise the actual owner's dependency graph rather than copying one module
+// whose transitive imports cannot resolve from a synthetic host directory.
+function ownerFixture({ runningPackage } = {}) {
+  if (!runningPackage) return `export { ensureDependencies } from ${JSON.stringify(ownerSource)};\n`;
+  return `import { ensureDependencies as ensure } from ${JSON.stringify(ownerSource)};\nexport const ensureDependencies = (root, options) => ensure(root, { ...options, packageRoot: ${JSON.stringify(fs.realpathSync(runningPackage))} });\n`;
+}
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cq-dependency-owner-'));
@@ -18,7 +26,7 @@ function fixture(t) {
   const state = path.join(repo, '.agent/skills/code-quality');
   fs.mkdirSync(state, { recursive: true });
   const env = { ...process.env, HOME: root, TR_PACKAGE_ROOT: HOST, TR_CODE_QUALITY_STATE: state,
-    npm_config_cache: path.join(root, 'cache'), npm_config_audit: 'false', npm_config_fund: 'false' };
+    npm_config_cache: path.join(root, 'cache'), npm_config_offline: 'true', npm_config_audit: 'false', npm_config_fund: 'false' };
   const write = (file, data) => {
     fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
     fs.writeFileSync(path.join(repo, file), typeof data === 'string' ? data : JSON.stringify(data));
@@ -39,13 +47,7 @@ function fixture(t) {
     const report = JSON.parse(fs.readFileSync(path.join(state, 'reports/latest.json'), 'utf8'));
     return { ...result, report };
   };
-  const packageFixture = () => {
-    write('dep/package.json', { name: 'readiness-dep', version: '1.0.0', main: 'index.cjs' });
-    write('dep/index.cjs', 'module.exports = 42;\n');
-    npm(['pack', '--pack-destination', repo], path.join(repo, 'dep'));
-    write('package.json', { name: 'fixture', version: '1.0.0', devDependencies: { 'readiness-dep': 'file:./readiness-dep-1.0.0.tgz' } });
-    npm(['install', '--package-lock-only', '--include=dev']);
-  };
+  const packageFixture = () => registryFixture(repo, env);
   return { root, repo, state, env, write, npm, run, packageFixture };
 }
 
@@ -93,7 +95,7 @@ for (const drift of ['version mismatch', 'missing package']) {
 test('the running host tree and authored files survive failed readiness; no gate runs', t => {
   const f = fixture(t);
   f.write('package.json', { name: 'total-recall-brain', version: '1.0.0' });
-  f.write('src/core/ensure-dependencies.mjs', fs.readFileSync(ownerSource, 'utf8'));
+  f.write('src/core/ensure-dependencies.mjs', ownerFixture({ runningPackage: f.repo }));
   f.write('package-lock.json', { lockfileVersion: 3, packages: { '': {}, 'node_modules/protected': { version: '2.0.0' } } });
   f.write('node_modules/protected/package.json', { name: 'protected', version: '1.0.0' });
   f.write('node_modules/keep.txt', 'running host code');
@@ -134,7 +136,7 @@ test('a native CLI host is carried into the checker child after its argv changes
   fs.mkdirSync(path.join(host, 'bin'), { recursive: true });
   fs.mkdirSync(path.join(host, 'src/core'), { recursive: true });
   fs.writeFileSync(path.join(host, 'package.json'), '{"name":"total-recall-brain"}');
-  fs.copyFileSync(ownerSource, path.join(host, 'src/core/ensure-dependencies.mjs'));
+  fs.writeFileSync(path.join(host, 'src/core/ensure-dependencies.mjs'), ownerFixture());
   const runner = new URL('../commands/run-core.mjs', import.meta.url).href;
   const entry = path.join(host, 'bin/total-recall.mjs');
   fs.writeFileSync(entry, `import { runCore } from ${JSON.stringify(runner)}; process.exitCode = runCore('check.mjs', []).exitCode;`);

@@ -6,13 +6,14 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { detect } from '../core/detect.mjs';
+import { registryFixture } from './registry-fixture.mjs';
 
 const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'core');
 let root;
 let home;
 let repo;
 let skillDir;
-const fixtureEnv = () => ({ ...process.env, HOME: home, TR_CODE_QUALITY_STATE: '', TR_CODE_QUALITY_NODE: '' });
+const fixtureEnv = () => ({ ...process.env, HOME: home, TR_CODE_QUALITY_STATE: '', TR_CODE_QUALITY_NODE: '', npm_config_cache: path.join(root, 'npm-cache'), npm_config_offline: 'true', npm_config_audit: 'false', npm_config_fund: 'false' });
 
 function makeRepo({ git = true } = {}) {
   repo = path.join(root, 'repo');
@@ -132,12 +133,7 @@ test('the sanctioned host applies to full and targeted full gates before any com
 
 test('restores locked dependencies a disk cleanup removed, before any gate runs', () => {
   makeRepo();
-  fs.mkdirSync(path.join(repo, 'dep'));
-  fs.writeFileSync(path.join(repo, 'dep', 'package.json'), JSON.stringify({ name: 'dep', version: '1.0.0' }));
-  fs.writeFileSync(path.join(repo, 'dep', 'index.js'), 'module.exports = 42;\n');
-  fs.writeFileSync(path.join(repo, 'package.json'), JSON.stringify({ name: 'fixture', version: '1.0.0', dependencies: { dep: 'file:./dep' } }));
-  const lock = spawnSync('npm', ['install', '--package-lock-only', '--no-audit', '--no-fund'], { cwd: repo, encoding: 'utf8', env: { ...process.env, HOME: home } });
-  assert.equal(lock.status, 0, lock.stderr);
+  registryFixture(repo, fixtureEnv(), 'dep');
   writeConfig({ checks: [{ id: 'needs-dep', tier: 'fast', cmd: [process.execPath, '-e', "require('dep') === 42 || process.exit(1)"] }] });
 
   const first = runCheck();

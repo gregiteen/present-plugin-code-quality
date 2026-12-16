@@ -23,14 +23,19 @@ By default the runner acquires `~/.agent/skills/code-quality/.global-check.lock`
 
 ## Monitoring command gates
 
-The runner checks timeout, stdout and stderr activity, and sustained host load while each command gate runs. It samples one-minute load average divided by the logical CPU count. An output chunk restarts the stall clock, and a sample at or below the load threshold resets the overload window. These settings come from the repository config. [Gate runner](../../core/check.mjs) · [Config schema](../../core/config.schema.json)
+The runner checks timeout, stdout and stderr activity, and sustained host load while each command gate runs. An output chunk restarts the stall clock, and a sample at or below the load threshold resets the overload window. These settings come from the repository config. [Gate runner](../../core/check.mjs) · [Config schema](../../core/config.schema.json)
+
+The overload limit is judged on **foreign load**, not raw host load. `os.loadavg()` is host-wide and unattributed, so comparing it directly with a threshold blames a gate for the load its own children create — which is exactly what a full test suite does, so the monitor used to stop the very gate it was measuring and report a working suite as a repository failure. Each gate is spawned detached, so it leads its own process group; the runner counts the processes in that group whose state is runnable or uninterruptible and subtracts them from the load average. What remains is the load belonging to anything else on the host. [Load attribution](../../core/load.mjs)
 
 | Setting | Default | Scope |
 | --- | --- | --- |
 | `timeoutSeconds` | `900` | Per-check value overrides the repository value. |
 | `stallSeconds` | `300` | Per-check value overrides the repository value. |
-| `monitor.maxLoadPerCore` | `2` | A sample above this value starts or continues the overload window. |
+| `monitor.maxLoadPerCore` | `2` | A sample of foreign load above this value starts or continues the overload window. |
 | `monitor.overloadSeconds` | `120` | Sustained overload triggers the stop. A value of `0` triggers on the first above-threshold sample. |
 | `monitor.sampleSeconds` | `10` | Host-load sampling interval. |
+| `monitor.maxHostLoadPerCore` | `max(8, maxLoadPerCore × 4)` | Host-survival ceiling on total load per core, ignoring attribution. Must be at least `maxLoadPerCore`. |
 
-After locking, the runner attempts to register its PID with Metaharness through `registerExternalLoad` and releases the reservation when it finishes. If registration fails, the runner warns and continues. A timeout, stall, or overload signals the active child and yields run exit `2`. The runner records the global `monitor` settings and per-command `stalled`, `overloaded`, and `peakLoadPerCore` fields in `latest.json`. `report --runs` exposes `stoppedGates` with reason `stalled` or `overloaded`. [Gate runner](../../core/check.mjs) · [Reporting](../workflows/reporting.md)
+Attribution never disables the guard. A gate that prints nothing for the stall window is still stopped as stalled, and a gate still stops when foreign load is above the limit. The ceiling exists for the remaining case — a gate whose own tree is genuinely taking the host down — and it is deliberately far above the contention limit so it cannot fire on a suite that is merely working hard. If `ps` cannot be read, the gate's own contribution counts as zero and the monitor is as strict as it was before attribution existed. [Load attribution](../../core/load.mjs)
+
+After locking, the runner attempts to register its PID with Metaharness through `registerExternalLoad` and releases the reservation when it finishes. If registration fails, the runner warns and continues. A timeout, stall, or overload signals the active child and yields run exit `2`. The runner records the global `monitor` settings and per-command `stalled`, `overloaded`, `overloadCause`, `peakLoadPerCore`, and `peakForeignLoadPerCore` fields in `latest.json`. `report --runs` exposes `stoppedGates` with reason `stalled` or `overloaded`. [Gate runner](../../core/check.mjs) · [Reporting](../workflows/reporting.md)

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
-import snapshot, { buildSnapshot, isDenied, manifestOf, resolveTarget, PLUGINS_REL } from '../commands/snapshot.mjs';
+import snapshot, { buildSnapshot, isDenied, listPackageFiles, manifestOf, resolveTarget, PLUGINS_REL } from '../commands/snapshot.mjs';
 
 function repo(t, files, ignore = '') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cq-snap-'));
@@ -57,6 +57,17 @@ test('follows linked plugin repositories through their own git file lists', (t) 
   assert.ok(rels.includes('.agent/skills/total-recall/plugins/demo/src/p.mjs'));
   assert.ok(!rels.some((r) => r.includes('node_modules') || r.endsWith('/.env')));
   assert.match(warnings.join('\n'), /broken: link target is missing/);
+});
+
+test('accepts both npm inventory formats and rejects incomplete inventories', (t) => {
+  const { dir } = repo(t, { 'package.json': '{"name":"p","version":"1.0.0"}', 'bin/entry.mjs': 'x' });
+  const inventory = { name: 'p', files: [{ path: 'bin/entry.mjs' }] };
+  const read = (response) => listPackageFiles(dir, () => ({ status: 0, stdout: `npm notice fixture\n${JSON.stringify(response)}` }));
+  for (const response of [[inventory], { p: inventory }]) {
+    assert.deepEqual(read(response), [path.join('bin', 'entry.mjs')]);
+  }
+  assert.throws(() => read({ p: { name: 'p' } }), /one valid package inventory/);
+  assert.throws(() => read([inventory, inventory]), /one valid package inventory/);
 });
 
 test('refuses the whole snapshot when a secret-looking file is tracked anyway', (t) => {
