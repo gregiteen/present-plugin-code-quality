@@ -13,7 +13,7 @@ test('explicit backend requires approved node, pinned image and source scope',()
 test('isolated command enforces limits, atomic slot claims, source hashes and cleanup',()=>{
   const args={name:'cq-00000000-0000-4000-8000-000000000001',digest,image:'sha256:'+digest,tier:'full',node:'test-cloud',configDigest:digest};
   const command=remoteCommand(args);
-  for(const value of ['flock -n 9','--network none','--memory 768m','--pids-limit 128','--read-only','--cap-drop ALL','--user 1000:1000','--pull never','trap cleanup EXIT','sha256sum -c --quiet source.sha256']) assert.ok(command.includes(value),value);
+  for(const value of ['flock -n 9','--network none','--memory 768m','--pids-limit 128','--read-only','--cap-drop ALL','--user 1000:1000','--pull never','trap cleanup EXIT','sha256sum -c --quiet source.sha256','export TR_CODE_QUALITY_EXECUTION=cloudroom']) assert.ok(command.includes(value),value);
   assert.ok(!command.includes('/var/run/docker.sock'));
   assert.throws(()=>remoteCommand({...args,name:'../escape'}),/Invalid/);
 });

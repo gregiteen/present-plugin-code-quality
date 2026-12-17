@@ -168,6 +168,7 @@ export function remoteCommand({name,digest,image,tier,node,configDigest,dependen
       'ln -s /opt/tr/bin/total-recall.mjs /work/bin/total-recall',
       'export PATH=/work/bin:/opt/tr/node_modules/.bin:$PATH HOME=/work/home TR_PACKAGE_ROOT=/opt/tr',
       'export TR_CODE_QUALITY_STATE=/work/source/'+path.posix.dirname(configRel),
+      'export TR_CODE_QUALITY_EXECUTION=cloudroom',
       "start=\"$(node -p 'Date.now()')\"",
       'set +e',
       'node /opt/tr/scaffold/.agent/skills/total-recall/plugins/code-quality/core/check.mjs --tier '+tier+' --repo /work/source >&2',

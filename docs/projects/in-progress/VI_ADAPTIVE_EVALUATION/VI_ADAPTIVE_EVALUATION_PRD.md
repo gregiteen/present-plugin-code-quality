@@ -7,6 +7,10 @@ timestamp: 2026-12-12T02:07:00Z
 
 # VI_ADAPTIVE_EVALUATION — PRD
 
+## CQ-ISOLATED-ADMISSION-01
+
+Cloudroom workers must not load or depend on MetaHarness. Local runners may register advisory external load only when the plugin is active. Keep all gate locks, admission limits, monitoring and release evidence unchanged.
+
 ## CQ-RELEASE-EVIDENCE-01
 
 Provide an explicit read-only verifier for a named repository-owned Cloudroom receipt. Reject dirty or different revisions, tree/config/lock mismatch, partial scope, wrong sanctioned node/policy, invalid worker verdict or missing evidence. Return no private raw diagnostics.

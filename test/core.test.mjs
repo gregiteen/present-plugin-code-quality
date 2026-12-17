@@ -15,7 +15,7 @@ let root;
 let home;
 let repo;
 let skillDir;
-const fixtureEnv = () => ({ ...process.env, HOME: home, TR_CODE_QUALITY_STATE: '', TR_CODE_QUALITY_NODE: '', npm_config_cache: path.join(root, 'npm-cache'), npm_config_offline: 'true', npm_config_audit: 'false', npm_config_fund: 'false' });
+const fixtureEnv = () => ({ ...process.env, HOME: home, TR_CODE_QUALITY_STATE: '', TR_CODE_QUALITY_NODE: '', TR_CODE_QUALITY_EXECUTION: '', npm_config_cache: path.join(root, 'npm-cache'), npm_config_offline: 'true', npm_config_audit: 'false', npm_config_fund: 'false' });
 
 function makeRepo({ git = true } = {}) {
   repo = path.join(root, 'repo');
@@ -508,4 +508,36 @@ test('a host-survival ceiling below the contention limit is refused, not silentl
 
   writeConfig({ monitor: { maxLoadPerCore: 2, maxHostLoadPerCore: -1 }, checks: [{ id: 'probe', cmd: [process.execPath, '-e', '0'] }] });
   assert.match(runCheck().stderr, /monitor\.maxHostLoadPerCore must be a number of at least 0/);
+});
+
+test('isolated worker never imports optional scheduler; local load registration requires activation', () => {
+  makeRepo();
+  writeConfig({ installDependencies: false, checks: [
+    { id: 'probe', cmd: [process.execPath, '--check', 'app.mjs'] }
+  ] });
+  const fixture = writeOwnerFixture(root, hostRoot());
+  const marker = path.join(root, 'capacity-calls.jsonl');
+  fs.writeFileSync(path.join(fixture, 'src/core/plugin-runtime.mjs'), `
+    import fs from 'node:fs';
+    const log = row => fs.appendFileSync(${JSON.stringify(marker)}, JSON.stringify(row)+'\\n');
+    log({imported:true});
+    export async function loadPluginModule(id,name,options) {
+      log({id,name,activeRequired:options.activeRequired});
+      if (process.env.FIXTURE_CAPACITY_ACTIVE !== 'yes') throw new Error('Plugin meta-harness is inactive');
+      return {registerExternalLoad:async()=>{log({registered:true});return {release:async()=>log({released:true})}}};
+    }
+  `);
+  const env = { TR_PACKAGE_ROOT: fixture, FIXTURE_CAPACITY_ACTIVE: 'yes' };
+  const isolated = runCheckEnv({...env,TR_CODE_QUALITY_EXECUTION:'cloudroom'});
+  assert.equal(isolated.status,0,isolated.stderr);
+  assert.deepEqual(isolated.report.ranChecks,['probe']);
+  assert.equal(fs.existsSync(marker),false);
+  const inactive = runCheckEnv({...env,FIXTURE_CAPACITY_ACTIVE:'no'});
+  assert.equal(inactive.status,0,inactive.stderr);
+  assert.doesNotMatch(inactive.stderr,/Metaharness admission/);
+  const active = runCheckEnv(env);
+  assert.equal(active.status,0,active.stderr);
+  const calls=fs.readFileSync(marker,'utf8').trim().split('\n').map(JSON.parse);
+  assert.deepEqual(calls,[{imported:true},{id:'meta-harness',name:'capacity',activeRequired:true},
+    {imported:true},{id:'meta-harness',name:'capacity',activeRequired:true},{registered:true},{released:true}]);
 });

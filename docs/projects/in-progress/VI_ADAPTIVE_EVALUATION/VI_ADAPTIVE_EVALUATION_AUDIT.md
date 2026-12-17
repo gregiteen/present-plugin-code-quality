@@ -7,6 +7,10 @@ timestamp: 2026-12-12T02:07:00Z
 
 # VI_ADAPTIVE_EVALUATION — Audit
 
+## CQ-ISOLATED-ADMISSION-01
+
+The 0.4.11 Cloudroom full gate passed but emitted a MetaHarness admission import failure. The worker already holds independent host admission slots and Docker resource limits; the local runner loads MetaHarness capacity without requiring active status.
+
 ## CQ-RELEASE-EVIDENCE-01
 
 Cloudroom stores separate cq-UUID receipts; existing report readers consume local latest.json and gate-runs.jsonl. Release consumers lack a source-bound read contract.

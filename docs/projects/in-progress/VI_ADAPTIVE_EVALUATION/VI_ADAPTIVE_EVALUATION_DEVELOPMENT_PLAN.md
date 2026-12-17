@@ -7,6 +7,10 @@ timestamp: 2026-12-12T02:07:00Z
 
 # VI_ADAPTIVE_EVALUATION — Development Plan
 
+## CQ-ISOLATED-ADMISSION-01
+
+Test isolated launcher marker, no optional capacity import for isolated runs, and active-only local registration. Synchronize the reviewed owner release into the bundled Core runner after Core dependency maintenance passes; verify the real isolated worker before declaring the warning resolved in production.
+
 ## CQ-RELEASE-EVIDENCE-01
 
 Implement report --release-receipt ID --json, regression-test valid and negative fixtures, then wire Git, Project Manager and Plugin Manager through this owner contract. Keep signed SSSS event-chain persistence and deployed consumer acceptance separate.

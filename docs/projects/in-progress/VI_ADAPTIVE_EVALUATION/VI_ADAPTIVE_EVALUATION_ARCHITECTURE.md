@@ -7,6 +7,10 @@ timestamp: 2026-12-12T02:07:00Z
 
 # VI_ADAPTIVE_EVALUATION — Architecture
 
+## CQ-ISOLATED-ADMISSION-01
+
+The Cloudroom launcher marks its isolated runner process explicitly. That marker skips only optional MetaHarness load accounting, not gate admission or verdict checks. Local optional capacity imports require activeRequired:true.
+
 ## CQ-RELEASE-EVIDENCE-01
 
 Use the existing committed-source inspection, dependency input checks and worker verifier. Resolve receipt only within the checkout's private reports directory. Return a redacted binding with receipt SHA256; never synthesize local latest.json. The successful run path writes the binding to a separate owner-native SSSS PluginStateStore ledger using the run ID as idempotency key. Report consumers require exact readback; legacy raw JSON is insufficient and no automatic backfill is allowed. Local evidence integrity is not a cryptographic remote attestation.
