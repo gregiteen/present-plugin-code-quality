@@ -80,6 +80,37 @@ export function savedCloudroomArgs(args, { readConfig = root => {
   return resolved;
 }
 
+/** Admission waits inside the existing isolated backend, not the local checker.
+ * Release partial claims before waiting; preserve resource bounds and cleanup.
+ * The wait fits the existing Mesh transport budget alongside the worker run.
+ */
+export function cloudroomAdmission(exclusive=false){
+  return [
+    'admitted=0',
+    'admission_deadline=$((SECONDS + 45))',
+    'while :; do',
+    ...(exclusive?[
+      '  exec 8>"$HOME/.cache/code-quality-cloudroom/slot-1.lock"',
+      '  exec 9>"$HOME/.cache/code-quality-cloudroom/slot-2.lock"',
+      '  if flock -n 8; then',
+      '    if flock -n 9; then admitted=1; break; fi',
+      '    flock -u 8',
+      '  fi',
+      '  exec 8>&- 9>&-'
+    ]:[
+      '  for slot in 1 2; do',
+      '    exec 9>"$HOME/.cache/code-quality-cloudroom/slot-$slot.lock"',
+      '    if flock -n 9; then admitted=1; break; fi',
+      '    exec 9>&-',
+      '  done',
+      '  if [ "$admitted" = 1 ]; then break; fi'
+    ]),
+    '  if [ "$SECONDS" -ge "$admission_deadline" ]; then break; fi',
+    '  sleep 1',
+    'done',
+    'if [ "$admitted" != 1 ]; then echo "Cloudroom capacity unavailable after admission wait" >&2; exit 3; fi'
+  ];
+}
 /** The operator's Mesh host owns Docker, not the Cloudroom agent account. No host brain or Docker socket is mounted. */
 export function remoteCommand({name,digest,image,tier,node,configDigest,dependencyInputs=null,commit=null}) {
   if(!namePattern.test(name)||!digestPattern.test(digest)||!digestPattern.test(configDigest)||
@@ -103,18 +134,7 @@ export function remoteCommand({name,digest,image,tier,node,configDigest,dependen
     '(cd "$src" && sha256sum -c --quiet source.sha256)',
     'test "$(sha256sum "$src/'+configRel+'" | cut -d" " -f1)" = '+q(configDigest),
     'mkdir -p "$HOME/.cache/code-quality-cloudroom"',
-    ...(dependencyInputs ? [
-      'exec 8>"$HOME/.cache/code-quality-cloudroom/slot-1.lock"',
-      'exec 9>"$HOME/.cache/code-quality-cloudroom/slot-2.lock"',
-      'flock -n 8 && flock -n 9 || { echo "Prepared worker capacity occupied" >&2; exit 3; }',
-    ] : [
-      'admitted=0',
-      'for slot in 1 2; do',
-      '  exec 9>"$HOME/.cache/code-quality-cloudroom/slot-$slot.lock"',
-      '  if flock -n 9; then admitted=1; break; fi',
-      'done',
-      'if [ "$admitted" != 1 ]; then echo "Cloudroom worker capacity occupied" >&2; exit 3; fi',
-    ]),
+    ...cloudroomAdmission(Boolean(dependencyInputs)),
     'test "$(awk \'/MemAvailable:/ {print $2}\' /proc/meminfo)" -ge '+(dependencyInputs?'3145728':'1572864')+' || { echo "Cloudroom memory reserve unavailable" >&2; exit 3; }',
     'test "$(df -Pk "$HOME" | awk \'NR==2 {print $4}\')" -ge 4194304 || { echo "Cloudroom disk reserve unavailable" >&2; exit 3; }',
     'runtime="$(dirname "$(dirname "$(readlink -f "$(command -v total-recall)")")")"',
@@ -252,9 +272,9 @@ export async function runCloudroom(args,{verifyNode=verifyCloudroomNode,transfer
   const commit=revision?{revision:source.revision,tree:source.tree}:null;
   if(commit&&(source.committed!==true||source.revision!==revision||source.tree!==preview.tree||
       source.configDigest!==configDigest||source.excludedScope!==0))throw new Error('Committed snapshot identity not verified');
-  const response=await mesh(['mesh','exec',options.node,'--timeout','550','--json',remoteCommand({
+  const response=await mesh(['mesh','exec',options.node,'--timeout','590','--json',remoteCommand({
     name,digest:source.manifestSha256,image:options.image,tier:options.tier,node:options.node,configDigest,dependencyInputs,commit
-  })],{timeout:570000});
+  })],{timeout:610000});
   const outer=response.data;
   let receipt=null;
   try{receipt=JSON.parse(outer?.stdout||'');}catch{}

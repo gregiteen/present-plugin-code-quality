@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import snapshot from './snapshot.mjs';
-import { verifyCloudroomNode } from './cloudroom-run.mjs';
+import { verifyCloudroomNode, cloudroomAdmission } from './cloudroom-run.mjs';
 import { trJson } from '../core/fleet-io.mjs';
 
 const hash = data => createHash('sha256').update(data).digest('hex');
@@ -56,9 +56,7 @@ export function prepCommand({name,baseImage,snapshotDigest,packageDigest,lockDig
     'test "$(sha256sum "$src/source.sha256" | cut -d" " -f1)" = '+q(snapshotDigest),
     '(cd "$src" && sha256sum -c --quiet source.sha256)',
     'mkdir -p "$HOME/.cache/code-quality-cloudroom"',
-    'exec 8>"$HOME/.cache/code-quality-cloudroom/slot-1.lock"',
-    'exec 9>"$HOME/.cache/code-quality-cloudroom/slot-2.lock"',
-    'flock -n 8 && flock -n 9 || { echo "Cloudroom preparation capacity occupied" >&2; exit 3; }',
+    ...cloudroomAdmission(true),
     'test "$(awk \'/MemAvailable:/ {print $2}\' /proc/meminfo)" -ge 2621440',
     'test "$(df -Pk "$HOME" | awk \'NR==2 {print $4}\')" -ge 8388608',
     'docker image inspect '+q(baseImage)+' >/dev/null',

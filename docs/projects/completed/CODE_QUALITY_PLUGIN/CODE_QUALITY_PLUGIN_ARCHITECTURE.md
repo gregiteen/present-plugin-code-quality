@@ -52,3 +52,7 @@ Coordination: Total Recall's `PLUGIN_IMPLEMENTATION_CORRECTIONS` tracker owns th
 Required UI data flow: host plugin registry → plugin-owned authenticated UI → capability handler → validated SSSS operation or actual runtime/provider → result with provenance → UI. Secrets resolve server-side; the browser receives no credential values. Generic host adapters render declared UI rather than hardcoded capability-specific React demonstrations. Test fixtures must never be imported by shipped runtime modules.
 
 Historical v0.2.0 runner scope remains in completed/; these UI and documentation corrections are open follow-up work, not a retroactive claim that the runner is fake. The prior Mac mini run of the installed Total Recall copy passed 9 core tests; it does not certify this external HEAD, SSSS conformance, or unfinished UI. The schema lives at `skills/code-quality/core/config.schema.json`; CLI `check` validates config, while `code-quality-check` runs gates.
+
+
+## Cloudroom contention follow-up — 2026-12-17
+cloudroomAdmission in commands/cloudroom-run.mjs is shared by execution and dependency preparation, retries per-worker slot claims, releases partial exclusive claims before waiting, and retains source hash checks, isolation, cleanup and resource reserves. Mesh timeout extends to 590s to account for 45s admission wait; no change to production deployments or local gate safety.

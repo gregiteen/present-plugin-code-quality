@@ -42,3 +42,7 @@ Coordination: Total Recall's `PLUGIN_IMPLEMENTATION_CORRECTIONS` tracker owns th
 Users must be able to perform the capability through an installed plugin surface, with real loading, empty, permission, error and recovery states. Durable configuration and records use plugin-owned SSSS primitives through the host operation contract. Reports are projections and must show provenance. A catalog entry, export bundle or passing mocked contract test alone does not establish readiness.
 
 Historical v0.2.0 runner scope remains in completed/; these UI and documentation corrections are open follow-up work, not a retroactive claim that the runner is fake. The prior Mac mini run of the installed Total Recall copy passed 9 core tests; it does not certify this external HEAD, SSSS conformance, or unfinished UI. The schema lives at `skills/code-quality/core/config.schema.json`; CLI `check` validates config, while `code-quality-check` runs gates.
+
+
+## Cloudroom contention follow-up — 2026-12-17
+Use Cloudroom as the normal gate backend for repositories with verified source/image policy. Local machine-wide contention must not stop independent isolated repository testing. Transient worker capacity contention should wait within supported transport budget; genuine memory/disk/admission or transport failure must remain explicit, not become a false passing test.

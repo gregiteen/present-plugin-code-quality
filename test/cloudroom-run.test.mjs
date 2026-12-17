@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCloudroomRun, savedCloudroomArgs, remoteCommand, verifyWorker } from '../commands/cloudroom-run.mjs';
+import { parseCloudroomRun, savedCloudroomArgs, remoteCommand, verifyWorker, cloudroomAdmission } from '../commands/cloudroom-run.mjs';
 const digest='a'.repeat(64);
 const base=['--backend','cloudroom','--node','test-cloud','--image','sha256:'+digest,'--include-path','src'];
 test('explicit backend requires approved node, pinned image and source scope',()=>{
@@ -40,3 +40,16 @@ test('normal gate command uses saved reviewed policy, or fails closed',()=>{
   assert.throws(()=>resolve([],{cloudroom:{...policy,image:'latest'}}),/requires/);
   assert.throws(()=>resolve([],{cloudroom:{...policy,includePaths:[]}}),/refusing local fallback/);
 });
+
+ test('transient Cloudroom contention waits and releases partial exclusive claims',()=>{
+ const shared=cloudroomAdmission(false).join('\n'),exclusive=cloudroomAdmission(true).join('\n');
+ for(const script of [shared,exclusive]){
+  assert.match(script,/while :; do/);
+  assert.match(script,/sleep 1/);
+  assert.match(script,/admission_deadline/);
+  assert.match(script,/capacity unavailable after admission wait/);
+ }
+ assert.match(shared,/for slot in 1 2/);
+ assert.match(exclusive,/flock -u 8/);
+ assert.match(exclusive,/exec 8>&- 9>&-/);
+ });
