@@ -7,6 +7,13 @@ timestamp: 2026-12-12T02:07:00Z
 
 # VI_ADAPTIVE_EVALUATION — Architecture
 
+## Cross-owner AI control integration — 2026-12-17 (IC-v2)
+
+**Proposed interfaces:** IC-07/08. Shared research design: `tr-plugin-ai-safety:research/ai-control-integration-20261217.md` (SHA-256 `f4eb1188083a6fad1fa4992cba21f0324352a68176a0368a95728a4e4e49bf98`).
+
+Code Quality deterministic gates/snapshot/adaptive infrastructure incubation; Lab safety scoring, VI proof replay. Future adaptive plugin boundary remains explicit.
+
+
 > **Project Prefix**: VI_ADAPTIVE_EVALUATION
 > **Status**: In progress
 > **Priority**: P1
@@ -51,3 +58,29 @@ Read only the frozen formal v2 corpus/results and retained evidence; pin source 
 
 ## Release and consumer boundary (0.4.8)
 Plugin Manager resolves the shared linked checkout; the plugin owns runner, detection, reporting, machine-wide admission and receipts. Project brains retain independent gate configuration records. Version 0.4.8 synchronizes CLI help handling, package inventory validation and owner dependency contract tests. Deploy by verified fast-forward of existing linked checkouts, not copied runners. Legacy repository skill files must be migrated by reference and configuration audit, preserving project-specific gate utilities. Store publication and a local pass are not proof of mesh-wide deployment.
+
+## Managed creation provisioning receipt
+Keep gate configuration and reconciliation in Code Quality's existing ensureGates owner; provisionProject validates state and gate IDs and preserves explicit dry-run semantics. No independent gate engine.
+
+Keep one snapshot command and existing inventory contract. Distinguish versionless private workspace from publishable package; preserve root manifest bytes. Resolve frozen remote install command from manifest/lock, and bind manifest to actual staged bytes. Keep linked-repo source-relative deny checks. Tests use isolated fixtures and injected remote transport.
+
+Snapshot now deduplicates destination paths, checks linked plugin source-relative live state, rejects unsafe parent destination names, computes the manifest from staged bytes and compares against source before transport. Explicit omission flags preserve default deny behavior; gate configuration and curated scaffold seeds retained. Installer command derives from pinned matching manager. CLI help and owner skill updated. This is path-based selection, not a comprehensive content-secret scan or proof of remote isolation.
+
+Extend existing snapshot inventory with normalized exact path-or-descendant inclusion/exclusion filters before copy. Do not include app data merely because Git tracks it. Keep denied-file checks for selected paths, and omit live application state outside the explicit source scope. No global file mutations.
+
+Snapshot command now declares a bounded 1200000ms CLI allowance, bounded transport subprocess, fresh private source-only destination, and receiving SHA-256 check. Source-only avoids rsync --delete and preserves destination owner. Explicit scoped selection does not prove absence of secrets in file contents. Cloud install must use separately isolated pinned runtime, not the shared host.
+
+## Cloudroom test backend boundary
+Use the Cloudroom owner runtime module through Total Recall plugin resolution and Auth. Introduce a separate readiness/smoke command with two independently opened terminal receipts; require overlap, unique scratch directories, pass/fail controls and closure. A subsequent source-bound execution path must use verified scoped snapshots, separate resource-limited containers and existing Code Quality verdict/receipt contracts; no global-lock bypass on the shared agent host.
+
+
+### 2026-12-17 — Isolated concurrent repository gates
+The Code Quality run backend validates authenticated Cloudroom placement and uses the existing snapshot transfer over Mesh. Operator-owned Docker on the self-hosted Linux Core host provides two flock-admitted workers, private tmpfs, unprivileged identity, no network/capabilities/host brain/Docker socket, resource caps and cleanup. Existing bundled runner executes unchanged gates; separate source-bound receipts preserve full coverage and runtime digest without overwriting canonical release receipts.
+
+
+### 2026-12-17 — Persistent isolated execution policy and npm image preparation
+Repository config schema accepts an explicit cloudroom object with node, pinned image and reviewed include/exclude paths. The normal run CLI resolves it; explicit backend remains supported. Preparation transfers only the two npm inputs and runs a bounded nonroot network-enabled registry install without lifecycle scripts or host mounts. A separate offline gate worker validates image labels and both input hashes, copies the bounded dependency tree into private tmpfs, and uses the existing dependency owner's version check. Large prepared workers reserve both slots, 1536 MiB memory and 1024 MiB scratch; lightweight workers retain two-slot concurrency. No host lock bypass, secret forwarding or agent execution. Other package managers need their own qualification.
+
+
+### 2026-12-17 — Current dependency image and full-gate qualification repairs
+Preparation now tags its immutable image by package, lock and base digest; image metadata includes all three hashes. Gate worker scratch /tmp explicitly permits executable fixtures without setuid or device access. Private bounded raw report output is persisted with the corresponding per-run JSON; do not conflate it with canonical clean-revision evidence.

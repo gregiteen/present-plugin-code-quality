@@ -7,6 +7,13 @@ timestamp: 2026-12-12T02:07:00Z
 
 # VI_ADAPTIVE_EVALUATION — Development Plan
 
+## Cross-owner AI control integration — 2026-12-17 (IC-v2)
+
+**Proposed interfaces:** IC-07/08. Shared research design: `tr-plugin-ai-safety:research/ai-control-integration-20261217.md` (SHA-256 `f4eb1188083a6fad1fa4992cba21f0324352a68176a0368a95728a4e4e49bf98`).
+
+G0/G1 exact-source local harness, G2 faults, read-only Lab intake, G4 approved study. Preserve current transfer work; no new engine or job.
+
+
 > **Project Prefix**: VI_ADAPTIVE_EVALUATION
 > **Status**: In progress
 > **Priority**: P1
@@ -63,3 +70,34 @@ Before measuring, pin formal v2 corpus/results and replay sources. Compare label
 - [ ] Verify Portfolio Site full gates and integrate the scoped cleanup; migrate other legacy executables only after dependency/reference audit and owner documentation.
 - [ ] Reconcile Festech configuration drift without losing authored changes; resolve remaining active coverage gaps with the owning projects.
 - [ ] Verify cloud inventory refresh and remaining mesh peers; reconcile the core bundle and every registered consumer before declaring fleet completion.
+
+## Managed creation provisioning receipt
+Provisioning regression tests passed. Synchronize the versioned owner bundle and verify Core integration. Full owner and exact Core release gates remain required.
+
+Implement and test private pnpm workspace inventory and frozen install selection, invalid/public package rejection, linked path protection and staged manifest binding. Run focused snapshot tests and real FESTECH dry-run. Cloud test capacity and actual remote execution are separate acceptance; do not publish or deploy.
+
+Private source snapshot repair and real dry-run acceptance complete; full plugin gate and remote transfer/installation not verified. Next: verify exact source receipt and sanctioned cloud destination isolation, remote capacity and package-manager availability, then transfer source-only snapshot with omitted environment files and verify SHA-256 on receiving host before lifecycle-enabled tests. Resolve FESTECH Code Quality config drift without removing gates. Preserve local checkout/cache; do not deploy or start MetaHarness.
+
+Implement scope filtering with regression tests and repeat dry-run for a narrow FESTECH source inventory. Repair bounded transport deadline and independently verify received manifest before execution. Use isolated runtime with pinned pnpm; never install on shared root host. Preserve production workloads and avoid MetaHarness.
+
+Scoped transfer complete and checksum verified. Next provision a resource-limited isolated test environment with pinned pnpm and safe test fixtures; run lifecycle-enabled frozen install there and verify source receipt before REL-02 tests. Owner full gate remains outstanding; fast gate passed before scope/transport follow-up. No deploy or MetaHarness.
+
+## Cloudroom concurrency acceptance
+1. Add deterministic concurrent remote fixture and isolation-readiness probe; unit-test invalid/missing/serial receipts.
+2. Verify actual simultaneous remote terminal execution and cleanup; record live evidence and resource capacity.
+3. Integrate reviewed scoped source snapshot into a pinned isolated runtime; retain complete gate verdicts, immutable receipts, admission and failure handling. Verify two actual independent repo gate runs before enabling the fleet default. No release until verified.
+
+- [x] Implement and live-verify concurrent Cloudroom deterministic terminal controls, expected failure handling and cleanup (18/18 focused tests).
+- [ ] Provision verified isolated runtime on the approved Cloudroom execution node; bind source/configuration identity, dependency lock and resources, then run actual repository gates concurrently and integrate receipts. Current Docker/user namespace probes fail, podman/bwrap absent. Preserve the shared host lock and do not expose harness login state.
+
+
+### 2026-12-17 — Isolated concurrent repository gates
+Implemented and proved two concurrent full Cloudroom plugin gate runs. Next qualification: pinned dependency-prepared images for locked dependency projects, canonical clean-revision report binding, release packaging and fleet rollout; maintain explicit source-review boundary. No MetaHarness or local lock stealing.
+
+
+### 2026-12-17 — Persistent isolated execution policy and npm image preparation
+Saved policy and public npm dependency preparation implemented; 25 focused tests passed, owner plugin compliance and diff checks passed. Prepared image verified. Full owner gate currently requires failure diagnosis, clean revision/report binding and deployment qualification. Do not automatically enable on every project without reviewed source scope and a compatible image.
+
+
+### 2026-12-17 — Current dependency image and full-gate qualification repairs
+Repaired tagged image retention, scratch execution, current-lock binding, reviewed starter-vault fixture scope and missing UI chunks; verify full rerun before release. Resolve the lifecycle audit's existing .mjs Home false positive in its owner rather than creating a duplicate Home. Preserve user work and MetaHarness disabled.

@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { detect } from '../core/detect.mjs';
 import { ensureGates } from '../core/ensure.mjs';
+import { provisionProject } from '../core/provision.mjs';
 import { gateStatus } from '../core/coverage.mjs';
 import { registeredProjects } from '../core/fleet.mjs';
 
@@ -79,6 +80,40 @@ test('ensure never overwrites an existing gate list', async (t) => {
   assert.match(result.error, /config rebuild/);
   assert.deepEqual(configOf(skillDir).checks.map((c) => c.id), ['only-mine']);
   assert.equal(fs.readFileSync(recordOf(repo), 'utf8'), record);
+});
+
+test('provision receipts fail closed on drift without overwriting either gate layer', async (t) => {
+  const { repo, skillDir } = fixture(t, { scripts: { test: 'node --test' } });
+  const preview = await provisionProject({ projectRoot: repo, dryRun: true });
+  assert.equal(preview.ok, true);
+  assert.equal(preview.action, 'would-create');
+  assert.match(preview.summary, /would set up gates/);
+  assert.equal(fs.existsSync(recordOf(repo)), false);
+  const created = await provisionProject({ projectRoot: repo });
+  assert.equal(created.ok, true);
+  assert.equal(created.state, 'configured');
+  const config = configOf(skillDir);
+  config.checks = [{ id: 'owner-custom', tier: 'fast', cmd: ['true'], parser: 'generic' }];
+  const changed = JSON.stringify(config);
+  fs.writeFileSync(path.join(skillDir, 'config.json'), changed);
+  const record = fs.readFileSync(recordOf(repo), 'utf8');
+  for (const dryRun of [false, true]) {
+    const receipt = await provisionProject({ projectRoot: repo, dryRun });
+    assert.equal(receipt.ok, false);
+    assert.equal(receipt.state, 'drifted');
+    assert.match(receipt.summary, /config rebuild/);
+    assert.equal(fs.readFileSync(path.join(skillDir, 'config.json'), 'utf8'), changed);
+    assert.equal(fs.readFileSync(recordOf(repo), 'utf8'), record);
+  }
+});
+
+test('provision refuses empty or missing gate evidence', async (t) => {
+  const { repo, skillDir } = fixture(t);
+  fs.mkdirSync(skillDir, { recursive: true });
+  fs.writeFileSync(path.join(skillDir, 'config.json'), '{"version":3,"toolchain":"x","checks":[]}');
+  assert.equal((await provisionProject({ projectRoot: repo })).ok, false);
+  const bare = fixture(t, { brain: false });
+  assert.equal((await provisionProject({ projectRoot: bare.repo })).ok, false);
 });
 
 test('ensure imports an unrecorded list unchanged and rebuilds a missing projection', async (t) => {

@@ -7,6 +7,13 @@ timestamp: 2026-12-12T02:07:00Z
 
 # VI_ADAPTIVE_EVALUATION — PRD
 
+## Cross-owner AI control integration — 2026-12-17 (IC-v2)
+
+**Proposed interfaces:** IC-07/08. Shared research design: `tr-plugin-ai-safety:research/ai-control-integration-20261217.md` (SHA-256 `f4eb1188083a6fad1fa4992cba21f0324352a68176a0368a95728a4e4e49bf98`).
+
+Exact source/lock/artifact, nonempty required gates, isolated runner, reproducibility, reviewed holdouts and missing/failed/stale receipts. Reuse Lab benchmark semantics.
+
+
 > **Project Prefix**: VI_ADAPTIVE_EVALUATION
 > **Status**: In progress
 > **Priority**: P1
@@ -55,3 +62,29 @@ Measure false acceptance of invalid justification separately from incorrect outc
 
 ## Canonical quality ownership and release acceptance
 Maintain one Code Quality implementation per node, with repository-owned recorded gate configurations and project-specific checks. Remove obsolete local runner, reporter and detector implementations once live references are migrated; never overwrite or weaken authored checks. For every plugin change, require full quality verification, owner documentation, authorized Git push, Store publication and mesh propagation with independent consumer readback. Report unreachable consumers and unverified stages explicitly. Update the owning five-document Project Manager set for every code change.
+
+## Managed creation provisioning receipt
+A live provisioning receipt may report success only for a configured, nonempty gate list. Dry runs may report valid proposed operations, but must not claim installation. Drift and invalid state fail closed.
+
+Snapshot support: versionless private workspace roots use Git inventory without npm pack; publishable package inventory remains fail-closed. Remote install must use the declared supported manager and matching lock, not silently switch to npm. Refuse ambiguous managers, unsafe destination names and secrets in linked repositories. No cloud transfer until dry-run evidence.
+
+Implemented explicit --source-only and --omit-env, the latter requires the former. Only known live brain roots and environment files are omitted, with count and env-relative-path receipt; unrelated denied paths still fail. Private workspace root manifest remains unchanged; explicit declared manager selects matching lock even if another lock is retained. Package inventory remains required outside private versionless workspace exception.
+
+Add explicit source-root selection and exclusions, only in source-only mode. Reject absolute, traversal, duplicate/missing argument and unmatched inclusion roots. Report excluded counts and selected scopes. Preserve default refusal and manifest validation. Require reviewed source scopes before any real transfer for FESTECH.
+
+Source-only transfer requires explicit include roots, with optional exact descendant exclusions; receipts enumerate selection scope and omissions. Scoped installation requires manifest, selected lockfile and workspace config. Verify receiver checksums before any installer. No default broad source-only upload.
+
+## Cloudroom concurrent testing
+Code Quality owns gate selection and verdicts; Cloudroom provides deterministic terminal transport and isolated execution placement, not LLM prompts. Run independent fixtures concurrently and require actual exit, timing and cleanup evidence. Full remote execution requires exact source/config identity, independent workspace and resource isolation, approved pinned runtime and dependency lock, complete results and fail-closed aggregation. Preserve the existing sanctioned-host and lock rules; never mark probe results as repository gate passes. No MetaHarness or local daemon.
+
+
+### 2026-12-17 — Isolated concurrent repository gates
+Concurrent repository gates must execute actual configured checks with independent isolated workers, bounded admission and exact input/config binding. Explicit approved node, pinned local image and reviewed source scope are required. Busy slots, resource exhaustion, unsupported dependencies and incomplete evidence fail closed. Preserve local lock for shared-host execution.
+
+
+### 2026-12-17 — Persistent isolated execution policy and npm image preparation
+The ordinary run verb must select saved repository Cloudroom policy, refuse invalid policy without fallback, and preserve configured gate list. Standalone public npm dependency preparation accepts a pinned base and exact manifest/lock, refuses nonpublic, linked or unverified packages, disables lifecycle scripts, and returns a pinned prepared image. The actual gate container must verify both input hashes, have no network access, and refuse omitted lockfiles. Larger dependency workloads reserve capacity explicitly; unsupported lock formats are not qualified.
+
+
+### 2026-12-17 — Current dependency image and full-gate qualification repairs
+Prepared images retain a deterministic owner tag but execution remains pinned to immutable image ID and exact package/lockfile digest. Dependency drift fails closed with actionable diagnostics. Temporary test fixture executables are allowed only within the unprivileged network-isolated container. Each declared CLI operation needs its real SSSS UI chunk.

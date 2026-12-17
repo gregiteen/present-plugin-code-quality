@@ -7,6 +7,13 @@ timestamp: 2026-12-12T02:07:00Z
 
 # VI_ADAPTIVE_EVALUATION — Audit
 
+## Cross-owner AI control integration — 2026-12-17 (IC-v2)
+
+**Proposed interfaces:** IC-07/08. Shared research design: `tr-plugin-ai-safety:research/ai-control-integration-20261217.md` (SHA-256 `f4eb1188083a6fad1fa4992cba21f0324352a68176a0368a95728a4e4e49bf98`).
+
+Active adaptive evaluation incubation distinct from historical Code Quality project; transfer integrity does not prove benchmark validity.
+
+
 > **Project Prefix**: VI_ADAPTIVE_EVALUATION
 > **Status**: In progress
 > **Priority**: P1
@@ -58,3 +65,32 @@ Code Quality check.mjs uses shared fail-closed locks; report-data.mjs distinguis
 
 ## Code Quality 0.4.8 release and consumer audit (2026-12-16 UTC)
 The owner release fixes CLI help without a brain, npm snapshot inventory parsing and dependency-test fixtures, and aligns SSSS 0.17.0 / Total Recall 3.52.27. Full gates passed with external scratch (receipt ae790e2e-4e81-45e1-9200-cda51cc3f97f); the internal volume failed five restoration fixtures because of disk protection. No protection was disabled. GitHub main and tag v0.4.8 resolve to 039cbf0; Plugin Store publish/share and linked cloud fast-forward passed. Cloud inventory refresh timed out; three peers were offline. Twelve local consumers resolve the shared plugin, but repository-local skill executables still require reference-aware cleanup. PAT, CarbonX DNA, Documenso and Hedgehog gate configurations were repaired and read back; Portfolio Site removed 934 duplicate runner lines and retained five valid gates. Fleet completion is not established.
+
+## Managed creation provisioning receipt
+Provision hook previously classified drifted gate configuration as successful. Repaired owner core/provision.mjs to require nonempty gate IDs and configured state, or a matching explicit dry-run plan. Drifted, invalid and no-brain states now fail; both config layers remain intact. 14/14 ensure/provision tests passed, PID 26430 exit 0; plugin-check passed. Runtime version advanced 0.4.10.
+
+## Source snapshot infrastructure correction (2026-12-17)
+FESTECH snapshot dry run failed because npm pack requires name and version even for a private versionless workspace. commands/snapshot.mjs additionally always invokes npm ci remotely, incompatible with pnpm frozen lockfiles. Existing tests establish git inventory, package extras, linked plugins, path deny and timestamps. Fix in Code Quality owner as shared evaluation infrastructure, not a new project or manifest workaround.
+
+Snapshot repair verified: 24/24 snapshot and CLI-help tests pass; plugin-check and git diff --check pass. Real FESTECH dry run: 5804 files, 205051415 bytes, 3214 live-state paths excluded, four environment paths omitted, no warnings, pnpm install --frozen-lockfile. Explicit pnpm pin controls selection despite retained package-lock.json; absent/ambiguous pin or missing matching lock still fails closed. Default refusal preserved. Cloud capacity observed 46.72GB, Mac mini 19.57GB. No actual transfer or remote installation. Fast owner gate refused machine-wide active PID 43072 (exit 3), not stolen.
+
+Snapshot transfer follow-up: fast owner gate 3/3 passed. 30-second wrapper interrupted actual transfer; received checksum inventory incomplete and exposed application vault and generated database directories in the selected inventory. Removed only the new remote test directory and verified absence. No code ran there. Path-based Git inventory alone is insufficient for application source privacy.
+
+Scoped retry: 1236 files, 55894443 bytes, 3214 brain-state omissions, 4 environment omissions, 4568 further scope omissions. Owner timeout metadata corrected; 27 snapshot/help tests, plugin-check and diff check pass. Scoped fresh destination transfer exit 0 in 18.66s; receiving manifest verification passed, digest 4714be980b9d0fd65c395f0d052106e696fc84e5e32ec6e011cd7754dc5043d6. Prior partial copy removed. No host install. Cloud has 44GiB free, Docker available, host pnpm 10.34.4 incompatible with project pin 12.29.0. Shared production host memory available ~3GiB; use resource-limited separate container.
+
+## Cloudroom concurrent gate execution (2026-12-17)
+Core health and terminal workspace probe succeed; local hosted room-cli status fails. The agent has about 3.3 GB free memory and 42 GB free disk, Node 26.15.0, pnpm 10.34.4 and SSSS 0.15.0. Owner checkout is absent in /code and /repos. Existing run command executes serial gates under a host-wide lock. Cloudroom owner exports authenticated terminal transport and confirms terminal closure; it does not yet expose a source-bound concurrent gate backend. Verify two deterministic terminal fixtures and runtime isolation readiness before allowing repository code. Existing source snapshot selection and checksum controls must remain intact.
+
+Live Cloudroom evidence: Code Quality CLI smoke returned ok:true with two separately identified Node test fixtures, expected exit codes 0 and 1, 3180 ms measured overlap, both terminal closures and scratch removal verified. IDs 813a9642-6ba8-4bc2-9461-e976a1f57d8f and afa6d283-e22c-454e-87c5-c7a17ef5b44b. Docker server probe exit 1; podman and bwrap missing; unshare namespace control exit 1. Core terminal docs explicitly describe shared harness logins. Repository gate readiness remains false; no source or credentials transferred and no privileges changed. Focused CLI/adapter 18/18 passed, plugin-check and diff check passed.
+
+
+### 2026-12-17 — Isolated concurrent repository gates
+Live Cloudroom plugin snapshot: first full gate run passed 2/2; two simultaneous full runs passed 4/4 total with zero findings, gate overlap 5011 ms, independent run IDs cq-1eb9f561-aa91-42b2-a771-8fcf31f42750 and cq-e0975770-23a3-4cd4-b2de-32f616b29607; both snapshots and containers absent after cleanup. Source manifest 1150d6a1d78575ca0929944a75a24c83699690d146edef90c1c765adcbca7fcc. 13 focused tests passed. Evidence is scoped source snapshot, not committed release qualification.
+
+
+### 2026-12-17 — Persistent isolated execution policy and npm image preparation
+Live saved Cloudroom policy on owner plugin resolves through ordinary run command: receipt cq-dbffacce-4166-4a61-a725-24ef8595396d, both configured gates exit 0, config digest 202c61bcd57a37b034f52da655e98dc7911046d85d34f5db920bc337f15fafdf. Prepared public npm lock image validated: 429 platform packages installed, 474 MiB dependency tree, exact package/lock hashes and image ID recorded by the preparation command. First preparation rejected duplicate npm config paths; fixed to distinct empty paths. Full Code Quality owner gate pending; do not claim release. Docker docs https://docs.docker.com/engine/storage/tmpfs/ and https://docs.docker.com/reference/cli/docker/container/commit/ confirm tmpfs counts toward memory and commit excludes mounted volumes; npm docs https://docs.npmjs.com/cli/commands/npm-ci/ define frozen install and ignore-scripts.
+
+
+### 2026-12-17 — Current dependency image and full-gate qualification repairs
+Prepared image from the earlier 3.52.27 lock remained tagged after cleanup. Core upgraded to 3.52.28 and the exact input check correctly refused the stale image; new preparation installed 427 platform packages. On corrected source including the four starter vault fixtures and executable private tmpfs, actual SSSS validation, plugin-compliance and white-label passed; suite 143/144, only missing UI chunks for the two new declared verbs. Added both chunks; 30 focused tests pass. Full scoped rerun is required. Plugin Manager lifecycle audit confirms package, skills, brain, gates, project docs and remote; its hard-coded ui/home.js expectation flags the existing declared ui/home.mjs, and dirty checkout is accurately flagged. No canonical release evidence yet.

@@ -9,7 +9,7 @@ const entry = new URL('../cli.mjs', import.meta.url).href;
 const invoke = `import { run } from ${JSON.stringify(entry)};
 await run(['node', 'total-recall', 'code-quality', ...process.argv.slice(1)]);`;
 
-for (const command of ['', 'snapshot', 'gate-status', 'config', 'gate', 'detect', 'init']) {
+for (const command of ['', 'snapshot', 'cloudroom-check', 'gate-status', 'config', 'gate', 'detect', 'init']) {
   test(`help for ${command || 'code-quality'} works without a project brain`, (t) => {
     const home = mkdtempSync(join(tmpdir(), 'code-quality-help-'));
     t.after(() => rmSync(home, { recursive: true, force: true }));

@@ -114,3 +114,7 @@ total-recall code-quality config check
 ```
 
 This plugin owns no raw commands. A repository's own lint and test commands stay its own.
+
+### Concurrent isolated Cloudroom gates
+
+Use `total-recall code-quality run --backend cloudroom --node <approved-core-mesh-node> --image sha256:<local-image-id> --tier full --include-path <reviewed-source-root> --json` (repeat source-root flags as necessary). Two independently admitted containers execute the configured gates, outside the local machine-wide lock. Reports retain the exact snapshot/config digests and complete gate coverage, without declaring a scoped source snapshot a release qualification. No network or agent access is available inside the container; toolchain and dependency preparation are explicit prerequisites.
