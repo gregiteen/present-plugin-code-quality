@@ -88,3 +88,7 @@ The ordinary run verb must select saved repository Cloudroom policy, refuse inva
 
 ### 2026-12-17 — Current dependency image and full-gate qualification repairs
 Prepared images retain a deterministic owner tag but execution remains pinned to immutable image ID and exact package/lockfile digest. Dependency drift fails closed with actionable diagnostics. Temporary test fixture executables are allowed only within the unprivileged network-isolated container. Each declared CLI operation needs its real SSSS UI chunk.
+
+
+### 2026-12-17 — Committed Cloudroom qualification
+Clean release verification must use the exact tracked tree and gate config, with no omitted tracked paths, and never misrepresent scoped tests as release qualification.

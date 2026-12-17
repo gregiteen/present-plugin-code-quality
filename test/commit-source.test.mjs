@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { inspectCommit, packCommit, currentCommit } from '../commands/commit-source.mjs';
+import { isDenied, isLiveBrainState } from '../commands/snapshot.mjs';
+const cfg='.agent/skills/code-quality/config.json';
+const opts={isDenied,isLiveBrainState};
+const git=(cwd,...args)=>execFileSync('git',args,{cwd,stdio:['ignore','pipe','pipe']}).toString().trim();
+function fixture(t){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cq-commit-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  git(dir,'init','-q');git(dir,'config','user.email','fixture@example.com');git(dir,'config','user.name','Fixture');
+  fs.mkdirSync(path.dirname(path.join(dir,cfg)),{recursive:true});
+  fs.writeFileSync(path.join(dir,cfg),'{}');
+  fs.writeFileSync(path.join(dir,'main.mjs'),'export const n=1;\n');
+  fs.writeFileSync(path.join(dir,'obsolete.txt'),'not in the candidate\n');
+  git(dir,'add','.');git(dir,'commit','-qm','first');
+  fs.unlinkSync(path.join(dir,'obsolete.txt'));fs.symlinkSync('main.mjs',path.join(dir,'link'));
+  git(dir,'add','-A');git(dir,'commit','-qm','candidate');
+  return dir;
+}
+test('exact candidate pack reconstructs only committed tree with no ancestor history',t=>{
+  const dir=fixture(t), reviewed=inspectCommit(dir,['.agent','main.mjs','link'],cfg,opts);
+  assert.equal(reviewed.revision,currentCommit(dir));assert.equal(reviewed.files.length,3);
+  const parent=git(dir,'rev-parse','HEAD^');
+  const pack=packCommit(dir,reviewed);
+  const peer=fs.mkdtempSync(path.join(os.tmpdir(),'cq-peer-'));
+  t.after(()=>fs.rmSync(peer,{recursive:true,force:true}));
+  git(peer,'init','-q');execFileSync('git',['index-pack','--stdin'],{cwd:peer,input:pack});
+  fs.writeFileSync(path.join(peer,'.git','shallow'),reviewed.revision+'\n');
+  git(peer,'checkout','--detach','-q',reviewed.revision);
+  assert.equal(git(peer,'rev-parse','HEAD^{tree}'),reviewed.tree);
+  assert.equal(git(peer,'status','--porcelain'),'');
+  git(peer,'fsck','--full','--no-reflogs');
+  assert.throws(()=>git(peer,'cat-file','-e',parent));
+  assert.equal(fs.readlinkSync(path.join(peer,'link')),'main.mjs');
+  assert.ok(!fs.existsSync(path.join(peer,'obsolete.txt')));
+});
+test('committed scope refuses omitted tracked paths, dirty source and unsafe links',t=>{
+  const dir=fixture(t);
+  assert.throws(()=>inspectCommit(dir,['.agent','main.mjs'],cfg,opts),/excludes tracked/);
+  fs.writeFileSync(path.join(dir,'main.mjs'),'changed');
+  assert.throws(()=>inspectCommit(dir,['.agent','main.mjs','link'],cfg,opts),/clean/);
+  git(dir,'checkout','--','main.mjs');
+  fs.unlinkSync(path.join(dir,'link'));fs.symlinkSync('../outside',path.join(dir,'link'));
+  git(dir,'add','link');git(dir,'commit','-qm','bad link');
+  assert.throws(()=>inspectCommit(dir,['.agent','main.mjs','link'],cfg,opts),/escapes/);
+});

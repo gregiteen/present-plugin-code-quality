@@ -8,6 +8,7 @@ import { hostRoot } from '../core/host.mjs';
 import { stateDir } from '../core/state.mjs';
 import { normalizeTier } from '../core/tier.mjs';
 import { trJson } from '../core/fleet-io.mjs';
+import { currentCommit } from './commit-source.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const q = value => "'" + String(value).replaceAll("'", "'\\''") + "'";
@@ -22,6 +23,10 @@ export function parseCloudroomRun(args) {
   for (let i=0; i<args.length; i++) {
     const flag=args[i];
     if(flag==='--json') continue;
+    if(flag==='--committed'){
+      if(result.committed)throw new Error('Duplicate committed qualification option');
+      result.committed=true;continue;
+    }
     const keys = {'--tier':'tier','--repo':'repo','--backend':'backend','--node':'node','--image':'image',
       '--include-path':'includePaths','--exclude-path':'excludePaths'};
     const key = Object.hasOwn(keys, flag) ? keys[flag] : null;
@@ -34,6 +39,8 @@ export function parseCloudroomRun(args) {
   if(result.backend!=='cloudroom'||!result.tier||!nodePattern.test(result.node||'')||
     !/^sha256:[a-f0-9]{64}$/.test(result.image||'')||!result.includePaths.length)
     throw new Error('Cloudroom requires --node, exact --image sha256:<digest>, and explicit --include-path scope.');
+  if(result.committed&&(result.tier!=='full'||result.excludePaths.length))
+    throw new Error('Committed qualification requires full tier and no source exclusions');
   return result;
 }
 
@@ -48,7 +55,7 @@ export function savedCloudroomArgs(args, { readConfig = root => {
   let root = process.cwd();
   for (let i = 0; i < args.length; i++) {
     const flag = args[i];
-    if (flag === '--json') continue;
+    if (flag === '--json' || flag === '--committed') continue;
     if (!['--repo','--tier'].includes(flag) || seen.has(flag) ||
         !args[i+1] || args[i+1].startsWith('--')) return null;
     seen.add(flag);
@@ -74,12 +81,14 @@ export function savedCloudroomArgs(args, { readConfig = root => {
 }
 
 /** The operator's Mesh host owns Docker, not the Cloudroom agent account. No host brain or Docker socket is mounted. */
-export function remoteCommand({name,digest,image,tier,node,configDigest,dependencyInputs=null}) {
+export function remoteCommand({name,digest,image,tier,node,configDigest,dependencyInputs=null,commit=null}) {
   if(!namePattern.test(name)||!digestPattern.test(digest)||!digestPattern.test(configDigest)||
     !/^sha256:[a-f0-9]{64}$/.test(image)||!['fast','full'].includes(tier)||!nodePattern.test(node))
     throw new Error('Invalid isolated worker identity');
   if (dependencyInputs && ![dependencyInputs.lockDigest,dependencyInputs.packageDigest].every(v=>digestPattern.test(v||'')))
     throw new Error('Invalid prepared dependency identity');
+  if(commit&&(!/^[a-f0-9]{40}$/.test(commit.revision)||!/^[a-f0-9]{40}$/.test(commit.tree)||tier!=='full'))
+    throw new Error('Invalid committed worker identity');
   const memory=dependencyInputs?'1536m':'768m';
   const scratch=dependencyInputs?'1024m':'384m';
   const script = [
@@ -124,10 +133,29 @@ export function remoteCommand({name,digest,image,tier,node,configDigest,dependen
     'worker='+q([
       'set -eu',
       'mkdir /work/source /work/home /work/bin',
-      'cd /work/source',
-      'tar -xf -',
-      'test "$(sha256sum source.sha256 | cut -d" " -f1)" = '+q(digest),
-      'sha256sum -c --quiet source.sha256',
+      ...(commit?[
+        'mkdir /work/input',
+        'cd /work/input',
+        'tar -xf -',
+        'test "$(sha256sum source.sha256 | cut -d" " -f1)" = '+q(digest),
+        'sha256sum -c --quiet source.sha256',
+        'export HOME=/work/home GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_NO_REPLACE_OBJECTS=1',
+        'git init --quiet --object-format=sha1 /work/source',
+        'cd /work/source',
+        'git index-pack --stdin </work/input/commit.pack >&2',
+        'printf "%s\\n" '+q(commit.revision)+' > .git/shallow',
+        'git -c core.hooksPath=/dev/null -c core.autocrlf=false checkout --detach --quiet '+q(commit.revision),
+        'test "$(git rev-parse HEAD)" = '+q(commit.revision),
+        'test "$(git rev-parse HEAD^{tree})" = '+q(commit.tree),
+        'git fsck --full --no-reflogs >&2',
+        'test -z "$(git status --porcelain=v1 --untracked-files=all)"',
+        'test "$(sha256sum '+configRel+' | cut -d" " -f1)" = '+q(configDigest)
+      ]:[
+        'cd /work/source',
+        'tar -xf -',
+        'test "$(sha256sum source.sha256 | cut -d" " -f1)" = '+q(digest),
+        'sha256sum -c --quiet source.sha256'
+      ]),
       ...(dependencyInputs ? [
         'test "$(sha256sum package-lock.json | cut -d" " -f1)" = '+q(dependencyInputs.lockDigest),
         'test "$(sha256sum package.json | cut -d" " -f1)" = '+q(dependencyInputs.packageDigest),
@@ -146,7 +174,9 @@ export function remoteCommand({name,digest,image,tier,node,configDigest,dependen
       'rc=$?',
       'set -e',
       "finish=\"$(node -p 'Date.now()')\"",
-      'unchanged=false; test "$(sha256sum source.sha256 | cut -d" " -f1)" = '+q(digest)+' && sha256sum -c --quiet source.sha256 >&2 && unchanged=true',
+      ...(commit?[
+        'unchanged=false; test "$(git rev-parse HEAD)" = '+q(commit.revision)+' && test "$(git rev-parse HEAD^{tree})" = '+q(commit.tree)+' && test -z "$(git status --porcelain=v1 --untracked-files=all)" && (cd /work/input && test "$(sha256sum source.sha256 | cut -d" " -f1)" = '+q(digest)+' && sha256sum -c --quiet source.sha256) && unchanged=true'
+      ]:['unchanged=false; test "$(sha256sum source.sha256 | cut -d" " -f1)" = '+q(digest)+' && sha256sum -c --quiet source.sha256 >&2 && unchanged=true']),
       'node -e '+q("const fs=require('node:fs');const [rc,start,finish,unchanged]=process.argv.slice(1);let report=null,rawReport=null;try{report=JSON.parse(fs.readFileSync(process.env.TR_CODE_QUALITY_STATE+'/reports/latest.json'));const raw=fs.readFileSync(process.env.TR_CODE_QUALITY_STATE+'/reports/latest.txt','utf8');rawReport=raw.length>262144?raw.slice(0,131072)+'\\n[output middle omitted]\\n'+raw.slice(-131072):raw}catch{};console.log(JSON.stringify({exitCode:Number(rc),startedMs:Number(start),finishedMs:Number(finish),sourceUnchanged:unchanged==='true',runnerDigest:process.env.CQ_RUNNER_SHA,runtimeVersion:process.env.CQ_RUNTIME_VERSION,report,rawReport}));")+' "$rc" "$start" "$finish" "$unchanged"',
       'exit "$rc"'
     ].join('\n')),
@@ -204,6 +234,7 @@ export async function runCloudroom(args,{verifyNode=verifyCloudroomNode,transfer
   const config=JSON.parse(bytes);
   const configDigest=hash(bytes);
   const dependencyInputs=dependencyInputsFor(root,options.includePaths,options.excludePaths);
+  const revision=options.committed?currentCommit(root):null;
   const sanctioned=process.env.TR_CODE_QUALITY_NODE||config.remoteNode;
   if(sanctioned&&sanctioned!==options.node)throw new Error('Cloudroom node does not match sanctioned test node');
   const selected=(config.checks||[]).filter(c=>options.tier==='full'||normalizeTier(c.tier||'fast')==='fast');
@@ -211,22 +242,34 @@ export async function runCloudroom(args,{verifyNode=verifyCloudroomNode,transfer
   await verifyNode(options.node);
   const name='cq-'+randomUUID();
   const includePaths=[...new Set([...options.includePaths,configRel])];
-  const snapshotArgs=['--node',options.node,'--name',name,'--source-only','--omit-env',
+  const snapshotArgs=['--node',options.node,'--name',name,'--source-only','--omit-env',...(revision?['--committed']:[]),
     ...includePaths.flatMap(p=>['--include-path',p]),...options.excludePaths.flatMap(p=>['--exclude-path',p])];
   const preview=transfer([...snapshotArgs,'--dry-run'],{root});
   if(preview.bytes>200*1024*1024||preview.warnings?.length)throw new Error('Cloudroom source scope exceeds isolated worker capacity or has unresolved links');
   const source=transfer(snapshotArgs,{root});
   if(!source.verified||source.name!==name||!digestPattern.test(source.manifestSha256||''))throw new Error('Source transfer not verified');
+  const commit=revision?{revision:source.revision,tree:source.tree}:null;
+  if(commit&&(source.committed!==true||source.revision!==revision||source.tree!==preview.tree||
+      source.configDigest!==configDigest||source.excludedScope!==0))throw new Error('Committed snapshot identity not verified');
   const response=await mesh(['mesh','exec',options.node,'--timeout','550','--json',remoteCommand({
-    name,digest:source.manifestSha256,image:options.image,tier:options.tier,node:options.node,configDigest,dependencyInputs
+    name,digest:source.manifestSha256,image:options.image,tier:options.tier,node:options.node,configDigest,dependencyInputs,commit
   })],{timeout:570000});
   const outer=response.data;
   let receipt=null;
   try{receipt=JSON.parse(outer?.stdout||'');}catch{}
   const verified=verifyWorker({receipt,exitCode:response.failure==='timeout'||response.failure==='unavailable'?null:outer?.exitCode,expectedChecks:selected.map(c=>c.id),configDigest,tier:options.tier});
+  let releaseQualified=false;
+  if(commit&&verified.ok){
+    try{
+      releaseQualified=receipt.report.gitHead===revision&&receipt.report.cleanSource===true&&
+        Array.isArray(receipt.report.skippedChecks)&&receipt.report.skippedChecks.length===0&&
+        currentCommit(root)===revision&&hash(fs.readFileSync(path.join(state,'config.json')))===configDigest;
+    }catch{}
+    if(!releaseQualified){verified.ok=false;verified.exitCode=2;}
+  }
   const evidence={schema:1,runId:name,backend:'cloudroom-self-hosted-container',node:options.node,image:options.image,
     repoRoot:root,tier:options.tier,scope:includePaths,excludedScope:source.excludedScope,snapshotSha256:source.manifestSha256,
-    configDigest,dependencyInputs,sourceSnapshotOnly:true,releaseQualified:false,expectedChecks:selected.map(c=>c.id),
+    configDigest,dependencyInputs,commit,sourceSnapshotOnly:!commit,releaseQualified,expectedChecks:selected.map(c=>c.id),
     ...verified,worker:receipt,transportExit:response.exitCode,diagnostics:String(outer?.stderr||response.failure||'').slice(-16000)};
   const reports=path.join(state,'reports');
   fs.mkdirSync(reports,{recursive:true});

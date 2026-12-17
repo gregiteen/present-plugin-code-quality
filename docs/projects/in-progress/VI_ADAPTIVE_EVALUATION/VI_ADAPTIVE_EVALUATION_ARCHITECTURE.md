@@ -84,3 +84,7 @@ Repository config schema accepts an explicit cloudroom object with node, pinned 
 
 ### 2026-12-17 — Current dependency image and full-gate qualification repairs
 Preparation now tags its immutable image by package, lock and base digest; image metadata includes all three hashes. Gate worker scratch /tmp explicitly permits executable fixtures without setuid or device access. Private bounded raw report output is persisted with the corresponding per-run JSON; do not conflate it with canonical clean-revision evidence.
+
+
+### 2026-12-17 — Committed Cloudroom qualification
+Committed mode transfers a SHA-256-verified minimal Git pack of the chosen commit/tree/blob objects, not the host .git directory. Worker reconstructs a shallow checkout, verifies revision/tree and clean state before and after all configured gates. Local source must still match on return.

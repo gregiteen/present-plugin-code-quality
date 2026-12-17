@@ -51,7 +51,7 @@ function skillConfigModule() {
   return null;
 }
 
-const RUN_USAGE = 'Usage: total-recall code-quality run [--tier fast|full] [--repo <path>] [--backend cloudroom --node <mesh-node> --image sha256:<digest> --include-path <path>... [--exclude-path <path>...]] [--json]';
+const RUN_USAGE = 'Usage: total-recall code-quality run [--tier fast|full] [--repo <path>] [--backend cloudroom --node <mesh-node> --image sha256:<digest> --include-path <path>... [--exclude-path <path>...] [--committed]] [--json]';
 
 const EARLY_HELP = new Map([
   ['cloudroom-check', 'cloudroom-check [--json]'],

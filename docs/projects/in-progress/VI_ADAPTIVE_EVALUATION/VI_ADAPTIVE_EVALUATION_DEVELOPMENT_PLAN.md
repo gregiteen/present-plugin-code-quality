@@ -101,3 +101,7 @@ Saved policy and public npm dependency preparation implemented; 25 focused tests
 
 ### 2026-12-17 — Current dependency image and full-gate qualification repairs
 Repaired tagged image retention, scratch execution, current-lock binding, reviewed starter-vault fixture scope and missing UI chunks; verify full rerun before release. Resolve the lifecycle audit's existing .mjs Home false positive in its owner rather than creating a duplicate Home. Preserve user work and MetaHarness disabled.
+
+
+### 2026-12-17 — Committed Cloudroom qualification
+Commit-source reconstruction and refusal tests passed; qualify the committed candidate on the actual Cloudroom host before publication.

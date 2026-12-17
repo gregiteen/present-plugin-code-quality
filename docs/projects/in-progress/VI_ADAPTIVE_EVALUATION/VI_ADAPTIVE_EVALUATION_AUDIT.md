@@ -94,3 +94,7 @@ Live saved Cloudroom policy on owner plugin resolves through ordinary run comman
 
 ### 2026-12-17 — Current dependency image and full-gate qualification repairs
 Prepared image from the earlier 3.52.27 lock remained tagged after cleanup. Core upgraded to 3.52.28 and the exact input check correctly refused the stale image; new preparation installed 427 platform packages. On corrected source including the four starter vault fixtures and executable private tmpfs, actual SSSS validation, plugin-compliance and white-label passed; suite 143/144, only missing UI chunks for the two new declared verbs. Added both chunks; 30 focused tests pass. Full scoped rerun is required. Plugin Manager lifecycle audit confirms package, skills, brain, gates, project docs and remote; its hard-coded ui/home.js expectation flags the existing declared ui/home.mjs, and dirty checkout is accurately flagged. No canonical release evidence yet.
+
+
+### 2026-12-17 — Committed Cloudroom qualification
+The ordinary local clean gate was refused because another live SSSS run took the machine lock. A focused Git pack test reconstructs the exact candidate without parent history and rejects dirty or incomplete source and escaping symlinks.
