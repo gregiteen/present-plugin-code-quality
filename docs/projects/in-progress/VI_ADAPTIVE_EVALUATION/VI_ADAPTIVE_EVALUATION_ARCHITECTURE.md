@@ -7,6 +7,10 @@ timestamp: 2026-12-12T02:07:00Z
 
 # VI_ADAPTIVE_EVALUATION — Architecture
 
+## CQ-RELEASE-EVIDENCE-01
+
+Use the existing committed-source inspection, dependency input checks and worker verifier. Resolve receipt only within the checkout's private reports directory. Return a redacted binding with receipt SHA256; never synthesize local latest.json. The successful run path writes the binding to a separate owner-native SSSS PluginStateStore ledger using the run ID as idempotency key. Report consumers require exact readback; legacy raw JSON is insufficient and no automatic backfill is allowed. Local evidence integrity is not a cryptographic remote attestation.
+
 ## Cross-owner AI control integration — 2026-12-17 (IC-v2)
 
 **Proposed interfaces:** IC-07/08. Shared research design: `tr-plugin-ai-safety:research/ai-control-integration-20261217.md` (SHA-256 `f4eb1188083a6fad1fa4992cba21f0324352a68176a0368a95728a4e4e49bf98`).

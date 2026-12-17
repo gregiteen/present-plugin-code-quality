@@ -7,6 +7,10 @@ timestamp: 2026-12-12T02:07:00Z
 
 # VI_ADAPTIVE_EVALUATION — Development Plan
 
+## CQ-RELEASE-EVIDENCE-01
+
+Implement report --release-receipt ID --json, regression-test valid and negative fixtures, then wire Git, Project Manager and Plugin Manager through this owner contract. Keep signed SSSS event-chain persistence and deployed consumer acceptance separate.
+
 ## Cross-owner AI control integration — 2026-12-17 (IC-v2)
 
 **Proposed interfaces:** IC-07/08. Shared research design: `tr-plugin-ai-safety:research/ai-control-integration-20261217.md` (SHA-256 `f4eb1188083a6fad1fa4992cba21f0324352a68176a0368a95728a4e4e49bf98`).

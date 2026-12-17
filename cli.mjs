@@ -175,7 +175,22 @@ export async function run(argv = []) {
   if (verb === 'report') {
     try {
       if (rest.includes('--help') || rest.includes('-h')) {
-        console.log('Usage: total-recall code-quality report [worst|type|file|count|raw|json|--json|--review-diagnostics [--json]|--runs [--json]]');
+        console.log('Usage: total-recall code-quality report [worst|type|file|count|raw|json|--json|--review-diagnostics [--json]|--runs [--json]|--release-receipt ID --json]');
+        return;
+      }
+      if (rest.includes('--release-receipt')) {
+        if (rest.length !== 3 || rest[0] !== '--release-receipt' || rest[2] !== '--json') {
+          console.log(JSON.stringify({ok:false,error:'Use report --release-receipt ID --json'}));
+          process.exitCode = 2;
+          return;
+        }
+        try {
+          const { verifyRecordedReleaseReceipt } = await import('./core/release-evidence.mjs');
+          console.log(JSON.stringify(await verifyRecordedReleaseReceipt(rest[1])));
+        } catch (error) {
+          console.log(JSON.stringify({ok:false,releaseQualified:false,error:error.message}));
+          process.exitCode=1;
+        }
         return;
       }
       if (rest.includes('--runs')) {
@@ -312,6 +327,15 @@ export async function run(argv = []) {
       const remoteArgs = rest.includes('--backend') ? rest : savedCloudroomArgs(rest);
       if (remoteArgs) {
         const result = await runCloudroom(remoteArgs);
+        if (result.releaseQualified === true) {
+          const { recordReleaseReceipt } = await import('./core/release-evidence.mjs');
+          try {
+            result.releaseEvidence = await recordReleaseReceipt(result.runId,{cwd:result.repoRoot});
+          } catch(error) {
+            result.ok=false; result.releaseQualified=false; result.exitCode=2;
+            result.releaseEvidence={ok:false,error:error.message};
+          }
+        }
         console.log(JSON.stringify(result, null, rest.includes('--json') ? 0 : 2));
         if (!result.ok) process.exitCode = result.exitCode || 2;
         return;
