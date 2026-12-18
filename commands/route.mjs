@@ -233,7 +233,11 @@ export async function routeRun(args, {
         const attempt = await runMeshJob({ root, node: target.node, tier: options.tier, only: options.only, wait: options.wait, configDigest, tr, trRaw, snapshotFn, sourceRootsFn });
         evidence.attempts.push({ kind: 'mesh', node: target.node, ...attempt.summary });
         if (attempt.ok) {
-          const receipt = finish({ backend: 'mesh', node: target.node, ok: true, result: attempt.result });
+          const remoteReport = await fetchRemoteReport({ node: target.node, dest: attempt.result.dest, trRaw });
+          const receipt = finish({ backend: 'mesh', node: target.node, ok: true, result: { ...attempt.result, remoteReport: remoteReport?.summary ?? null } });
+          if (remoteReport?.report) {
+            await importRemoteReport(root, remoteReport, { node: target.node, jobId: attempt.result.jobId });
+          }
           writeRouteReceipt(root, attempt.result.jobId, receipt);
           return receipt;
         }
@@ -323,6 +327,46 @@ export async function runMeshJob({ root, node, tier, only = null, wait = 540, co
     if (state?.state === 'done' || state?.state === 'failed' || state?.state === 'cancelled') break;
   }
   const ok = state?.state === 'done' && state?.exit_code === 0;
-  return { ok, result: { jobId, state: state?.state ?? 'unknown', exitCode: state?.exit_code ?? null, logTail: state?.log_tail ?? '' },
+  return { ok, result: { jobId, dest: `~/tr-checks/${name}`, state: state?.state ?? 'unknown', exitCode: state?.exit_code ?? null, logTail: state?.log_tail ?? '' },
     summary: { jobId, ok, state: state?.state ?? 'unknown', exitCode: state?.exit_code ?? null } };
+}
+
+/** Read the remote gate report left by the mesh job. */
+export async function fetchRemoteReport({ node, dest, trRaw = trCommand }) {
+  if (!dest) return null;
+  const read = async file => {
+    const r = await trRaw(['mesh', 'exec', node, '--timeout', '30', '--json', `cat ${dest}/.agent/skills/code-quality/reports/${file}`], { timeout: 45_000 });
+    if (r.exitCode !== 0) return null;
+    try { return JSON.parse(String(r.stdout || '')).stdout || ''; } catch { return String(r.stdout || ''); }
+  };
+  const json = await read('latest.json');
+  const text = await read('latest.txt');
+  if (!json) return null;
+  try {
+    const report = JSON.parse(json);
+    return { report, text: text || '',
+      summary: { runId: report.runId ?? null, tier: report.tier ?? null, cleanSource: report.cleanSource ?? false,
+        totalFindings: report.totalFindings ?? 0, exitCode: report.checks?.every(c => c.ok) ? 0 : 1 } };
+  } catch { return null; }
+}
+
+/** Bring the routed result home so `code-quality report` shows it, and record the run receipt. */
+export async function importRemoteReport(root, remoteReport, { node, jobId }) {
+  try {
+    const dir = path.join(stateDir(root), 'reports');
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+    fs.writeFileSync(path.join(dir, 'latest.json'), JSON.stringify(remoteReport.report, null, 2), { mode: 0o600 });
+    if (typeof remoteReport.text === 'string' && remoteReport.text) fs.writeFileSync(path.join(dir, 'latest.txt'), remoteReport.text, { mode: 0o600 });
+    const report = remoteReport.report;
+    const receipt = { runId: report.runId ?? jobId, startedAt: report.startedAt ?? null, finishedAt: report.finishedAt ?? null,
+      revision: report.gitHead ?? null, tier: report.tier ?? null, host: node, exitCode: report.checks?.every(c => c.ok) ? 0 : 1,
+      configuration: report.configDigest ?? null, cleanSource: report.cleanSource === true,
+      ran: report.checks?.length ?? 0, skipped: report.skippedChecks?.length ?? 0, blocking: report.totalFindings ?? 0,
+      failedGates: (report.checks ?? []).filter(c => !c.ok).map(c => c.id),
+      stoppedGates: [], routedJob: jobId };
+    const { gateRunStore } = await import('../core/fleet-io.mjs');
+    const store = await gateRunStore(dir);
+    await store.append(receipt, { idempotencyKey: receipt.runId });
+    return receipt;
+  } catch { return null; }
 }
