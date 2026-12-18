@@ -33,13 +33,13 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 
 /** Parse the flags of `code-quality run --route …`. Unknown or repeated flags fail. */
 export function parseRouteArgs(args) {
-  const result = { tier: 'fast', route: undefined, node: undefined, image: undefined, repo: undefined,
+  const result = { tier: 'fast', route: undefined, node: undefined, image: undefined, repo: undefined, only: undefined,
     includePaths: [], excludePaths: [], json: args.includes('--json'), wait: undefined };
   const seen = new Set();
   for (let i = 0; i < args.length; i++) {
     const flag = args[i];
     if (flag === '--json' || flag === '--no-global-lock') continue;
-    const keys = { '--tier': 'tier', '--route': 'route', '--node': 'node', '--image': 'image', '--repo': 'repo',
+    const keys = { '--tier': 'tier', '--route': 'route', '--node': 'node', '--image': 'image', '--repo': 'repo', '--only': 'only',
       '--include-path': 'includePaths', '--exclude-path': 'excludePaths', '--wait': 'wait' };
     const key = Object.hasOwn(keys, flag) ? keys[flag] : null;
     if (!key) throw new Error('Invalid routed run option: ' + flag);
@@ -56,6 +56,7 @@ export function parseRouteArgs(args) {
     throw new Error(`Invalid --route ${result.route} (expected: ${ROUTE_MODES.join('|')})`);
   }
   if (result.node !== undefined && !nodePattern.test(result.node)) throw new Error('Invalid --node');
+  if (result.only !== undefined && !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(result.only)) throw new Error('Invalid --only');
   if (result.image !== undefined && !/^sha256:[a-f0-9]{64}$/.test(result.image)) {
     throw new Error('--image must be an exact sha256:<digest>');
   }
@@ -229,7 +230,7 @@ export async function routeRun(args, {
     }
     if (target.kind === 'mesh') {
       try {
-        const attempt = await runMeshJob({ root, node: target.node, tier: options.tier, wait: options.wait, configDigest, tr, trRaw, snapshotFn, sourceRootsFn });
+        const attempt = await runMeshJob({ root, node: target.node, tier: options.tier, only: options.only, wait: options.wait, configDigest, tr, trRaw, snapshotFn, sourceRootsFn });
         evidence.attempts.push({ kind: 'mesh', node: target.node, ...attempt.summary });
         if (attempt.ok) {
           const receipt = finish({ backend: 'mesh', node: target.node, ok: true, result: attempt.result });
@@ -287,7 +288,7 @@ export function patternFiles(root) {
 }
 
 /** Run a detached mesh job: source snapshot -> install -> the gate on the peer. */
-export async function runMeshJob({ root, node, tier, wait = 540, configDigest, tr = trJson, trRaw = trCommand, snapshotFn = snapshot, sourceRootsFn = sourceRoots }) {
+export async function runMeshJob({ root, node, tier, only = null, wait = 540, configDigest, tr = trJson, trRaw = trCommand, snapshotFn = snapshot, sourceRootsFn = sourceRoots }) {
   const name = `cq-job-${randomUUID()}`;
   const roots = sourceRootsFn(root);
   const scoped = roots.flatMap(rootPath => ['--include-path', rootPath]);
@@ -306,7 +307,7 @@ export async function runMeshJob({ root, node, tier, wait = 540, configDigest, t
     'npm ci --include=dev --no-audit --no-fund >/dev/null 2>&1 || { echo "CQ-JOB-INSTALL-FAILED"; exit 2; }',
     'runner="$(dirname "$(dirname "$(readlink -f "$(command -v total-recall)")")")"/scaffold/.agent/skills/total-recall/plugins/code-quality/core/check.mjs',
     'test -f "$runner" || { echo "CQ-JOB-NO-RUNNER"; exit 2; }',
-    `node "$runner" --tier ${tier} --repo "$PWD" >&2`,
+    `node "$runner" --tier ${tier}${only ? ` --only ${only}` : ''} --repo "$PWD" >&2`,
     'rc=$?',
     'echo "CQ-JOB-EXIT=$rc"',
     'exit $rc',
