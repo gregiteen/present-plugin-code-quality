@@ -34,7 +34,7 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 /** Parse the flags of `code-quality run --route …`. Unknown or repeated flags fail. */
 export function parseRouteArgs(args) {
   const result = { tier: 'fast', route: undefined, node: undefined, image: undefined, repo: undefined,
-    includePaths: [], excludePaths: [], json: args.includes('--json'), wait: 540 };
+    includePaths: [], excludePaths: [], json: args.includes('--json'), wait: undefined };
   const seen = new Set();
   for (let i = 0; i < args.length; i++) {
     const flag = args[i];
@@ -59,6 +59,7 @@ export function parseRouteArgs(args) {
   if (result.image !== undefined && !/^sha256:[a-f0-9]{64}$/.test(result.image)) {
     throw new Error('--image must be an exact sha256:<digest>');
   }
+  if (result.wait === undefined) result.wait = result.tier === 'full' ? 3600 : 600;
   if (!Number.isInteger(result.wait) || result.wait < 1 || result.wait > 5400) {
     throw new Error('--wait must be a whole number of seconds between 1 and 5400');
   }

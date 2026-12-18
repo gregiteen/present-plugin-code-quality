@@ -11,10 +11,10 @@ const digest = 'a'.repeat(64);
 const image = 'sha256:' + digest;
 
 const nodes = { nodes: [
-  { id: '1', os_hostname: 'cloud', ip: '100.64.0.1', online: true, self: false, os: 'linux', labels: [] },
-  { id: '2', os_hostname: 'selfbox', ip: '100.64.0.2', online: true, self: true, os: 'macOS', labels: [] },
-  { id: '6', os_hostname: 'laptop', ip: '100.64.0.6', online: true, self: false, os: 'macOS', labels: [] },
-  { id: '8', os_hostname: 'penguin', ip: '100.64.0.4', online: false, self: false, os: 'linux', labels: [] },
+  { id: '1', os_hostname: 'cloud', ip: 'example-a.invalid', online: true, self: false, os: 'linux', labels: [] },
+  { id: '2', os_hostname: 'selfbox', ip: 'example-self.invalid', online: true, self: true, os: 'macOS', labels: [] },
+  { id: '6', os_hostname: 'laptop', ip: 'example-b.invalid', online: true, self: false, os: 'macOS', labels: [] },
+  { id: '8', os_hostname: 'penguin', ip: 'example-off.invalid', online: false, self: false, os: 'linux', labels: [] },
   { id: null, os_hostname: null, ip: null, online: false, self: false, vault_only: true, labels: [] },
 ] };
 
@@ -40,7 +40,7 @@ test('open peers are online, non-self and exclude offline or vault-only nodes', 
 
 test('auto route prefers Cloudroom-ready nodes, then open mesh machines', () => {
   const peers = openPeers(nodes.nodes);
-  const accesses = { cloud: { user: 'root', host: '100.64.0.1' }, laptop: { user: 'greg', host: '100.64.0.6' } };
+  const accesses = { cloud: { user: 'root', host: 'example-a.invalid' }, laptop: { user: 'builder', host: 'example-b.invalid' } };
   const targets = selectRouteTargets({ route: 'auto', peers, accesses,
     cloudroom: { image }, cloudroomReady: { cloud: true } });
   assert.deepEqual(targets.map(t => `${t.kind}:${t.node}`), ['cloudroom:cloud', 'mesh:cloud', 'mesh:laptop']);
@@ -48,34 +48,34 @@ test('auto route prefers Cloudroom-ready nodes, then open mesh machines', () => 
 
 test('mesh route targets every open machine with recorded access, and needs an image only for cloudroom', () => {
   const peers = openPeers(nodes.nodes);
-  const accesses = { laptop: { user: 'greg', host: '100.64.0.6' } };
+  const accesses = { laptop: { user: 'builder', host: 'example-b.invalid' } };
   assert.deepEqual(selectRouteTargets({ route: 'mesh', peers, accesses }).map(t => t.node), ['laptop']);
   assert.throws(() => selectRouteTargets({ route: 'cloudroom', peers, accesses }), /prepared image/);
   assert.deepEqual(selectRouteTargets({ route: 'cloudroom', peers,
-    accesses: { cloud: { user: 'root', host: '100.64.0.1' } }, cloudroom: { image }, cloudroomReady: { cloud: true } })
+    accesses: { cloud: { user: 'root', host: 'example-a.invalid' } }, cloudroom: { image }, cloudroomReady: { cloud: true } })
     .map(t => `${t.kind}:${t.node}`), ['cloudroom:cloud']);
 });
 
 test('a node filter selects only that node and unmatched nodes yield no target', () => {
   const peers = openPeers(nodes.nodes);
-  const accesses = { cloud: { user: 'root', host: '100.64.0.1' }, laptop: { user: 'greg', host: '100.64.0.6' } };
+  const accesses = { cloud: { user: 'root', host: 'example-a.invalid' }, laptop: { user: 'builder', host: 'example-b.invalid' } };
   assert.deepEqual(selectRouteTargets({ route: 'mesh', peers, accesses, node: 'laptop' }).map(t => t.node), ['laptop']);
-  assert.deepEqual(selectRouteTargets({ route: 'mesh', peers, accesses, node: '100.64.0.1' }).map(t => t.node), ['cloud']);
+  assert.deepEqual(selectRouteTargets({ route: 'mesh', peers, accesses, node: 'example-a.invalid' }).map(t => t.node), ['cloud']);
   assert.deepEqual(selectRouteTargets({ route: 'mesh', peers, accesses, node: 'missing' }), []);
 });
 
 test('access resolution keeps only recorded logins', async () => {
   const tr = async args => args[1] === 'access'
     ? (args[2] === 'cloud'
-      ? { exitCode: 0, data: { user: 'root', host: '100.64.0.1', port: 22 } }
+      ? { exitCode: 0, data: { user: 'root', host: 'example-a.invalid', port: 22 } }
       : { exitCode: 1, data: null })
     : { exitCode: 0, data: null };
   const result = await resolveAccesses([{ name: 'cloud' }, { name: 'laptop' }], { tr });
-  assert.deepEqual(result, { cloud: { user: 'root', host: '100.64.0.1', port: 22 } });
+  assert.deepEqual(result, { cloud: { user: 'root', host: 'example-a.invalid', port: 22 } });
 });
 
 test('probe records CLI and Cloudroom readiness per peer from one exec', async () => {
-  const tr = async () => ({ exitCode: 0, data: { stdout: 'total-recall v3.52.29\n---\nCloudroom Core reachable at http://100.64.0.1:9840 (ready: true). room-cli responded.' } });
+  const tr = async () => ({ exitCode: 0, data: { stdout: 'total-recall v3.52.29\n---\nCloudroom Core reachable at http://example-a.invalid:9840 (ready: true). room-cli responded.' } });
   const probes = await probePeers([{ name: 'cloud' }], { tr });
   assert.deepEqual(probes.cloud, { cli: true, cloudroom: true });
 });
@@ -117,7 +117,7 @@ test('routeRun dispatches a mesh target as a detached job and reports the receip
   const tr = async args => {
     calls.push(args);
     if (args.includes('nodes')) return { exitCode: 0, data: { nodes: [
-      { os_hostname: 'cloud', ip: '100.64.0.1', online: true, self: false },
+      { os_hostname: 'cloud', ip: 'example-a.invalid', online: true, self: false },
     ] } };
     if (args.includes('exec')) return { exitCode: 0, stdout: '20261218045354-4453ba8d\nStarted on cloud' };
     if (args.includes('job')) return { exitCode: 0, data: { state: 'done', exit_code: 0, log_tail: 'ok' } };
@@ -126,7 +126,7 @@ test('routeRun dispatches a mesh target as a detached job and reports the receip
   const snapshotFn = args => ({ verified: true, name: args[args.indexOf('--name') + 1], manifestSha256: digest });
   const evidence = await routeRun(['--tier', 'fast', '--wait', '5', '--json'], {
     tr, trRaw: tr, cwd: root,
-    access: async () => ({ cloud: { user: 'root', host: '100.64.0.1' } }),
+    access: async () => ({ cloud: { user: 'root', host: 'example-a.invalid' } }),
     probe: async () => ({ cloud: { cli: true, cloudroom: false } }),
     snapshotFn, sourceRootsFn: () => ['src', 'package.json'],
   });
