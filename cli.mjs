@@ -51,7 +51,7 @@ function skillConfigModule() {
   return null;
 }
 
-const RUN_USAGE = 'Usage: total-recall code-quality run [--tier fast|full] [--repo <path>] [--no-global-lock] [--backend cloudroom --node <mesh-node> --image sha256:<digest> --include-path <path>... [--exclude-path <path>...] [--committed]] [--json]';
+const RUN_USAGE = 'Usage: total-recall code-quality run [--tier fast|full] [--repo <path>] [--no-global-lock] [--backend cloudroom --node <mesh-node> --image sha256:<digest> --include-path <path>... [--exclude-path <path>...] [--committed]] | [--route auto|mesh|cloudroom|local [--node <mesh-node>] [--image sha256:<digest>] [--include-path <path>]... [--exclude-path <path>]... [--wait <seconds>]] [--json]';
 
 const EARLY_HELP = new Map([
   ['cloudroom-check', 'cloudroom-check [--json]'],
@@ -322,6 +322,37 @@ export async function run(argv = []) {
   if (verb === 'run') {
     const usage = RUN_USAGE;
     if (rest.includes('--help') || rest.includes('-h')) { console.log(usage); return; }
+    let routePolicy = null;
+    if (!rest.includes('--route') && !rest.includes('--node') && !rest.includes('--image')) {
+      try {
+        const { readRoutePolicy } = await import('./commands/route.mjs');
+        routePolicy = readRoutePolicy(process.cwd()).route;
+      } catch { routePolicy = null; }
+    }
+    if (rest.includes('--route') || rest.includes('--node') || rest.includes('--image') || routePolicy) {
+      try {
+        const { routeRun } = await import('./commands/route.mjs');
+        const evidence = await routeRun(rest);
+        const json = rest.includes('--json');
+        if (evidence.ok && evidence.local) {
+          // Local target: run the configured gates in place through the core runner.
+          const { runCore } = await import('./commands/run-core.mjs');
+          const tier = evidence.args?.[1] || 'fast';
+          const checkArgs = ['--tier', tier, ...(evidence.repo ? ['--repo', evidence.repo] : [])];
+          const { exitCode } = runCore('check.mjs', checkArgs, { quiet: json, ...(evidence.repo ? { cwd: evidence.repo } : {}) });
+          if (json) console.log(JSON.stringify({ ok: exitCode === 0, exitCode, tier, routed: evidence }, null, 2));
+          if (exitCode) process.exitCode = exitCode;
+          return;
+        }
+        console.log(JSON.stringify(evidence, null, json ? 0 : 2));
+        if (!evidence.ok) process.exitCode = evidence.exitCode || 2;
+      } catch (error) {
+        if (rest.includes('--json')) console.log(JSON.stringify({ ok: false, exitCode: 2, error: error.message }));
+        else console.error(error.message);
+        process.exitCode = 2;
+      }
+      return;
+    }
     try {
       const { runCloudroom, savedCloudroomArgs } = await import('./commands/cloudroom-run.mjs');
       const remoteArgs = rest.includes('--backend') ? rest : savedCloudroomArgs(rest);
