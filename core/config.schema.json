@@ -14,7 +14,7 @@
     "remoteNode": { "type": "string", "minLength": 1, "description": "Sanctioned host for full gates and Mesh destination for the pre-push hook" },
     "remoteRepo": { "type": "string", "minLength": 1, "description": "Absolute path of the source snapshot on that node (see `code-quality snapshot`)" },
     "remotePath": { "type": "string", "description": "PATH prefix to use on that node, e.g. /opt/homebrew/bin" },
-    "globalLock": { "type": "boolean", "default": true, "description": "Take the machine-wide lock for direct shared-host execution" },
+    "globalLock": { "type": "boolean", "default": false, "description": "Opt in to the machine-wide lock for direct shared-host execution. Off by default so gates can run concurrently across machines and Cloudroom workers; the per-repo lock always applies." },
     "cloudroom": {
       "type": "object",
       "description": "Explicit opt-in to isolated Cloudroom execution for the normal run command. Review source scope and image first.",

@@ -75,7 +75,7 @@ test('passing command and grep gates exit 0 and write a report', () => {
   assert.equal(run.report.totalFindings, 0);
 });
 
-test('the native run command executes configured gates and rejects lock bypass flags', () => {
+test('the native run command executes configured gates and accepts --no-global-lock', () => {
   makeRepo();
   writeConfig({ checks: [
     { id: 'syntax', cmd: [process.execPath, '--check', 'app.mjs'] },
@@ -86,9 +86,9 @@ test('the native run command executes configured gates and rejects lock bypass f
   const invoke = (...args) => spawnSync(process.execPath, ['--input-type=module', '-e',
     `const { run } = await import(${JSON.stringify(entry)}); await run(['node', 'owner', 'code-quality', ...process.argv.slice(1)])`,
     'run', ...args, '--json'], { cwd: repo, encoding: 'utf8', env: fixtureEnv() });
-  const denied = invoke('--no-global-lock');
-  assert.equal(denied.status, 2);
-  assert.equal(JSON.parse(denied.stdout).ok, false);
+  const withNoLock = invoke('--no-global-lock', '--tier', 'fast');
+  assert.equal(withNoLock.status, 0, withNoLock.stderr);
+  assert.equal(JSON.parse(withNoLock.stdout).ok, true);
   const readReport = () => JSON.parse(fs.readFileSync(path.join(skillDir, 'reports', 'latest.json'), 'utf8'));
   const fast = invoke('--tier', 'fast');
   assert.equal(fast.status, 0, fast.stderr);
@@ -275,7 +275,7 @@ test('without git metadata, grep gates walk the filesystem instead of scanning n
 
 test('--steal-lock refuses a verified live holder and takes a dead one', async () => {
   makeRepo();
-  writeConfig({ checks: [{ id: 'probe', cmd: [process.execPath, '-e', 'process.exit(0)'] }] });
+  writeConfig({ globalLock: true, checks: [{ id: 'probe', cmd: [process.execPath, '-e', 'process.exit(0)'] }] });
   const lockDir = path.join(home, '.agent', 'skills', 'code-quality');
   fs.mkdirSync(lockDir, { recursive: true });
   // A live process whose command line carries the runner's entry tail.
@@ -292,6 +292,31 @@ test('--steal-lock refuses a verified live holder and takes a dead one', async (
     const taken = runCheck();
     assert.equal(taken.status, 0, taken.stderr);
     assert.equal(fs.existsSync(path.join(lockDir, '.global-check.lock')), false, 'lock released after the run');
+  } finally {
+    holder.kill('SIGKILL');
+  }
+});
+
+test('a live machine-wide lock does not block a gate unless the repo opts in', () => {
+  makeRepo();
+  writeConfig({ checks: [{ id: 'probe', cmd: [process.execPath, '-e', 'process.exit(0)'] }] });
+  const lockDir = path.join(home, '.agent', 'skills', 'code-quality');
+  fs.mkdirSync(lockDir, { recursive: true });
+  const holder = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)', path.join('code-quality', 'core', 'check.mjs')], { stdio: 'ignore' });
+  try {
+    fs.writeFileSync(path.join(lockDir, '.global-check.lock'), JSON.stringify({
+      pid: holder.pid, entryTail: path.join('code-quality', 'core', 'check.mjs'),
+      repoRoot: '/elsewhere', startedAt: new Date().toISOString(),
+    }));
+    // Default config: the machine-wide lock is not taken, so another host's
+    // run (or a concurrent Cloudroom worker) never blocks this gate.
+    const concurrent = runCheck();
+    assert.equal(concurrent.status, 0, concurrent.stderr);
+    // Opting in restores serialization for a genuinely shared host.
+    writeConfig({ globalLock: true, checks: [{ id: 'probe', cmd: [process.execPath, '-e', 'process.exit(0)'] }] });
+    const serialized = runCheck();
+    assert.equal(serialized.status, 3, serialized.stderr);
+    assert.match(serialized.stderr, /already running/);
   } finally {
     holder.kill('SIGKILL');
   }

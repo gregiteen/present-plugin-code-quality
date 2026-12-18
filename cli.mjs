@@ -51,7 +51,7 @@ function skillConfigModule() {
   return null;
 }
 
-const RUN_USAGE = 'Usage: total-recall code-quality run [--tier fast|full] [--repo <path>] [--backend cloudroom --node <mesh-node> --image sha256:<digest> --include-path <path>... [--exclude-path <path>...] [--committed]] [--json]';
+const RUN_USAGE = 'Usage: total-recall code-quality run [--tier fast|full] [--repo <path>] [--no-global-lock] [--backend cloudroom --node <mesh-node> --image sha256:<digest> --include-path <path>... [--exclude-path <path>...] [--committed]] [--json]';
 
 const EARLY_HELP = new Map([
   ['cloudroom-check', 'cloudroom-check [--json]'],
@@ -348,7 +348,8 @@ export async function run(argv = []) {
     }
     const json = rest.includes('--json');
     const repoArg = valueOf(rest, '--repo');
-    const options = rest.filter((arg, i) => arg !== '--json' && arg !== '--repo' && rest[i - 1] !== '--repo');
+    const noGlobalLock = rest.includes('--no-global-lock');
+    const options = rest.filter((arg, i) => arg !== '--json' && arg !== '--repo' && arg !== '--no-global-lock' && rest[i - 1] !== '--repo');
     const tier = normalizeTier(options.length ? options[1] : 'fast');
     const emitFailure = (exitCode, error) => {
       if (json) console.log(JSON.stringify({ ok: false, exitCode, error }));
@@ -359,7 +360,8 @@ export async function run(argv = []) {
       return emitFailure(2, usage);
     }
     try {
-      const { exitCode } = runCore('check.mjs', ['--tier', tier], { quiet: json, ...(repoArg ? { cwd: path.resolve(repoArg) } : {}) });
+      const checkArgs = ['--tier', tier, ...(noGlobalLock ? ['--no-global-lock'] : [])];
+      const { exitCode } = runCore('check.mjs', checkArgs, { quiet: json, ...(repoArg ? { cwd: path.resolve(repoArg) } : {}) });
       if (json) console.log(JSON.stringify({ ok: exitCode === 0, exitCode, tier, ...(repoArg ? { repo: path.resolve(repoArg) } : {}) }));
       if (exitCode) process.exitCode = exitCode;
     } catch (error) { emitFailure(error.exitCode || 1, error.message); }
