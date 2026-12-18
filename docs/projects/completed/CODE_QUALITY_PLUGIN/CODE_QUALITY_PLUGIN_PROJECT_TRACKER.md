@@ -73,3 +73,8 @@ Coordination: Total Recall's `PLUGIN_IMPLEMENTATION_CORRECTIONS` tracker owns th
 Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD suite or live certification.
 
 Historical v0.2.0 runner scope remains in completed/; these UI and documentation corrections are open follow-up work, not a retroactive claim that the runner is fake. The prior Mac mini run of the installed Total Recall copy passed 9 core tests; it does not certify this external HEAD, SSSS conformance, or unfinished UI. The schema lives at `skills/code-quality/core/config.schema.json`; CLI `check` validates config, while `code-quality-check` runs gates.
+
+## 2026-12-18 job routing
+
+- Added `commands/route.mjs` and wired `run --route auto|mesh|cloudroom|local`; schema `route` object; tests in `test/route.test.mjs`. Commit 86a27c0.
+- Verified: plugin full gate 4/4 pass (166 tests); `total-recall code-quality run --route mesh --tier fast --json` dispatched detached job 20261218051148-a4dc0c27 to MacBook Pro, 8/8 fast checks passed exit 0, receipt `.agent/skills/code-quality/reports/route-20261218051148-a4dc0c27.json`; `--route auto` selected the same peer; `--route cloudroom` without a prepared image fails closed.

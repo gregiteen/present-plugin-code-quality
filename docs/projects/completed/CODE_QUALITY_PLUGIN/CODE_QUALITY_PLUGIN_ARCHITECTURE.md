@@ -56,3 +56,8 @@ Historical v0.2.0 runner scope remains in completed/; these UI and documentation
 
 ## Cloudroom contention follow-up — 2026-12-17
 cloudroomAdmission in commands/cloudroom-run.mjs is shared by execution and dependency preparation, retries per-worker slot claims, releases partial exclusive claims before waiting, and retains source hash checks, isolation, cleanup and resource reserves. Mesh timeout extends to 590s to account for 45s admission wait; no change to production deployments or local gate safety.
+
+Preparation receives the reviewed lock graph count. Only an exact zero-entry graph creates an empty node_modules directory after successful npm ci and manifest/lock digest checks. Nonempty graphs still require the installed tree. The worker image label and copy contract are unchanged.
+
+## Job routing for gate runs — 2026-12-18
+`commands/route.mjs` adds `run --route auto|mesh|cloudroom|local` and a saved `route` policy (schema `route.mode`, `route.localFallback`, optional scope and `waitSeconds`). `auto` prefers a Cloudroom worker on any node whose Cloudroom Core is ready when a prepared image is configured, else any online mesh peer with recorded access. `mesh` builds a source-only snapshot of the tracked top-level roots, transfers private `patternFile` lists separately with mode 0600, starts `mesh exec --detach`, polls `mesh job --wait`, and writes `reports/route-<job>.json`. Routing fails closed unless `localFallback` is explicit. Emits route evidence; no default policy change for other repositories.

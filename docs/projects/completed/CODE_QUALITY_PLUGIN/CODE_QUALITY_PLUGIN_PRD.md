@@ -46,3 +46,8 @@ Historical v0.2.0 runner scope remains in completed/; these UI and documentation
 
 ## Cloudroom contention follow-up — 2026-12-17
 Use Cloudroom as the normal gate backend for repositories with verified source/image policy. Local machine-wide contention must not stop independent isolated repository testing. Transient worker capacity contention should wait within supported transport budget; genuine memory/disk/admission or transport failure must remain explicit, not become a false passing test.
+
+Support exact zero-entry standalone npm lockfiles without treating a missing nonempty dependency installation as valid. Preserve the exact package and lock checks and successful npm ci requirement.
+
+## Job routing requirement — 2026-12-18
+Gate runs can be routed as jobs to any open mesh machine or to Cloudroom on any node whose Core is ready; `auto` prefers Cloudroom with a prepared image, else any open machine; routing fails closed without explicit local fallback.
