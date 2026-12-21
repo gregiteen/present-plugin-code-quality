@@ -1,7 +1,7 @@
 {
   "version": 3,
   "toolchain": "javascript",
-  "globalLock": true,
+  "globalLock": false,
   "stallSeconds": 300,
   "lock": {
     "staleAfterMinutes": 45

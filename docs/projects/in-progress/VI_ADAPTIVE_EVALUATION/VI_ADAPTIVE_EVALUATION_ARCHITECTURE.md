@@ -96,3 +96,5 @@ Preparation now tags its immutable image by package, lock and base digest; image
 
 ### 2026-12-17 — Committed Cloudroom qualification
 Committed mode transfers a SHA-256-verified minimal Git pack of the chosen commit/tree/blob objects, not the host .git directory. Worker reconstructs a shallow checkout, verifies revision/tree and clean state before and after all configured gates. Local source must still match on return.
+
+D3 adapter: plugin.json owns wrapper effects. Report reads evidence; check writes reports and test runs repository code. Match the corresponding namespace operations.

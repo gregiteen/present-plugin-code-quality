@@ -28,6 +28,20 @@ const edit = (root, change) => {
   fs.writeFileSync(file, JSON.stringify(manifest, null, 2));
 };
 
+test('generated commands declare the same effects as the quality operations', () => {
+  const { commands, cli } = JSON.parse(fs.readFileSync(path.join(own, 'plugin.json'), 'utf8'));
+  const effect = (entries, name) => entries.find(entry => entry.name === name)?.effect;
+  for (const [wrapper, operation, expected] of [['check', 'run', 'write'], ['report', 'report', 'read']]) {
+    assert.equal(effect(commands, `code-quality-${wrapper}`), expected);
+    assert.equal(effect(cli.subcommands, operation), expected);
+  }
+  assert.equal(effect(cli.subcommands, 'test'), 'write');
+  const run = cli.subcommands.find(entry => entry.name === 'run');
+  const tests = cli.subcommands.find(entry => entry.name === 'test');
+  assert.equal(tests.timeoutMs, run.timeoutMs);
+  assert.equal(tests.cli_timeout_ms, run.cli_timeout_ms);
+});
+
 test('a valid plugin passes', async (t) => {
   const result = await checkPlugin(copy(t));
   assert.deepEqual(result.errors, []);

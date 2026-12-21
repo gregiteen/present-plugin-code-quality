@@ -100,3 +100,5 @@ Prepared images retain a deterministic owner tag but execution remains pinned to
 
 ### 2026-12-17 — Committed Cloudroom qualification
 Clean release verification must use the exact tracked tree and gate config, with no omitted tracked paths, and never misrepresent scoped tests as release qualification.
+
+D3 adapter: Distinguish reading evidence from running checks or tests in command discovery.

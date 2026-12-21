@@ -113,3 +113,5 @@ Repaired tagged image retention, scratch execution, current-lock binding, review
 
 ### 2026-12-17 — Committed Cloudroom qualification
 Commit-source reconstruction and refusal tests passed; qualify the committed candidate on the actual Cloudroom host before publication.
+
+D3 adapter: Test effects against the real manifest, verify owner gates and distinguish generated wrappers from existing migrated records.

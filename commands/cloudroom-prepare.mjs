@@ -29,9 +29,9 @@ export function reviewNpmLock(packageBytes, lockBytes) {
   return {packageDigest:hash(packageBytes),lockDigest:hash(lockBytes),count:Object.keys(lock.packages).length-1};
 }
 
-export function prepCommand({name,baseImage,snapshotDigest,packageDigest,lockDigest}) {
+export function prepCommand({name,baseImage,snapshotDigest,packageDigest,lockDigest,count}) {
   if (!/^cq-prep-[a-f0-9-]{36}$/.test(name) || !imageId.test(baseImage) ||
-      ![snapshotDigest,packageDigest,lockDigest].every(v=>digest.test(v)))
+      ![snapshotDigest,packageDigest,lockDigest].every(v=>digest.test(v))||!Number.isSafeInteger(count)||count<0)
     throw new Error('Invalid dependency preparation identity');
   const install = [
     'set -eu',
@@ -45,7 +45,10 @@ export function prepCommand({name,baseImage,snapshotDigest,packageDigest,lockDig
     'test "$(sha256sum package.json | cut -d" " -f1)" = '+q(packageDigest),
     'npm cache clean --force >&2',
     'rm -rf /home/node/.npm/_logs',
-    'test -d node_modules',
+    // npm legitimately creates no tree for an exact zero-entry lock. The
+    // worker copy contract still requires an empty directory in this case.
+    ...(count===0?['mkdir -p node_modules']:[]),
+    'test -d node_modules && test ! -L node_modules',
     'du -sm node_modules | cut -f1 > size-mib'
   ].join('\n');
   const script=[

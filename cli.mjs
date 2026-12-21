@@ -19,6 +19,7 @@
  * `code-quality-check` command or core/check.mjs.
  */
 import fs from 'node:fs';
+import { spawnSync, spawn } from 'node:child_process';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { CORE_DIR, findSkillDir, runCore } from './commands/run-core.mjs';
@@ -32,6 +33,25 @@ import { repairCase, watchRepairs } from './core/fleet-repair.mjs';
 import { registeredProjects, DEFAULT_ACTIVE_DAYS } from './core/fleet.mjs';
 import { checkPlugin, formatPluginCheck } from './core/plugin-check.mjs';
 import { normalizeTier } from './core/tier.mjs';
+
+/**
+ * Start this same CLI command detached so a long test or gate run does not block the agent.
+ * Prints { ok, pid, report } (the log path) and returns immediately; the caller keeps working.
+ */
+function runInBackground(argv, { json = false } = {}) {
+  const self = path.resolve(process.argv[1]);
+  const dir = path.join(process.cwd(), '.agent', 'skills', 'code-quality', 'reports');
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const report = path.join(dir, 'background-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.log');
+  const fd = fs.openSync(report, 'wx', 0o600);
+  const child = spawn(process.execPath, [self, ...argv], { detached: true, stdio: ['ignore', fd, fd] });
+  fs.closeSync(fd);
+  child.unref();
+  const status = { ok: true, pid: child.pid, report };
+  if (json) console.log(JSON.stringify(status));
+  else console.log('Started in background (pid ' + child.pid + '); log: ' + report + '. Continue working; check the log or total-recall code-quality report for the result.');
+  return status;
+}
 
 const SHORTHAND = new Set(['get', 'set', 'unset', 'validate', 'schema', 'rebuild', 'import', 'check']);
 
@@ -319,8 +339,52 @@ export async function run(argv = []) {
     return;
   }
 
+  if (verb === 'test') {
+    if (rest.includes('--background')) return runInBackground([verb, ...rest.filter(a => a !== '--background')], { json: rest.includes('--json') });
+    const usage = 'Usage: total-recall code-quality test [--repo <path>] [--only <id>] [--json] [--background] [-- <test args>]\n' +
+      'Run the repository test command (the configured test check) with optional extra args, e.g. a spec path. ' +
+      'Use this instead of npx/npm/vitest: it is the owning CLI for tests.';
+    const cut = rest.indexOf('--');
+    const flagArgs = cut >= 0 ? rest.slice(0, cut) : rest;
+    const extraArgs = cut >= 0 ? rest.slice(cut + 1) : [];
+    if (flagArgs.includes('--help') || flagArgs.includes('-h')) { console.log(usage); return; }
+    const valueOf = (name) => { const i = flagArgs.indexOf(name); return i >= 0 ? flagArgs[i + 1] : undefined; };
+    const repo = valueOf('--repo') ? path.resolve(valueOf('--repo')) : process.cwd();
+    const only = valueOf('--only');
+    const json = flagArgs.includes('--json');
+    const skillDir = path.join(repo, '.agent', 'skills', 'code-quality');
+    const cfgPath = path.join(skillDir, 'config.json');
+    try {
+      if (!fs.existsSync(cfgPath)) throw new Error('No code-quality config at ' + cfgPath + '. Set up gates: total-recall code-quality ensure');
+      const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+      const checks = (cfg.checks || []).filter(c => (only ? c.id === only : c.id === 'test'));
+      if (!checks.length) throw new Error(only ? 'No check matches --only ' + only : 'No "test" check configured. Add one: total-recall code-quality gate add');
+      let exitCode = 0;
+      const results = [];
+      for (const check of checks) {
+        if (!Array.isArray(check.cmd) || !check.cmd.length) throw new Error('Check ' + check.id + ' has no cmd');
+        const [cmd, ...baseArgs] = check.cmd;
+        // npm/pnpm/yarn scripts only forward args after `--` (npm test <path> would be read as an npm flag).
+        const needsDashes = extraArgs.length && ['npm', 'pnpm', 'yarn', 'bun'].includes(path.basename(cmd)) && !baseArgs.includes('--');
+        const args = [...baseArgs, ...(needsDashes ? ['--'] : []), ...extraArgs];
+        const cwd = path.resolve(repo, check.cwd || '.');
+        if (!json) console.error('[code-quality test] ' + check.id + ': ' + cmd + ' ' + args.join(' '));
+        const started = Date.now();
+        const out = spawnSync(cmd, args, { cwd, stdio: json ? ['ignore', 'pipe', 'pipe'] : 'inherit', env: process.env, encoding: 'utf8', timeout: ((check.timeoutSeconds ?? 3600) * 1000), maxBuffer: 64 * 1024 * 1024 });
+        const code = out.status ?? 1;
+        results.push({ id: check.id, cmd: [cmd, ...args], cwd, exitCode: code, durationMs: Date.now() - started, ...(json ? { stdout: out.stdout || '', stderr: out.stderr || '' } : {}) });
+        if (json) { if (out.stdout) process.stdout.write(out.stdout); if (out.stderr) process.stderr.write(out.stderr); }
+        if (code !== 0) { exitCode = code; break; }
+      }
+      if (json) console.log(JSON.stringify({ ok: exitCode === 0, exitCode, results }, null, 2));
+      if (exitCode) process.exitCode = exitCode;
+    } catch (error) { fail(error.message, 2); }
+    return;
+  }
+
   if (verb === 'run') {
     const usage = RUN_USAGE;
+    if (rest.includes('--background')) return runInBackground([verb, ...rest.filter(a => a !== '--background')], { json: rest.includes('--json') });
     if (rest.includes('--help') || rest.includes('-h')) { console.log(usage); return; }
     let routePolicy = null;
     if (!rest.includes('--route') && !rest.includes('--node') && !rest.includes('--image')) {

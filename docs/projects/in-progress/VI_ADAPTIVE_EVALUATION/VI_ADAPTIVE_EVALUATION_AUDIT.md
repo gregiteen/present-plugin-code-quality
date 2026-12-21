@@ -106,3 +106,5 @@ Prepared image from the earlier 3.52.27 lock remained tagged after cleanup. Core
 
 ### 2026-12-17 — Committed Cloudroom qualification
 The ordinary local clean gate was refused because another live SSSS run took the machine lock. A focused Git pack test reconstructs the exact candidate without parent history and rejects dirty or incomplete source and escaping symlinks.
+
+D3 adapter (2026-12-19): Both generated gate wrappers lack effects. Migration labels report as write. The test operation also lacks an effect.

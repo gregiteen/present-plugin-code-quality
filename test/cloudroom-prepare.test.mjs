@@ -19,11 +19,22 @@ test('preparation reviews exact public npm inputs and rejects nonpublic, linked 
   assert.throws(()=>reviewNpmLock(JSON.stringify({workspaces:['packages/*']}),lock(entry)),/standalone/);
 });
 test('preparation allows registry download only for the pinned lock, disables scripts, and has bounded owned cleanup',()=>{
-  const args={name:'cq-prep-00000000-0000-4000-8000-000000000001',baseImage:'sha256:'+h,snapshotDigest:h,packageDigest:h,lockDigest:h};
+  const args={name:'cq-prep-00000000-0000-4000-8000-000000000001',baseImage:'sha256:'+h,snapshotDigest:h,packageDigest:h,lockDigest:h,count:1};
   const cmd=prepCommand(args);
   for(const flag of ['--ignore-scripts','--registry=https://registry.npmjs.org/','--pull never','--cap-drop ALL','--user 1000:1000','flock -n 8','flock -n 9','docker commit','trap cleanup EXIT'])assert.ok(cmd.includes(flag),flag);
   assert.ok(!cmd.includes('docker.sock'));
   assert.throws(()=>prepCommand({...args,name:'../bad'}),/Invalid/);
+});
+test('zero-entry lock permits an empty node_modules only after verified npm ci',()=>{
+  const reviewed=reviewNpmLock(pkg,JSON.stringify({lockfileVersion:3,packages:{'':{name:'fixture'}}}));
+  assert.equal(reviewed.count,0);
+  const args={name:'cq-prep-00000000-0000-4000-8000-000000000001',baseImage:'sha256:'+h,snapshotDigest:h,...reviewed};
+  const empty=prepCommand(args),nonempty=prepCommand({...args,count:1});
+  assert.ok(empty.includes('mkdir -p node_modules'));
+  assert.ok(empty.indexOf('npm ci')<empty.indexOf('mkdir -p node_modules'));
+  assert.ok(!nonempty.includes('mkdir -p node_modules'));
+  assert.ok(nonempty.includes('test -d node_modules'));
+  assert.throws(()=>prepCommand({...args,count:-1}),/Invalid/);
 });
 test('locked input cannot be silently omitted from source scope; exact digest binds worker to prepared image',t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'cq-lock-test-'));
@@ -41,7 +52,7 @@ test('locked input cannot be silently omitted from source scope; exact digest bi
 });
 
 test('retains prepared images with a deterministic owner tag, and enables executable scratch for CLI fixtures',()=>{
-  const args={name:'cq-prep-00000000-0000-4000-8000-000000000001',baseImage:'sha256:'+h,snapshotDigest:h,packageDigest:h,lockDigest:h};
+  const args={name:'cq-prep-00000000-0000-4000-8000-000000000001',baseImage:'sha256:'+h,snapshotDigest:h,packageDigest:h,lockDigest:h,count:1};
   assert.ok(prepCommand(args).includes('tr-code-quality/prepared:'+h.slice(0,16)+'-'+h.slice(0,16)+'-'+h.slice(0,16)));
   const worker=remoteCommand({name:'cq-00000000-0000-4000-8000-000000000001',digest:h,image:'sha256:'+h,tier:'full',node:'test-cloud',configDigest:h});
   assert.ok(worker.includes('--tmpfs /tmp:rw,exec,nosuid,nodev'));

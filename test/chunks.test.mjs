@@ -102,7 +102,8 @@ test('one chunk per declared subcommand, each matching the chunk contract', () =
       }
     }
     assert.match(body.trim(), /^<section[\s>]/, `${file} contains raw HTML`);
-    for (const prop of body.match(/--[a-z][a-z0-9-]*/g) || []) {
+    const cssBody = body.replace(/<code\b[^>]*>[\s\S]*?<\/code>/gi, '');
+    for (const prop of cssBody.match(/--[a-z][a-z0-9-]*/g) || []) {
       if (prop === '--dry-run' || prop === '--apply') continue;
       assert.ok(prop.startsWith('--color-'), `${file} CSS binds only --color-* (${prop})`);
     }

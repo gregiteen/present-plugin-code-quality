@@ -57,3 +57,5 @@ Historical v0.2.0 runner scope remains in completed/; these UI and documentation
 
 ## Cloudroom contention follow-up — 2026-12-17
 MediaMix explicit isolated full gate passed 3/3 (cq-30adf361-ca3e-4bf7-a1d2-8e2a28411bc1), saved Cloudroom policy normal command also passed 3/3 (cq-6f62862d-609c-449f-b597-aed9c1f9b1e2), zero findings. Earlier immediate capacity rejection corresponded to temporary preparation process holding both worker slots, exited normally. New shared admission loop waits for released capacity and does not retain partial exclusive claims. Nine focused run/prepare tests pass; new worker contention behavior not yet verified live or published.
+
+Zero-entry npm lock preparation regression: actual SSSS `cloudroom-prepare` returned exit 2 although npm ci succeeded; npm did not create node_modules for the verified empty graph. The worker copy contract required that directory. Fixed in the owner command; 10/10 focused Cloudroom tests passed.

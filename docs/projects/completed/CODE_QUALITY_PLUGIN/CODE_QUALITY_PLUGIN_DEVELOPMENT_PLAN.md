@@ -60,3 +60,5 @@ Historical v0.2.0 runner scope remains in completed/; these UI and documentation
 
 ## Cloudroom contention follow-up — 2026-12-17
 Verify new admission behavior under live overlapping preparation/worker contention, run full owner qualification, publish and verify Code Quality. Roll out reviewed Cloudroom source scope and pinned images per repository; workspace lockfile support and prepared image admission require separate validation. Do not transfer secrets or claim all fleet gates migrated from the two passing MediaMix runs.
+
+Zero-entry dependency preparation is fixed with focused regression coverage. Verify real SSSS empty-lock preparation and isolated gates; preserve the current concurrent owner edits and publish only after clean qualification.
