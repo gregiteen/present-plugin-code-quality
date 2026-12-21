@@ -135,6 +135,66 @@ test('routeRun dispatches a mesh target as a detached job and reports the receip
   assert.equal(evidence.node, 'cloud');
   assert.equal(evidence.result.jobId, '20261218045354-4453ba8d');
   assert.ok(calls.some(args => args.includes('--detach')));
+  assert.ok(calls.some(args => args.some(a => typeof a === 'string' && a.startsWith('rm -rf "$HOME/tr-checks/cq-job-'))));
+});
+
+test('selectRouteTargets refuses routing mesh gate jobs to the production droplet', () => {
+  const targets = selectRouteTargets({
+    route: 'mesh',
+    peers: [
+      { name: 'cloud.mesh.ultrachat.app', ip: '100.64.0.1', online: true },
+      { name: 'prod-box', ip: '10.0.0.5', labels: ['production'], online: true },
+      { name: 'builder', ip: '100.64.0.2', online: true },
+    ],
+    accesses: {
+      'cloud.mesh.ultrachat.app': { user: 'root', host: '100.64.0.1' },
+      'prod-box': { user: 'root', host: '10.0.0.5' },
+      builder: { user: 'greg', host: '100.64.0.2' },
+    },
+  });
+  assert.deepEqual(targets.map(t => t.node), ['builder']);
+});
+
+test('routeRun cloudroom success imports the worker report and writes a route receipt', async () => {
+  const root = fs_mkRepo({ route: { mode: 'cloudroom', includePaths: ['package.json'] }, cloudroom: { image } });
+  const tr = async args => {
+    if (args.includes('nodes')) return { exitCode: 0, data: { nodes: [
+      { os_hostname: 'cloud', ip: 'example-a.invalid', online: true, self: false },
+    ] } };
+    return { exitCode: 0, data: null };
+  };
+  const startedAt = new Date().toISOString();
+  const runCloudroomFn = async () => ({
+    ok: true, runId: 'cq-test-run', diagnostics: 'ok',
+    worker: { report: { schema: 3, repoRoot: '/work/source', runId: 'worker-run', tier: 'full', startedAt,
+      gitHead: '0'.repeat(40), checks: [{ id: 'test', ok: true }], ranChecks: ['test'], findings: [],
+      skippedChecks: [], totalFindings: 0, cleanSource: false, configDigest: digest } },
+  });
+  const evidence = await routeRun(['--tier', 'full', '--json'], {
+    tr, trRaw: tr, cwd: root, runCloudroomFn,
+    access: async () => ({ cloud: { user: 'root', host: 'example-a.invalid' } }),
+    probe: async () => ({ cloud: { cli: true, cloudroom: true } }),
+  });
+  assert.equal(evidence.ok, true);
+  assert.equal(evidence.backend, 'cloudroom');
+  assert.equal(evidence.node, 'cloud');
+  const written = JSON.parse(fs.readFileSync(path.join(root, '.agent', 'skills', 'code-quality', 'reports', 'latest.json'), 'utf8'));
+  assert.equal(written.repoRoot, fs.realpathSync(root));
+  assert.equal(written.runId, 'worker-run');
+  assert.ok(fs.existsSync(path.join(root, '.agent', 'skills', 'code-quality', 'reports', 'route-cq-test-run.json')));
+});
+
+test('imported routed report points repoRoot at the local checkout so report can read it', async () => {
+  const { importRemoteReport } = await import('../commands/route.mjs');
+  const root = fs_mkRepo({ route: { mode: 'mesh' } });
+  const remoteReport = { report: { schema: 3, repoRoot: '/root/tr-checks/cq-job-x', runId: 'r1', tier: 'full',
+    startedAt: new Date().toISOString(), gitHead: '0'.repeat(40), checks: [{ id: 'test', ok: true }], ranChecks: ['test'],
+    findings: [], skippedChecks: [], totalFindings: 0, cleanSource: false, configDigest: digest }, text: 'ok' };
+  const receipt = await importRemoteReport(root, remoteReport, { node: 'cloud', jobId: 'job1' });
+  assert.equal(receipt.runId, 'r1');
+  const written = JSON.parse(fs.readFileSync(path.join(root, '.agent', 'skills', 'code-quality', 'reports', 'latest.json'), 'utf8'));
+  assert.equal(written.repoRoot, root);
+  assert.deepEqual(written.routed, { node: 'cloud', jobId: 'job1' });
 });
 
 test('patternFiles reads private pattern paths from the gate config and ignores unsafe ones', () => {
