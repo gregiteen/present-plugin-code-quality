@@ -29,13 +29,25 @@ export const ROUTE_MODES = ['auto', 'mesh', 'cloudroom', 'local'];
 const nodePattern = /^[a-zA-Z0-9][a-zA-Z0-9.-]{0,127}$/;
 const CONFIG_REL = path.join('.agent', 'skills', 'code-quality', 'config.json');
 const CQ_JOB_DEST_RE = /^~\/tr-checks\/cq-job-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const PRODUCTION_HOSTS = new Set(['100.64.0.1', 'cloud.mesh.ultrachat.app', 'mail.ultrachat.app']);
+function readPinnedLeaderHosts() {
+  try {
+    const agentDir = process.env.AGENT_DIR || path.join(os.homedir(), '.agent');
+    const file = path.join(agentDir, 'skills', 'total-recall', 'config', 'leader.json');
+    if (!fs.existsSync(file)) return new Set();
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return new Set([data?.host, data?.ip, data?.hostname].filter(Boolean).map(v => String(v).toLowerCase()));
+  } catch {
+    return new Set();
+  }
+}
 
-function isProductionTarget(peer) {
+function isProductionTarget(peer, leaderHosts = readPinnedLeaderHosts()) {
   if (!peer) return false;
   const labels = Array.isArray(peer.labels) ? peer.labels.map(l => String(l).toLowerCase()) : [];
-  if (labels.includes('production') || labels.includes('droplet') || peer.role === 'production') return true;
-  return [peer.ip, peer.name].some(v => v && PRODUCTION_HOSTS.has(String(v).toLowerCase()));
+  const role = String(peer.role || '').toLowerCase();
+  if (labels.includes('production') || labels.includes('droplet') || labels.includes('leader') || role === 'production' || role === 'leader') return true;
+  const candidates = [peer.ip, peer.name, peer.hostname].filter(Boolean).map(v => String(v).toLowerCase());
+  return candidates.some(v => v === 'cloud.mesh' || v.startsWith('cloud.') || leaderHosts.has(v));
 }
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -105,8 +117,10 @@ export function openPeers(nodes) {
     .filter(node => node && node.online === true && node.self !== true && node.vault_only !== true)
     .map(node => ({
       name: node.os_hostname || node.title || node.hostname || node.ip,
+      hostname: node.hostname || null,
       ip: node.ip || null,
       os: node.os || null,
+      role: node.role || null,
       labels: Array.isArray(node.labels) ? node.labels : [],
     }))
     .filter(node => typeof node.name === 'string' && node.name.length > 0);

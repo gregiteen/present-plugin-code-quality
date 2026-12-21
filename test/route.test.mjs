@@ -142,14 +142,14 @@ test('selectRouteTargets refuses routing mesh gate jobs to the production drople
   const targets = selectRouteTargets({
     route: 'mesh',
     peers: [
-      { name: 'cloud.mesh.ultrachat.app', ip: '100.64.0.1', online: true },
-      { name: 'prod-box', ip: '10.0.0.5', labels: ['production'], online: true },
-      { name: 'builder', ip: '100.64.0.2', online: true },
+      { name: 'cloud.mesh.example', ip: '198.51.100.1', online: true },
+      { name: 'prod-box', ip: '198.51.100.5', labels: ['production'], online: true },
+      { name: 'builder', ip: '198.51.100.2', online: true },
     ],
     accesses: {
-      'cloud.mesh.ultrachat.app': { user: 'root', host: '100.64.0.1' },
-      'prod-box': { user: 'root', host: '10.0.0.5' },
-      builder: { user: 'greg', host: '100.64.0.2' },
+      'cloud.mesh.example': { user: 'root', host: '198.51.100.1' },
+      'prod-box': { user: 'root', host: '198.51.100.5' },
+      builder: { user: 'builder', host: '198.51.100.2' },
     },
   });
   assert.deepEqual(targets.map(t => t.node), ['builder']);
