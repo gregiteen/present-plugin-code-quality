@@ -155,6 +155,50 @@ test('selectRouteTargets refuses routing mesh gate jobs to the production drople
   assert.deepEqual(targets.map(t => t.node), ['builder']);
 });
 
+test('selectRouteTargets refuses automatic mesh routing to laptop and workstation peers', () => {
+  const targets = selectRouteTargets({
+    route: 'auto',
+    peers: [
+      { name: 'Dev MacBook Pro', hostname: 'dev-macbook-pro.example.invalid', ip: '198.51.100.6', online: true },
+      { name: 'portable', ip: '198.51.100.7', role: 'laptop', online: true },
+      { name: 'desk-box', ip: '198.51.100.8', labels: ['no-heavy-compute'], online: true },
+      { name: 'build-host', ip: '198.51.100.2', online: true },
+    ],
+    accesses: {
+      'Dev MacBook Pro': { user: 'dev', host: '198.51.100.6' },
+      portable: { user: 'dev', host: '198.51.100.7' },
+      'desk-box': { user: 'dev', host: '198.51.100.8' },
+      'build-host': { user: 'builder', host: '198.51.100.2' },
+    },
+  });
+  assert.deepEqual(targets.map(t => t.node), ['build-host']);
+});
+
+test('routeRun falls back to local when only production and laptop peers are online and localFallback is true', async () => {
+  const root = fs_mkRepo({ route: { mode: 'auto', localFallback: true } });
+  const tr = async args => {
+    if (args.includes('nodes')) return { exitCode: 0, data: { nodes: [
+      { os_hostname: 'cloud.mesh.example', ip: '198.51.100.1', online: true, self: false },
+      { os_hostname: 'Dev MacBook Pro', hostname: 'dev-macbook-pro.example.invalid', ip: '198.51.100.6', online: true, self: false },
+    ] } };
+    return { exitCode: 0, data: null };
+  };
+  const evidence = await routeRun(['--tier', 'full', '--json'], {
+    tr, cwd: root,
+    access: async () => ({
+      'cloud.mesh.example': { user: 'root', host: '198.51.100.1' },
+      'Dev MacBook Pro': { user: 'dev', host: '198.51.100.6' },
+    }),
+    probe: async () => ({
+      'cloud.mesh.example': { cli: true, cloudroom: false },
+      'Dev MacBook Pro': { cli: true, cloudroom: false },
+    }),
+  });
+  assert.equal(evidence.ok, true);
+  assert.equal(evidence.backend, 'local');
+  assert.equal(evidence.fallback, true);
+});
+
 test('routeRun cloudroom success imports the worker report and writes a route receipt', async () => {
   const root = fs_mkRepo({ route: { mode: 'cloudroom', includePaths: ['package.json'] }, cloudroom: { image } });
   const tr = async args => {
@@ -207,8 +251,9 @@ test('patternFiles reads private pattern paths from the gate config and ignores 
 });
 
 test('sourceRoots reduces the git inventory to safe top-level roots', () => {
-  const run = () => ({ status: 0, stdout: 'src/a.mjs\0package.json\0.env\0.env.example\0secrets.enc\0node_modules/x/y.js\0docs/projects/x.md\0tr.env\0' });
-  assert.deepEqual(sourceRoots('/repo', { run }), ['docs', 'package.json', 'src']);
+  const run = () => ({ status: 0, stdout: 'src/a.mjs\0package.json\0AGENTS.md\0.env\0.env.example\0secrets.enc\0node_modules/x/y.js\0docs/projects/x.md\0tr.env\0' });
+  const lstatSync = target => ({ isSymbolicLink: () => target.endsWith('AGENTS.md') });
+  assert.deepEqual(sourceRoots('/repo', { run, lstatSync }), ['docs', 'package.json', 'src']);
   const failing = () => ({ status: 128, stderr: 'not a git repository' });
   assert.throws(() => sourceRoots('/repo', { run: failing }), /readable git repository/);
 });
