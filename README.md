@@ -1,10 +1,10 @@
-# Code Quality — a Total Recall plugin
+# Code Quality — a Present plugin
 
-One-shot, fail-closed code-quality gates for any repository. The plugin ships a shared **core** (gate runner, report reader, repo detector, config contract). Each repository keeps its own **gate list**, customized through the Total Recall CLI instead of hand-edited files.
+One-shot, fail-closed code-quality gates for any repository. The plugin ships a shared **core** (gate runner, report reader, repo detector, config contract). Each repository keeps its own **gate list**, customized through the Present CLI instead of hand-edited files.
 
 ## Quick start
 
-Run these commands with the installed Total Recall CLI. Read an existing report, or run reviewed configured gates in the correct repository.
+Run these commands with the installed Present CLI. Read an existing report, or run reviewed configured gates in the correct repository.
 
 ### First workflow
 
@@ -20,7 +20,7 @@ Inspect a proposed gate list in `proposal.checks`. `valid` describes the proposa
 
 Run `total-recall code-quality report --json` to read the current repository’s saved gate report. When the configured fast-tier commands are approved, run `total-recall code-quality run --tier fast --json` and inspect the result with `total-recall code-quality report --json`. The run executes repository commands and saves a report. Review the gate list first.
 
-The detector proposes gates. The run needs a Total Recall project brain and configured gates. Gate commands can execute project code. `snapshot` copies source to the configured test node and is a separate cross-host operation.
+The detector proposes gates. The run needs a Present project brain and configured gates. Gate commands can execute project code. `snapshot` copies source to the configured test node and is a separate cross-host operation.
 
 ## What it does
 
@@ -32,10 +32,10 @@ The detector proposes gates. The run needs a Total Recall project brain and conf
 
 ## Install into a repository
 
-Requires Total Recall and a project brain in the target repository (`total-recall init --project`). There is no skill to deploy: the runner stays in this plugin and the repository keeps only its state.
+Requires Present and a project brain in the target repository (`total-recall init --project`). There is no skill to deploy: the runner stays in this plugin and the repository keeps only its state.
 
 ```bash
-total-recall plugin install https://github.com/gregiteen/tr-plugin-code-quality
+total-recall plugin install https://github.com/gregiteen/present-plugin-code-quality
 total-recall code-quality detect            # review the proposal
 total-recall code-quality detect --apply    # or: init (prompts for missing fields)
 total-recall code-quality gate add id=types tier=fast cmd='["npx","tsc","--noEmit"]' parser=tsc
@@ -53,7 +53,7 @@ The runner executes in the current checkout. When `remoteNode` is set, full gate
 
 ## Gates in every repository
 
-A repository gets its gates when Total Recall creates its brain (`init --project`, `new`, `brain ensure`, `plugin create`). Existing repositories are covered with:
+A repository gets its gates when Present creates its brain (`init --project`, `new`, `brain ensure`, `plugin create`). Existing repositories are covered with:
 
 ```bash
 total-recall code-quality coverage          # which registered repositories have gates
@@ -77,7 +77,7 @@ Run development gates in the existing checkout on the Mac mini. Start the one-sh
 | `core/` (runner, report reader, detector, config contract) | this plugin |
 | `.agent/skills/code-quality/config.json`, `reports/`, lock | the repository (state only, no skill content) |
 
-The canonical gate list is a `skill_config` record in the repository's Total Recall project vault. `config.json` is regenerated from it, and hand edits are reported as drift.
+The canonical gate list is a `skill_config` record in the repository's Present project vault. `config.json` is regenerated from it, and hand edits are reported as drift.
 
 ## Data and network access
 
@@ -96,9 +96,9 @@ MIT licensed.
 
 The [Code Quality tracker](docs/projects/in-progress/CODE_QUALITY_CARD/CODE_QUALITY_CARD_PROJECT_TRACKER.md) owns the current runner/report fixes and the card. The old extraction project and September correction findings are historical. In current source the schema and detector live in `core/`, while gate configuration uses the installed host's native writer.
 
-## Install in Total Recall
+## Install in Present
 
-The plugin uses the installed Total Recall runtime for gate configuration. The standalone `core/check.mjs` runner reads a supplied repository state directory. This manifest does not declare an independently vendorable application brick.
+The plugin uses the installed Present runtime for gate configuration. The standalone `core/check.mjs` runner reads a supplied repository state directory. This manifest does not declare an independently vendorable application brick.
 
 For structured output, use `total-recall code-quality report --json`. The existing positional `report json` is equivalent. Use `report --review-diagnostics --json` for cached failed gates, locations and observed snippets. Missing, stale and non-clean reports exit nonzero. See the [Code Quality project tracker](docs/projects/in-progress/CODE_QUALITY_CARD/CODE_QUALITY_CARD_PROJECT_TRACKER.md).
 

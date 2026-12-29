@@ -11,9 +11,9 @@ Inspect quality evidence across the repositories registered on this node. Run de
 
 ## When to Use
 
-Use the `code-quality` Total Recall plugin (`total-recall code-quality`) for fleet triage and repository gate work.
+Use the `code-quality` Present plugin (`total-recall code-quality`) for fleet triage and repository gate work.
 
-Every active repository must have a Total Recall project brain, SSSS and configured code-quality gates; passing tests alone is no substitute for gates. Creating or ensuring a project brain through `init --project`, `new` (it runs `init --project`), `brain ensure`, `brain register` or `plugin create` configures gates from the repository while this plugin is enabled, and never overwrites an existing gate list. Plain `init` without `--project` sets up no gates. At session start, report every repository without gates (`coverage`, `gate-status`) and set them up with `ensure`. When a repository cannot be covered, improve this shared plugin or the scaffold instead of working around it locally.
+Every active repository must have a Present project brain, SSSS and configured code-quality gates; passing tests alone is no substitute for gates. Creating or ensuring a project brain through `init --project`, `new` (it runs `init --project`), `brain ensure`, `brain register` or `plugin create` configures gates from the repository while this plugin is enabled, and never overwrites an existing gate list. Plain `init` without `--project` sets up no gates. At session start, report every repository without gates (`coverage`, `gate-status`) and set them up with `ensure`. When a repository cannot be covered, improve this shared plugin or the scaffold instead of working around it locally.
 
 ## Commands
 
@@ -56,7 +56,7 @@ An empty active scope is `unobserved`. Missing paths or active evidence gaps yie
 
 The fleet collector uses authenticated Mesh access and the Plugin Manager inventory. It probes declared read-only status operations every 15 minutes. A valid structured reply records `responded`. A failed command records `failed`. An unsupported operation stays `unobserved`. Only Code Quality reports a versioned quality verdict in this sample. A cached row keeps its age and transport state after contact fails.
 
-Set the expected always-on hosts with `fleet-watch --expect <host[,host]>` from the collector node. Place the task through Total Recall Automations. The selected task observes each minute and marks a required heartbeat missing at five minutes. Sleeping or unselected hosts retain explicit coverage states. `--notify` uses Operator Alerts for a missing heartbeat or its verified return.
+Set the expected always-on hosts with `fleet-watch --expect <host[,host]>` from the collector node. Place the task through Present Automations. The selected task observes each minute and marks a required heartbeat missing at five minutes. Sleeping or unselected hosts retain explicit coverage states. `--notify` uses Operator Alerts for a missing heartbeat or its verified return.
 
 Run gates on the sanctioned node before opening a repair case. Add `--execute` to dispatch a verified failure to Codex through Metaharness in an isolated worktree. One case reserves each failing revision and set of gates. After Metaharness finishes, run `repair --verify <case-id> --json` on that node. The command reruns the original tier and requires passing results for each originally failed gate on a new clean revision. Verified worktrees remain available to the repository owner for integration.
 

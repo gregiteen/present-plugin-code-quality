@@ -4,7 +4,7 @@
   "name": "Code Quality",
   "version": "0.4.15",
   "description": "Repository quality status, gate coverage, lint rules, and test compliance reporting.",
-  "author": "Total Recall contributors",
+  "author": "Present contributors",
   "license": "MIT",
   "use_cases": [
     "software-development"

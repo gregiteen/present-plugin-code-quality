@@ -11,6 +11,6 @@ operations: [ensure, gate-status]
 ---
 <section data-design-component="workflow">
   <h2>Set up gates where there are none</h2>
-  <p>Run <code>ensure</code> in a repository with a Total Recall project brain. It detects the checks the repository already declares and records them. A repository that already has a list is left exactly as it is.</p>
+  <p>Run <code>ensure</code> in a repository with a Present project brain. It detects the checks the repository already declares and records them. A repository that already has a list is left exactly as it is.</p>
   <p>Preview first with <code>ensure --dry-run</code>. To cover every active registered project, run it with the all option from any repository.</p>
 </section>
