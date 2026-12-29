@@ -11,36 +11,38 @@ Inspect quality evidence across the repositories registered on this node. Run de
 
 ## When to Use
 
-Use the `code-quality` Present plugin (`total-recall code-quality`) for fleet triage and repository gate work.
+Use the `code-quality` Present plugin (`present code-quality`) for fleet triage and repository gate work.
 
 Every active repository must have a Present project brain, SSSS and configured code-quality gates; passing tests alone is no substitute for gates. Creating or ensuring a project brain through `init --project`, `new` (it runs `init --project`), `brain ensure`, `brain register` or `plugin create` configures gates from the repository while this plugin is enabled, and never overwrites an existing gate list. Plain `init` without `--project` sets up no gates. At session start, report every repository without gates (`coverage`, `gate-status`) and set them up with `ensure`. When a repository cannot be covered, improve this shared plugin or the scaffold instead of working around it locally.
 
 ## Commands
 
 ```bash
-total-recall code-quality --help
-total-recall code-quality report  # Read the latest gate report or --review-diagnostics, with --json for machine output. Never starts a check
-total-recall code-quality report --runs --json  # Read up to 20 private, durable gate run receipts
-total-recall code-quality run --tier full  # Run every configured gate in the current checkout and persist the report
-total-recall code-quality snapshot  # Copy the exact source under test (git file lists of this repo and linked plugin repos, secrets refused) to the test node, with a SHA-256 manifest
-total-recall code-quality gate  # List, add or remove this repository's gates (validated, recorded in the project vault)
-total-recall code-quality config  # Get, set, validate, check, rebuild or import the repo-layer config
-total-recall code-quality detect  # Propose gates from the repository (--apply to record them)
-total-recall code-quality init  # Create the repo-layer config from defaults, detection and prompts
-total-recall code-quality ensure  # Set up gates where a repository has none (--all for active projects); never replaces a list
-total-recall code-quality coverage  # Which registered repositories have gates, and how old their reports are
-total-recall code-quality status --json  # Versioned node-local receipt with counts and anomaly totals
-total-recall code-quality status --findings --json  # Authorized local triage with project names and report revisions
-total-recall code-quality status --inventory --json  # Redacted Mesh sample with owner plugin inventory
-total-recall code-quality fleet-watch --dry-run --json  # Probe Mesh without persisting or sending alerts
-total-recall code-quality fleet-report --json  # Read the collector's saved SSSS status
-total-recall code-quality repair --repo <path> --json  # Validate a repository's current repair eligibility
-total-recall code-quality repair-watch --json  # Advance the authorized automatic repair queue
-total-recall code-quality plugin-check  # Validate the plugin in this repository; exits 1 on a problem
-total-recall code-quality gate-status  # One line: does this repository have gates, and did the last run pass
+present code-quality --help
+present code-quality report  # Read the latest gate report or --review-diagnostics, with --json for machine output. Never starts a check
+present code-quality report --runs --json  # Read up to 20 private, durable gate run receipts
+present code-quality run --tier fast  # Run fast configured gates (~5s) during iterative development
+present code-quality run --tier full  # Run every configured gate (frozen release commits or explicit release verification)
+present code-quality test -- --changed  # Run affected-only tests during iterative work
+present code-quality snapshot  # Copy the exact source under test (git file lists of this repo and linked plugin repos, secrets refused) to the test node, with a SHA-256 manifest
+present code-quality gate  # List, add or remove this repository's gates (validated, recorded in the project vault)
+present code-quality config  # Get, set, validate, check, rebuild or import the repo-layer config
+present code-quality detect  # Propose gates from the repository (--apply to record them)
+present code-quality init  # Create the repo-layer config from defaults, detection and prompts
+present code-quality ensure  # Set up gates where a repository has none (--all for active projects); never replaces a list
+present code-quality coverage  # Which registered repositories have gates, and how old their reports are
+present code-quality status --json  # Versioned node-local receipt with counts and anomaly totals
+present code-quality status --findings --json  # Authorized local triage with project names and report revisions
+present code-quality status --inventory --json  # Redacted Mesh sample with owner plugin inventory
+present code-quality fleet-watch --dry-run --json  # Probe Mesh without persisting or sending alerts
+present code-quality fleet-report --json  # Read the collector's saved SSSS status
+present code-quality repair --repo <path> --json  # Validate a repository's current repair eligibility
+present code-quality repair-watch --json  # Advance the authorized automatic repair queue
+present code-quality plugin-check  # Validate the plugin in this repository; exits 1 on a problem
+present code-quality gate-status  # One line: does this repository have gates, and did the last run pass
 ```
 
-Use focused tests for the changed behavior and nearby regressions while you work. Run full suites and full gates through `total-recall code-quality run --tier full` whenever they are needed, without asking the operator: the plugin monitors the run. Reuse an existing passing full receipt when it matches the current clean revision, gate configuration, and sanctioned host.
+Follow the Fast Ship Sequence: use `present code-quality run --tier fast` and focused or `-- --changed` tests for iterative changes; reserve `present code-quality run --tier full` for frozen release commits or explicit release verification. Reuse an existing passing full receipt when it matches the current clean revision, gate configuration, and sanctioned host.
 
 The default `fast` tier runs only fast gates. Use `full` to run every configured gate. Start the one-shot gate in the background on the repository’s sanctioned machine and join it before using the result. The runner always takes the per-repository lock; leave an active repository lock to its owning run.
 
