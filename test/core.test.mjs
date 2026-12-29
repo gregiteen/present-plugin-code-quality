@@ -273,33 +273,32 @@ test('without git metadata, grep gates walk the filesystem instead of scanning n
   assert.deepEqual(run.report.findings.map((f) => f.file), ['bad.mjs']);
 });
 
-test('--steal-lock refuses a verified live holder and takes a dead one', async () => {
+test('--steal-lock refuses a verified live repo lock holder and takes a dead one', async () => {
   makeRepo();
-  writeConfig({ globalLock: true, checks: [{ id: 'probe', cmd: [process.execPath, '-e', 'process.exit(0)'] }] });
-  const lockDir = path.join(home, '.agent', 'skills', 'code-quality');
-  fs.mkdirSync(lockDir, { recursive: true });
+  writeConfig({ checks: [{ id: 'probe', cmd: [process.execPath, '-e', 'process.exit(0)'] }] });
+  const repoLockPath = path.join(repo, '.agent', 'skills', 'code-quality', '.check.lock');
   // A live process whose command line carries the runner's entry tail.
   const holder = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)', path.join('code-quality', 'core', 'check.mjs')], { stdio: 'ignore' });
   try {
-    const lock = { pid: holder.pid, entryTail: path.join('code-quality', 'core', 'check.mjs'), repoRoot: '/elsewhere', startedAt: new Date().toISOString() };
-    fs.writeFileSync(path.join(lockDir, '.global-check.lock'), JSON.stringify(lock));
+    const lock = { pid: holder.pid, entryTail: path.join('code-quality', 'core', 'check.mjs'), repoRoot: repo, startedAt: new Date().toISOString() };
+    fs.writeFileSync(repoLockPath, JSON.stringify(lock));
     const refused = runCheck('--steal-lock');
     assert.equal(refused.status, 3);
     assert.match(refused.stderr, /refused/);
     assert.equal(holder.exitCode, null, 'the live holder must not be killed');
 
-    fs.writeFileSync(path.join(lockDir, '.global-check.lock'), JSON.stringify({ ...lock, pid: 999999 }));
+    fs.writeFileSync(repoLockPath, JSON.stringify({ ...lock, pid: 999999 }));
     const taken = runCheck();
     assert.equal(taken.status, 0, taken.stderr);
-    assert.equal(fs.existsSync(path.join(lockDir, '.global-check.lock')), false, 'lock released after the run');
+    assert.equal(fs.existsSync(repoLockPath), false, 'lock released after the run');
   } finally {
     holder.kill('SIGKILL');
   }
 });
 
-test('a live machine-wide lock does not block a gate unless the repo opts in', () => {
+test('a legacy machine-wide lock file never blocks unrelated repos even with legacy globalLock:true in config', () => {
   makeRepo();
-  writeConfig({ checks: [{ id: 'probe', cmd: [process.execPath, '-e', 'process.exit(0)'] }] });
+  writeConfig({ globalLock: true, checks: [{ id: 'probe', cmd: [process.execPath, '-e', 'process.exit(0)'] }] });
   const lockDir = path.join(home, '.agent', 'skills', 'code-quality');
   fs.mkdirSync(lockDir, { recursive: true });
   const holder = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)', path.join('code-quality', 'core', 'check.mjs')], { stdio: 'ignore' });
@@ -308,15 +307,9 @@ test('a live machine-wide lock does not block a gate unless the repo opts in', (
       pid: holder.pid, entryTail: path.join('code-quality', 'core', 'check.mjs'),
       repoRoot: '/elsewhere', startedAt: new Date().toISOString(),
     }));
-    // Default config: the machine-wide lock is not taken, so another host's
-    // run (or a concurrent Cloudroom worker) never blocks this gate.
+    // PM compute admission replaces legacy machine-wide lockfiles: unrelated repos never block.
     const concurrent = runCheck();
     assert.equal(concurrent.status, 0, concurrent.stderr);
-    // Opting in restores serialization for a genuinely shared host.
-    writeConfig({ globalLock: true, checks: [{ id: 'probe', cmd: [process.execPath, '-e', 'process.exit(0)'] }] });
-    const serialized = runCheck();
-    assert.equal(serialized.status, 3, serialized.stderr);
-    assert.match(serialized.stderr, /already running/);
   } finally {
     holder.kill('SIGKILL');
   }

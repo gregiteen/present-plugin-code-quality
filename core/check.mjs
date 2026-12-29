@@ -278,7 +278,56 @@ function acquireLock(lockPath, label) {
 }
 
 const heldLocks = [];
+let heldPmComputeSlotId = null;
+
+function acquirePmComputeSlot() {
+  if (process.env.TR_CODE_QUALITY_SKIP_PM_COMPUTE === '1') return null;
+  const repoName = path.basename(REPO_ROOT);
+  const maxAttempts = 4;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const raw = execFileSync('total-recall', [
+        'project-manager', 'compute', 'acquire',
+        '--kind', 'gate',
+        '--repo', repoName,
+        '--pid', String(process.pid),
+        '--json',
+      ], { encoding: 'utf8', timeout: 8000, stdio: ['ignore', 'pipe', 'ignore'] });
+      const parsed = JSON.parse(raw);
+      if (parsed?.admitted && parsed.slot?.id) {
+        heldPmComputeSlotId = parsed.slot.id;
+        return parsed.slot;
+      }
+      if (parsed && parsed.admitted === false) {
+        const waitMs = Math.min(10_000, Math.max(1000, Number(parsed.waitMs) || 3000));
+        if (attempt < maxAttempts) {
+          console.error(`⏳ [code-quality] PM compute saturated (${parsed.reason || 'waiting'}); retrying in ${Math.round(waitMs / 1000)}s (${attempt}/${maxAttempts})…`);
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, waitMs);
+          continue;
+        }
+        console.error(`⚠  [code-quality] PM compute still busy after ${maxAttempts} checks; proceeding under host load monitor.`);
+      }
+      return null;
+    } catch {
+      return null; // Fail open if PM compute CLI is unavailable in isolated test environments
+    }
+  }
+  return null;
+}
+
+function releasePmComputeSlot() {
+  if (!heldPmComputeSlotId) return;
+  const id = heldPmComputeSlotId;
+  heldPmComputeSlotId = null;
+  try {
+    execFileSync('total-recall', ['project-manager', 'compute', 'release', '--id', id, '--json'], {
+      encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'],
+    });
+  } catch { /* best-effort release; PID liveness pruning cleans up otherwise */ }
+}
+
 function releaseLocks() {
+  releasePmComputeSlot();
   for (const lockPath of heldLocks.splice(0)) {
     try {
       const meta = JSON.parse(readFileSync(lockPath, 'utf8'));
@@ -847,18 +896,13 @@ async function main() {
     console.error(`ℹ  [code-quality] tier=${TIER}: skipping ${skippedChecks.length} higher-tier check(s): ${names}`);
   }
 
-  // The machine-wide lock is for a single shared host where concurrent gates
-  // would contend for the same CPU and disk. That assumption does not hold when
-  // work is distributed across several machines and Cloudroom workers, so the
-  // lock is opt-in: set `"globalLock": true` in the repo config only when this
-  // checkout really is the one shared runner. `--no-global-lock` still forces it
-  // off for a one-shot run. The per-repo lock below always applies.
-  if (config.globalLock === true && !NO_GLOBAL_LOCK) {
-    acquireLock(GLOBAL_LOCK_PATH, 'machine-wide');
-    heldLocks.push(GLOBAL_LOCK_PATH);
-  }
+  // Project Manager owns machine-wide compute admission (`present project-manager compute`)
+  // via load-aware AIMD slots — arbitrary machine-wide `.global-check.lock` files are retired
+  // so unrelated repositories never block each other when host capacity is available.
+  // Only the per-repo `.check.lock` applies to protect this repository's `latest.json`.
   acquireLock(LOCK_PATH, 'repo');
   heldLocks.push(LOCK_PATH);
+  acquirePmComputeSlot();
   const managedLoad = await registerManagedLoad();
 
   const startedAt = new Date().toISOString();
