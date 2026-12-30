@@ -4,6 +4,7 @@ reports/
 *.tmp
 .env*
 .agent/skills/total-recall/
+.agent/skills/start/
 dist/
 *.ucw.json
 .DS_Store
