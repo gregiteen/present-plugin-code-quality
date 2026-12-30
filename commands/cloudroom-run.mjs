@@ -12,7 +12,21 @@ import { currentCommit } from './commit-source.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const q = value => "'" + String(value).replaceAll("'", "'\\''") + "'";
-const nodePattern = /^[a-zA-Z0-9][a-zA-Z0-9.-]{0,127}$/;
+const nodePattern = /^(?=.{1,128}$)[A-Za-z0-9](?:[A-Za-z0-9_'\u2019-]*(?: [A-Za-z0-9_'\u2019-]+)*)?(?:\.[A-Za-z0-9_'\u2019-]+(?: [A-Za-z0-9_'\u2019-]+)*)*$/;
+export function containerHostname(node) {
+  const cleaned = String(node || "")
+    .normalize("NFKD")
+    .replace(/['\u2019]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9.]+/g, "-")
+    .split(".")
+    .map(label => label.replace(/^-+|-+$/g, "").slice(0, 63))
+    .filter(Boolean)
+    .join(".")
+    .slice(0, 63)
+    .replace(/[-.]+$/g, "");
+  return cleaned || "cloudroom-worker";
+}
 const digestPattern = /^[a-f0-9]{64}$/;
 const namePattern = /^cq-[a-f0-9-]{36}$/;
 const configRel = '.agent/skills/code-quality/config.json';
@@ -201,7 +215,7 @@ export function remoteCommand({name,digest,image,tier,node,configDigest,dependen
       'node -e '+q("const fs=require('node:fs');const [rc,start,finish,unchanged]=process.argv.slice(1);let report=null,rawReport=null;try{report=JSON.parse(fs.readFileSync(process.env.TR_CODE_QUALITY_STATE+'/reports/latest.json'));const raw=fs.readFileSync(process.env.TR_CODE_QUALITY_STATE+'/reports/latest.txt','utf8');rawReport=raw.length>262144?raw.slice(0,131072)+'\\n[output middle omitted]\\n'+raw.slice(-131072):raw}catch{};console.log(JSON.stringify({exitCode:Number(rc),startedMs:Number(start),finishedMs:Number(finish),sourceUnchanged:unchanged==='true',runnerDigest:process.env.CQ_RUNNER_SHA,runtimeVersion:process.env.CQ_RUNTIME_VERSION,report,rawReport}));")+' "$rc" "$start" "$finish" "$unchanged"',
       'exit "$rc"'
     ].join('\n')),
-    'tar -C "$src" -cf - . | timeout --kill-after=10 520 docker run -i --rm --name "$name" --hostname '+q(node)+' --pull never --network none --memory '+memory+' --memory-swap '+memory+' --cpus .75 --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges --read-only --user 1000:1000 --tmpfs /work:rw,nosuid,nodev,size='+scratch+',uid=1000,gid=1000,mode=0700 --tmpfs /tmp:rw,exec,nosuid,nodev,size=128m,uid=1000,gid=1000,mode=1777 --env CQ_RUNNER_SHA --env CQ_RUNTIME_VERSION \\',
+    'tar -C "$src" -cf - . | timeout --kill-after=10 520 docker run -i --rm --name "$name" --hostname '+q(containerHostname(node))+' --pull never --network none --memory '+memory+' --memory-swap '+memory+' --cpus .75 --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges --read-only --user 1000:1000 --tmpfs /work:rw,nosuid,nodev,size='+scratch+',uid=1000,gid=1000,mode=0700 --tmpfs /tmp:rw,exec,nosuid,nodev,size=128m,uid=1000,gid=1000,mode=1777 --env CQ_RUNNER_SHA --env CQ_RUNTIME_VERSION \\',
     ...['src','bin','scaffold','node_modules','package.json','metadata.plugin.schema.json','templates'].map(p=>'  --mount "type=bind,src=$runtime/'+p+',dst=/opt/tr/'+p+',readonly" \\'),
     '  '+q(image)+' sh -c "$worker"'
   ].join('\n');

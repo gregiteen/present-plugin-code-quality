@@ -258,6 +258,45 @@ test('sourceRoots reduces the git inventory to safe top-level roots', () => {
   assert.throws(() => sourceRoots('/repo', { run: failing }), /readable git repository/);
 });
 
+test('Mesh display names with spaces and apostrophes validate, skip laptop Cloudroom peers on auto, and honor auto localFallback on remote failure', async () => {
+  assert.equal(parseRouteArgs(['--node', "Primary's Cloud Server"]).node, "Primary's Cloud Server");
+  assert.equal(parseRouteArgs(['--node', "Builder\u2019s Node"]).node, "Builder\u2019s Node");
+  assert.throws(() => parseRouteArgs(['--node', 'foo..bar']), /Invalid --node/);
+  const peers = [
+    { name: "Builder\u2019s MacBook Pro", hostname: 'builder-mbp.example.invalid', ip: '198.51.100.6', online: true },
+    { name: "Primary's Cloud Server", hostname: 'cloud.example.invalid', ip: '198.51.100.1', role: 'production', online: true },
+  ];
+  const accesses = {
+    "Builder\u2019s MacBook Pro": { user: 'dev', host: '198.51.100.6' },
+    "Primary's Cloud Server": { user: 'root', host: '198.51.100.1' },
+  };
+  const targets = selectRouteTargets({
+    route: 'auto',
+    peers,
+    accesses,
+    cloudroom: { image },
+    cloudroomReady: { "Builder\u2019s MacBook Pro": true, "Primary's Cloud Server": true },
+  });
+  assert.deepEqual(targets.map(t => `${t.kind}:${t.node}`), ["cloudroom:Primary's Cloud Server"]);
+
+  const root = fs_mkRepo({ route: { mode: 'auto', localFallback: true, includePaths: ['package.json'] }, cloudroom: { image } });
+  const tr = async args => args.includes('nodes')
+    ? { exitCode: 0, data: { nodes: [{ os_hostname: "Primary's Cloud Server", hostname: 'cloud.example.invalid', ip: '198.51.100.1', role: 'production', online: true, self: false }] } }
+    : { exitCode: 0, data: null };
+  const failingCloudroom = async () => ({ ok: false, exitCode: 2, runId: 'cq-fail' });
+  const evidence = await routeRun(['--tier', 'fast', '--json'], {
+    tr, cwd: root, runCloudroomFn: failingCloudroom,
+    access: async () => ({ "Primary's Cloud Server": { user: 'root', host: '198.51.100.1' } }),
+    probe: async () => ({ "Primary's Cloud Server": { cli: true, cloudroom: true } }),
+  });
+  assert.equal(evidence.ok, true);
+  assert.equal(evidence.local, true);
+  assert.equal(evidence.fallback, true);
+  assert.equal(evidence.backend, 'local');
+  assert.equal(evidence.attempts[0].kind, 'cloudroom');
+  assert.equal(evidence.attempts[0].ok, false);
+});
+
 function fs_mkRepo(config = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cq-route-'));
   const state = path.join(root, '.agent', 'skills', 'code-quality');

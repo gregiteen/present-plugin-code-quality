@@ -26,7 +26,7 @@ import snapshot from './snapshot.mjs';
 import { runCloudroom } from './cloudroom-run.mjs';
 
 export const ROUTE_MODES = ['auto', 'mesh', 'cloudroom', 'local'];
-const nodePattern = /^[a-zA-Z0-9][a-zA-Z0-9.-]{0,127}$/;
+const nodePattern = /^(?=.{1,128}$)[A-Za-z0-9](?:[A-Za-z0-9_'\u2019-]*(?: [A-Za-z0-9_'\u2019-]+)*)?(?:\.[A-Za-z0-9_'\u2019-]+(?: [A-Za-z0-9_'\u2019-]+)*)*$/;
 const CONFIG_REL = path.join('.agent', 'skills', 'code-quality', 'config.json');
 const CQ_JOB_DEST_RE = /^~\/tr-checks\/cq-job-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function readPinnedLeaderHosts() {
@@ -146,13 +146,14 @@ export function openPeers(nodes) {
 export function selectRouteTargets({ route = 'auto', peers = [], accesses = {},
   cloudroom = null, cloudroomReady = {}, node = null } = {}) {
   const ordered = [];
-  const usable = peer => !node || peer.name === node || peer.ip === node;
+  const usable = peer => !node || peer.name === node || peer.hostname === node || peer.ip === node;
   const selected = peers.filter(usable);
   if (route === 'cloudroom' && !(cloudroom && cloudroom.image)) {
     throw new Error('Cloudroom route requires a prepared image (config.cloudroom.image or --image)');
   }
   if ((route === 'cloudroom' || route === 'auto') && cloudroom && cloudroom.image) {
     for (const peer of selected) {
+      if (!node && isLaptopTarget(peer)) continue;
       if (cloudroomReady[peer.name] !== true) continue;
       if (!accesses[peer.name]?.user || !accesses[peer.name]?.host) continue;
       ordered.push({ kind: 'cloudroom', node: peer.name, reason: 'cloudroom-core-ready' });
@@ -295,6 +296,12 @@ export async function routeRun(args, {
         if (dest) await cleanupRemoteJobDir({ node: target.node, dest, trRaw });
       }
     }
+  }
+  if (route === 'auto' && localFallback) {
+    evidence.backend = 'local';
+    evidence.node = os.hostname();
+    evidence.attempts.push({ kind: 'local', ok: true, reason: 'local-fallback-after-remote-failure' });
+    return finish({ ok: true, fallback: true, local: true, repo: root, args: ['--tier', options.tier] });
   }
   return finish({ ok: false, error: 'Every routed target failed', exitCode: 2 });
 }

@@ -9,7 +9,7 @@ import { trJson } from '../core/fleet-io.mjs';
 const hash = data => createHash('sha256').update(data).digest('hex');
 const digest = /^[a-f0-9]{64}$/;
 const imageId = /^sha256:[a-f0-9]{64}$/;
-const nodeId = /^[A-Za-z0-9][A-Za-z0-9.-]{0,127}$/;
+const nodeId = /^(?=.{1,128}$)[A-Za-z0-9](?:[A-Za-z0-9_'\u2019-]*(?: [A-Za-z0-9_'\u2019-]+)*)?(?:\.[A-Za-z0-9_'\u2019-]+(?: [A-Za-z0-9_'\u2019-]+)*)*$/;
 const q = value => "'" + String(value).replaceAll("'", "'\\''") + "'";
 
 export function reviewNpmLock(packageBytes, lockBytes) {

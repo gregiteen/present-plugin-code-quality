@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCloudroomRun, savedCloudroomArgs, remoteCommand, verifyWorker, cloudroomAdmission } from '../commands/cloudroom-run.mjs';
+import { parseCloudroomRun, savedCloudroomArgs, remoteCommand, verifyWorker, cloudroomAdmission, containerHostname } from '../commands/cloudroom-run.mjs';
 const digest='a'.repeat(64);
 const base=['--backend','cloudroom','--node','test-cloud','--image','sha256:'+digest,'--include-path','src'];
 test('explicit backend requires approved node, pinned image and source scope',()=>{
@@ -53,3 +53,11 @@ test('normal gate command uses saved reviewed policy, or fails closed',()=>{
  assert.match(exclusive,/flock -u 8/);
  assert.match(exclusive,/exec 8>&- 9>&-/);
  });
+
+test('Mesh display names with spaces and apostrophes parse and map to RFC-1123 container hostnames', () => {
+  const parsed = parseCloudroomRun(['--backend', 'cloudroom', '--node', "Primary's Cloud Server", '--image', 'sha256:' + digest, '--include-path', 'src']);
+  assert.equal(parsed.node, "Primary's Cloud Server");
+  assert.equal(containerHostname("Primary's Cloud Server"), 'primarys-cloud-server');
+  const cmd = remoteCommand({ name: 'cq-00000000-0000-4000-8000-000000000001', digest, image: 'sha256:' + digest, tier: 'fast', node: "Primary's Cloud Server", configDigest: digest });
+  assert.ok(cmd.includes("--hostname ") && cmd.includes("primarys-cloud-server") && !cmd.includes("Primary's Cloud Server"));
+});
