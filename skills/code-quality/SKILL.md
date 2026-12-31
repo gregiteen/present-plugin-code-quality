@@ -1,7 +1,7 @@
 ---
 name: code-quality
 description: "Check fleet quality status, triage repository anomalies and run deterministic code-quality gates."
-version: 0.4.15
+version: 0.4.17
 repo_scoped: false
 ---
 
