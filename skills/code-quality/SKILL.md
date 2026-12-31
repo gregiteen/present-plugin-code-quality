@@ -19,6 +19,7 @@ Every active repository must have a Present project brain, SSSS and configured c
 
 ```bash
 present code-quality --help
+present code-quality home-summary --json  # Native scoped read: minimized cached status/counts; no paths, reports, or gate execution
 present code-quality report  # Read the latest gate report or --review-diagnostics, with --json for machine output. Never starts a check
 present code-quality report --runs --json  # Read up to 20 private, durable gate run receipts
 present code-quality run --tier fast  # Run fast configured gates (~5s) during iterative development

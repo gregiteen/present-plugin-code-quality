@@ -168,6 +168,39 @@ export function buildReportView(reportFile, { now = Date.now(), inspectGit = tru
   };
 }
 
+// Browser-facing receipt projection. Fixed selected repository; only bounded
+// numeric counts and enumerated status leave the owner. No paths, filenames,
+// host identity, revisions, gate IDs, diagnostics, or tool output.
+export function projectHomeSummary(view) {
+  const allowed = new Set(['clean','partial','stale','unknown-freshness','zero-scope','failed','unparsed-failure','infrastructure','foreign','unreadable','missing']);
+  let status = allowed.has(view?.status) ? view.status : 'unreadable';
+  if (status === 'clean' && view.clean !== true) status = 'unreadable';
+  const measured = !['missing','unreadable','foreign'].includes(status);
+  const number = value => Number.isSafeInteger(value) && value >= 0 ? value : null;
+  const gates = measured && Array.isArray(view.gates) ? view.gates : null;
+  return {
+    ok:true, status, clean:status==='clean',
+    tier:['fast','full'].includes(view?.tier) && measured ? view.tier : null,
+    ageMs:measured ? number(view.ageMs) : null,
+    durationMs:measured ? number(view.durationMs) : null,
+    passed:gates ? gates.filter(g=>g.ok===true&&!g.skipped&&!g.spawnError&&!g.timedOut).length : null,
+    skipped:gates ? gates.filter(g=>g.skipped===true).length : null,
+    failed:gates ? gates.filter(g=>!g.skipped&&(g.ok!==true||g.spawnError||g.timedOut)).length : null,
+    totalFindings:measured ? number(view.totalFindings) : null,
+    blockingFindings:measured ? number(view.blockingFindings) : null,
+  };
+}
+
+export function readNativeHomeSummary(args, {cwd=process.cwd(), now=Date.now()}={}) {
+  if (!Array.isArray(args) || args.length>1 || args.some(arg=>arg!=='--json')) {
+    throw new Error('Invalid native summary arguments');
+  }
+  // Never follow a general CLI state override or accept a report path from a browser.
+  const selectedState = stateDir(cwd, {HOME:process.env.HOME});
+  const view=buildReportView(path.join(selectedState,'reports','latest.json'),{cwd,now});
+  return projectHomeSummary(view);
+}
+
 export function wantsStructuredReport(args) {
   return args[0] === 'json' || args.includes('--json') || args.includes('--review-diagnostics');
 }

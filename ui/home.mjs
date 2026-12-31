@@ -21,12 +21,13 @@ const STATUS_LABEL = {
   infrastructure: "Infrastructure failure",
   unreadable: "Report unreadable",
   missing: "No report",
+  foreign: "Different repository",
 };
 
 const TONE = {
   clean: "ok",
   partial: "warn", stale: "warn", "unknown-freshness": "warn", "zero-scope": "warn",
-  failed: "bad", "unparsed-failure": "bad", infrastructure: "bad", unreadable: "bad", missing: "bad",
+  failed: "bad", "unparsed-failure": "bad", infrastructure: "bad", unreadable: "bad", missing: "bad", foreign: "bad",
 };
 
 const OPERATIONS = [
@@ -84,6 +85,48 @@ dt { color: var(--cq-muted); } dd { margin: 0; overflow-wrap: anywhere; }
 button { font: inherit; min-height: 44px; padding: 8px 14px; border-radius: 6px; cursor: pointer; color: var(--cq-text); background: transparent; border: 1px solid var(--cq-border); }
 button.primary { color: var(--cq-on-primary); background: var(--cq-primary); border-color: var(--cq-primary); }
 button.primary:hover { background: var(--cq-primary-strong); }
+:host([data-native]) {
+  --cq-bg: transparent;
+  --cq-surface: var(--ph-obj-bg,rgba(247,247,244,.85));
+  --cq-border: var(--ph-obj-border,rgba(114,112,106,.24));
+  --cq-text: var(--ph-obj-ink,#343841);
+  --cq-muted: var(--ph-muted,var(--ph-obj-muted,#676a70));
+  --cq-primary: #94731a;
+  --cq-raised: var(--ph-raised,rgba(226,221,202,.5));
+  font-family: var(--font-body,'Space Grotesk',system-ui,sans-serif);
+}
+:host([data-native][data-theme="dark"]) {
+  --cq-surface: var(--ph-obj-bg,rgba(56,59,64,.86));
+  --cq-border: var(--ph-obj-border,rgba(190,190,183,.24));
+  --cq-text: var(--ph-obj-ink,#e9e9e6);
+  --cq-muted: var(--ph-muted,var(--ph-obj-muted,#bfc2c8));
+  --cq-primary:#e1c76d;
+  --cq-raised:var(--ph-raised,rgba(103,100,81,.34));
+}
+.native { display:grid; gap:12px; padding:clamp(10px,2.5vw,22px); color:var(--cq-text); min-width:0; }
+.native * { box-sizing:border-box; min-width:0; }
+.native header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.native h1 { margin:0; font-weight:650; font-size:clamp(21px,4vw,30px); letter-spacing:-.025em; }
+.native h2 { margin:0; font-size:16px; font-weight:650; }
+.native p { margin:0; overflow-wrap:anywhere; }
+.native .panel { border-radius:var(--glass-radius-card,18px); background:var(--cq-surface); padding:14px; display:grid; gap:10px; box-shadow:0 5px 18px rgba(81,79,67,.07); backdrop-filter:blur(14px); }
+.native button { border-radius:var(--glass-radius-button,12px); width:44px; height:44px; padding:0; display:grid; place-items:center; background:var(--cq-surface); color:var(--cq-primary); font-size:22px; touch-action:manipulation; }
+.native button:disabled { opacity:.5; cursor:not-allowed; }
+.native button:focus-visible,.native summary:focus-visible { outline:2px solid var(--cq-primary); outline-offset:2px; }
+.native .hero { display:grid; gap:8px; }
+.native .hero strong { font-size:clamp(24px,5vw,34px); font-weight:670; letter-spacing:-.035em; }
+.native .metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.native .metric { padding:11px; border-radius:var(--glass-radius-button,12px); background:var(--cq-raised); display:grid; gap:4px; }
+.native .metric output { font-size:clamp(21px,4vw,30px); font-weight:650; color:var(--cq-text); font-variant-numeric:tabular-nums; }
+.native .metric small { color:var(--cq-muted); }
+.native details summary { min-height:44px; cursor:pointer; padding:10px 0; }
+.native .tone-ok { color:#217452; }
+.native .tone-warn { color:#856314; }
+.native .tone-bad { color:#ac3d37; }
+:host([data-native][data-theme="dark"]) .native .tone-ok {color:#7cdbac;}
+:host([data-native][data-theme="dark"]) .native .tone-warn {color:#e1c76d;}
+:host([data-native][data-theme="dark"]) .native .tone-bad {color:#f6a49e;}
+@media(prefers-reduced-motion:no-preference){.native button{transition:transform .16s,background-color .16s}.native button:active{transform:scale(.96)}}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 `;
 
@@ -123,10 +166,20 @@ export class CodeQualityHome extends HTMLElement {
   #root = null;
   #readError = "";
   #reading = false;
+  #unsubScope = null;
+  #epoch = 0;
+  #scope = null;
+
+  get nativeMode() { return typeof this.#host?.onScopeChange === "function" && !!this.#host.scope; }
 
   get host() { return this.#host; }
   set host(value) {
+    this.#epoch++;
+    this.#reading = false;
+    this.#view = null;
+    if (typeof this.#unsubScope === "function") { this.#unsubScope(); this.#unsubScope=null; }
     this.#host = value || null;
+    this.toggleAttribute("data-native", this.nativeMode);
     if (typeof this.#unsubTheme === "function") {
       try { this.#unsubTheme(); } catch {}
       this.#unsubTheme = null;
@@ -136,11 +189,26 @@ export class CodeQualityHome extends HTMLElement {
     if (typeof value?.surface?.onThemeChange === "function") {
       this.#unsubTheme = value.surface.onThemeChange(next => this.#applyTheme(next));
     }
-    if (this.isConnected && value) void this.#reload();
+    if (this.nativeMode) {
+      this.#unsubScope = value.onScopeChange(next=>this.#scopeChanged(next));
+      this.#scopeChanged(value.scope);
+    } else if (this.isConnected && value) void this.#reload();
+  }
+
+  #scopeChanged(scope) {
+    this.#epoch++;
+    this.#view=null;
+    this.#scope=scope;
+    this.#readError="";
+    this.#reading=false;
+    if (this.#root) {
+      this.#render();
+      if (scope?.status==='ready') void this.#reload();
+    }
   }
 
   #applyTheme(theme) {
-    this.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+    this.setAttribute("data-theme", theme === "dark" || theme?.darkMode === true ? "dark" : "light");
   }
 
   connectedCallback() {
@@ -150,10 +218,14 @@ export class CodeQualityHome extends HTMLElement {
       this.#applyTheme(this.#host?.surface?.theme?.() || (dark ? "dark" : "light"));
     }
     this.#render();
-    if (this.host) void this.#reload();
+    if (this.nativeMode && !this.#unsubScope) this.host=this.#host;
+    else if (this.host) void this.#reload();
   }
 
   disconnectedCallback() {
+    this.#epoch++;
+    this.#reading=false;
+    if (typeof this.#unsubScope==="function") { this.#unsubScope(); this.#unsubScope=null; }
     if (typeof this.#unsubTheme === "function") {
       try { this.#unsubTheme(); } catch {}
       this.#unsubTheme = null;
@@ -167,13 +239,23 @@ export class CodeQualityHome extends HTMLElement {
   }
 
   async #reload() {
-    if (!this.host || this.#reading) return;
+    if (!this.host || this.#reading || (this.nativeMode&&this.#scope?.status!=="ready")) return;
+    const epoch=this.#epoch;
     this.#reading = true;
     this.#readError = "";
     this.#render();
     try {
-      this.view = await this.host.run("report", ["--json"]);
+      const view = this.nativeMode ? await this.host.run('home-summary',['--json']) : await this.host.run('report', ["--json"]);
+      if (epoch!==this.#epoch) return;
+      if (this.nativeMode&&(!view||view.ok!==true||typeof view.status!=="string")) throw Error("Summary unavailable");
+      this.view=view;
     } catch (error) {
+      if (epoch!==this.#epoch) return;
+      if (this.nativeMode) {
+        this.#view=null;
+        this.#readError="The selected repository summary could not be read.";
+        return;
+      }
       try {
         const report = JSON.parse(error.message);
         if (typeof report.status !== "string") throw error;
@@ -182,8 +264,7 @@ export class CodeQualityHome extends HTMLElement {
         this.#readError = "The latest gate report could not be read.";
       }
     } finally {
-      this.#reading = false;
-      this.#render();
+      if (epoch===this.#epoch) { this.#reading = false; this.#render(); }
     }
   }
 
@@ -252,7 +333,37 @@ export class CodeQualityHome extends HTMLElement {
       this.#readError ? el("p", { role: "status", text: this.#readError }) : null);
   }
 
+  #renderNative() {
+    const ready=this.#scope?.status==="ready";
+    const v=ready?this.#view:null;
+    const status=v&&Object.hasOwn(STATUS_LABEL,v.status)?v.status:null;
+    const label=ready?(status?STATUS_LABEL[status]:"No report data"):(this.#scope?.status==="resolving"?"Connecting…":"Workspace unavailable");
+    const tone=status?TONE[status]||"bad":"muted";
+    const count=n=>Number.isSafeInteger(n)&&n>=0?String(n):"—";
+    const age=v&&Number.isSafeInteger(v.ageMs)&&v.ageMs>=0?fmtAge(v.ageMs):"";
+    const metric=(label,n)=>el("div",{className:"metric"},el("output",{text:count(n)}),el("small",{text:label}));
+    const header=el("header",{},el("h1",{text:"Quality"}),
+      el("button",{type:"button",text:"↻",ariaLabel:"Refresh quality",title:"Refresh quality",disabled:!ready||this.#reading,onclick:()=>void this.#reload()}));
+    const home=el("div",{className:"native","data-design-component":"home"},header,
+      el("section",{className:"panel hero","data-design-component":"verdict"},
+        el("strong",{className:tone==="muted"?"muted":"tone-"+tone,text:label}),
+        age?el("p",{className:"muted",text:(v.tier==="full"?"Full":v.tier==="fast"?"Fast":"Unknown tier")+" · "+age}):null,
+        this.#reading?el("p",{role:"status",text:"Reading…"}):null,
+        this.#readError?el("p",{role:"alert",text:this.#readError}):null),
+      ready&&v&&Number.isSafeInteger(v.passed)?el("section",{className:"panel","data-design-component":"coverage"},
+        el("h2",{text:"Gate results"}),
+        el("div",{className:"metrics"},metric("Passed",v.passed),metric("Failed",v.failed),metric("Skipped",v.skipped))):null,
+      ready&&v&&Number.isSafeInteger(v.totalFindings)?el("section",{className:"panel","data-design-component":"findings"},
+        el("h2",{text:"Findings"}),
+        el("div",{className:"metrics"},metric("Total",v.totalFindings),metric("Blocking",v.blockingFindings),el("div",{className:"metric"},el("output",{text:Number.isSafeInteger(v.durationMs)?fmtMs(v.durationMs):"—"}),el("small",{text:"Duration"})))):null,
+      ready?el("details",{className:"panel"},el("summary",{text:"Detailed quality work"}),el("p",{className:"muted",text:"Review diagnostics, configure and run gates through the owning CLI."})):null
+    );
+    this.#root.replaceChildren(el("style",{textContent:STYLE}),home);
+  }
+
   #render() {
+    if (!this.#root) return;
+    if (this.nativeMode) { this.#renderNative(); return; }
     const v = this.#view && typeof this.#view.status === "string" ? this.#view : null;
     const home = el("div", { className: "home", "data-design-component": "home" }, ...this.#verdict(v));
     if (v?.startedAt) home.append(this.#freshness(v), this.#coverage(v), this.#findings(v));
@@ -261,4 +372,4 @@ export class CodeQualityHome extends HTMLElement {
   }
 }
 
-if (!customElements.get("code-quality-home")) customElements.define("code-quality-home", CodeQualityHome);
+if (!customElements.get('code-quality-home')) customElements.define('code-quality-home', CodeQualityHome);

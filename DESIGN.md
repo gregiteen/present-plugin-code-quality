@@ -50,6 +50,16 @@ The plugin\x27s own visual language, for the Home panel, the SSSS UI chunks and 
 host that themes them. Values follow `branding.color` in `plugin.json` and the
 card palette in `ui/DESIGN.md`.
 
+## Scoped native Home
+
+The scoped panel keeps the Code Quality gold accent and Space Grotesk identity,
+with softened shared `--ph-obj-*` material tokens and glass rounded rectangles.
+The 44px refresh control rereads the selected repository’s cached, minimized
+summary; concise gate and finding counts are not substitutes for detailed CLI
+diagnostics. Unavailable selections discard the previous result and never
+display a passing verdict. No arbitrary commands, paths or report details are
+exposed under the native scoped bridge.
+
 ## Meaning of colour
 
 - `color-success`: a report with status `clean` and nothing else.

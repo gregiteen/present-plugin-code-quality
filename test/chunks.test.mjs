@@ -60,7 +60,10 @@ test('ui.home names a declared panel whose module exists', () => {
   assert.equal(home.kind, 'panel');
   const source = fs.readFileSync(path.join(ROOT, home.module), 'utf8');
   assert.ok(source.includes(`customElements.define('${home.tag}'`), 'home module defines its tag');
-  assert.ok(source.includes("this.host.run('report'"), 'home reads the genuine cached gate report');
+  assert.ok(source.includes("this.host.run('report'"), 'legacy dashboard reads the genuine cached gate report');
+  assert.ok(source.includes("this.host.run('home-summary'"), 'scoped Home reads only the minimized summary');
+  assert.deepEqual(manifest.native_home_reads,['home-summary']);
+  assert.equal(home.props.host.required,true);
   assert.ok(!/host\.run\(\s*'check'/.test(source), 'home never routes to config check');
 });
 

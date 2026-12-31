@@ -23,7 +23,7 @@ import { spawnSync, spawn } from 'node:child_process';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { CORE_DIR, findSkillDir, runCore } from './commands/run-core.mjs';
-import { printCachedReport, wantsStructuredReport } from './core/report-data.mjs';
+import { printCachedReport, wantsStructuredReport, readNativeHomeSummary } from './core/report-data.mjs';
 import { ensureGates, NEEDS_ATTENTION } from './core/ensure.mjs';
 import { fleetCoverage, gateStatus, repoCoverage } from './core/coverage.mjs';
 import { fleetStatus } from './core/fleet-status.mjs';
@@ -85,6 +85,7 @@ const EARLY_HELP = new Map([
   ['cloudroom-prepare', 'cloudroom-prepare --node <mesh-node> --image sha256:<base-image> [--repo <path>] [--json]'],
   ['snapshot', 'snapshot (--node <name> | --host <user@host>) [--port N] [--identity <file>] [--name <dir>] [--install] [--source-only] [--omit-env] [--include-path <path>]... [--exclude-path <path>]... [--dry-run] [--json]'],
   ['gate-status', 'gate-status [--json]'],
+  ['home-summary', 'home-summary [--json]'],
   ['config', 'config get|set|unset|validate|rebuild|import|check|schema [arguments] [--json]\n  get [path], set <path> <value>, unset <path>'],
   ['gate', 'gate list|add|remove [arguments] [--json]'],
   ['detect', 'detect [--apply] [--force] [--json]'],
@@ -196,6 +197,12 @@ export async function run(argv = []) {
     } catch (err) {
       fail(err.message, 1);
     }
+    return;
+  }
+
+  if (verb === 'home-summary') {
+    try { console.log(JSON.stringify(readNativeHomeSummary(rest))); }
+    catch { console.log(JSON.stringify({ok:false,error:'Native quality summary unavailable or invalid arguments'})); process.exitCode=2; }
     return;
   }
 

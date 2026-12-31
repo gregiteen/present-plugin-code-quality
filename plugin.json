@@ -45,6 +45,12 @@
     "answers_help": true,
     "subcommands": [
       {
+        "name": "home-summary",
+        "description": "Minimized cached quality summary for the selected repository; no paths, findings or execution",
+        "effect": "read",
+        "output": "json"
+      },
+      {
         "name": "report",
         "description": "Read the latest gate report, review diagnostics, or read up to 20 durable run receipts. Never starts a check",
         "effect": "read",
@@ -329,6 +335,7 @@
       "description": "Read the latest gate report and whether it is still current."
     }
   ],
+  "native_home_reads": ["home-summary"],
   "ui": {
     "home": "code-quality-home",
     "design_tokens": "DESIGN.md",
@@ -340,9 +347,10 @@
         "module": "ui/home.mjs",
         "description": "Home: verdict, freshness, coverage, findings and the declared operations for this repository. Data comes from `code-quality report --json`; absent data never renders as passing.",
         "props": {
+          "host": { "type": "object", "required": true },
           "view": {
             "type": "object",
-            "description": "JSON printed by `total-recall code-quality report --json`. Absent view renders as no data, never as passing."
+            "description": "Legacy dashboard report or selected scoped summary. Absent view renders as no data, never as passing."
           }
         },
         "optional_tokens": [
