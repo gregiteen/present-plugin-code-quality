@@ -11,5 +11,5 @@ operations: [test]
 ---
 <section data-design-component="workflow">
   <h2>Run repository tests</h2>
-  <p>Select the configured check with <code>--only</code>. Arguments after <code>--</code> go to the test runner. Check which tests ran before treating the result as evidence. A test run does not replace the full quality gates.</p>
+  <p>Select the configured check with <code>--only</code> or offload across healthy mesh and Cloudroom capacity with <code>--route auto|local|mesh|cloudroom</code>. Local test runs acquire a crash-safe compute slot and release it on exit. Arguments after <code>--</code> go to the local test runner. A test run does not replace the full quality gates.</p>
 </section>

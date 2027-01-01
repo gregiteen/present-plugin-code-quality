@@ -279,6 +279,7 @@ function acquireLock(lockPath, label) {
 
 const heldLocks = [];
 let heldPmComputeSlotId = null;
+let heldManagedLoad = null;
 
 function acquirePmComputeSlot() {
   if (process.env.TR_CODE_QUALITY_SKIP_PM_COMPUTE === '1') return null;
@@ -328,6 +329,11 @@ function releasePmComputeSlot() {
 
 function releaseLocks() {
   releasePmComputeSlot();
+  if (heldManagedLoad) {
+    const lease = heldManagedLoad;
+    heldManagedLoad = null;
+    try { lease.release?.(); } catch { /* reservation also expires with PID */ }
+  }
   for (const lockPath of heldLocks.splice(0)) {
     try {
       const meta = JSON.parse(readFileSync(lockPath, 'utf8'));
@@ -904,6 +910,7 @@ async function main() {
   heldLocks.push(LOCK_PATH);
   acquirePmComputeSlot();
   const managedLoad = await registerManagedLoad();
+  heldManagedLoad = managedLoad;
 
   const startedAt = new Date().toISOString();
   const startedMs = Date.now();
@@ -1016,8 +1023,12 @@ async function main() {
   } catch {
     console.error(JSON.stringify({ subsystem: 'code-quality', level: 'warn', message: 'Gate run receipt could not be recorded', runId: report.runId }));
   }
-  try { await managedLoad?.release(); }
-  catch { /* The reservation also ends when this process exits. */ }
+  if (heldManagedLoad) {
+    const lease = heldManagedLoad;
+    heldManagedLoad = null;
+    try { await lease.release?.(); }
+    catch { /* The reservation also ends when this process exits. */ }
+  }
   releaseLocks();
   process.exit(exitCode);
 }

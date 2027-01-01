@@ -1,7 +1,7 @@
 ---
 name: code-quality
 description: "Check fleet quality status, triage repository anomalies and run deterministic code-quality gates."
-version: 0.4.17
+version: 0.4.18
 repo_scoped: false
 ---
 
@@ -24,7 +24,9 @@ present code-quality report  # Read the latest gate report or --review-diagnosti
 present code-quality report --runs --json  # Read up to 20 private, durable gate run receipts
 present code-quality run --tier fast  # Run fast configured gates (~5s) during iterative development
 present code-quality run --tier full  # Run every configured gate (frozen release commits or explicit release verification)
-present code-quality test -- --changed  # Run affected-only tests during iterative work
+present code-quality run --route auto --tier full  # Capacity-scored route across local host, admitted compute peers, and Cloudroom (enforcing 2.0 GiB Cloud reserve)
+present code-quality test -- --changed  # Run affected-only tests during iterative work with crash-safe compute slot admission
+present code-quality test --route auto  # Run configured test check across highest-headroom local, compute peer, or Cloudroom target
 present code-quality snapshot  # Copy the exact source under test (git file lists of this repo and linked plugin repos, secrets refused) to the test node, with a SHA-256 manifest
 present code-quality gate  # List, add or remove this repository's gates (validated, recorded in the project vault)
 present code-quality config  # Get, set, validate, check, rebuild or import the repo-layer config

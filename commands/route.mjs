@@ -22,6 +22,12 @@ import { createHash, randomUUID } from 'node:crypto';
 import { trJson, trCommand } from '../core/fleet-io.mjs';
 import { normalizeTier } from '../core/tier.mjs';
 import { stateDir } from '../core/state.mjs';
+import {
+  scoreCapacitySample,
+  lookupPeerCapacity,
+  readFleetCapacities,
+  readLocalCapacity,
+} from '../core/capacity-admission.mjs';
 import snapshot from './snapshot.mjs';
 import { runCloudroom } from './cloudroom-run.mjs';
 
@@ -55,7 +61,9 @@ function isLaptopTarget(peer) {
   const labels = Array.isArray(peer.labels) ? peer.labels.map(l => String(l).toLowerCase()) : [];
   const role = String(peer.role || '').toLowerCase();
   if (labels.some(l => l === 'laptop' || l === 'workstation' || l === 'no-compute' || l === 'no-ci' || l === 'no-heavy-compute')) return true;
+  if (labels.some(l => l === 'compute' || l === 'admitted-compute' || l === 'heavy-compute')) return false;
   if (role === 'laptop' || role === 'workstation') return true;
+  if (role === 'compute') return false;
   const candidates = [peer.name, peer.hostname].filter(Boolean).map(v => String(v).toLowerCase());
   return candidates.some(v => /\bmacbook\b|\bchromebook\b|\bthinkpad\b/.test(v) || v.includes('macbook-pro') || v.includes('macbook-air'));
 }
@@ -144,19 +152,32 @@ export function openPeers(nodes) {
  * `cloudroomReady` maps peer name -> boolean (Cloudroom Core ready on that node).
  */
 export function selectRouteTargets({ route = 'auto', peers = [], accesses = {},
-  cloudroom = null, cloudroomReady = {}, node = null } = {}) {
+  cloudroom = null, cloudroomReady = {}, node = null,
+  capacities = null, localCapacity = null, includeLocal = false, rejected = null } = {}) {
   const ordered = [];
+  const recordRejection = (kind, targetNode, reasons) => {
+    if (Array.isArray(rejected)) rejected.push({ kind, node: targetNode, reasons });
+  };
   const usable = peer => !node || peer.name === node || peer.hostname === node || peer.ip === node;
   const selected = peers.filter(usable);
   if (route === 'cloudroom' && !(cloudroom && cloudroom.image)) {
     throw new Error('Cloudroom route requires a prepared image (config.cloudroom.image or --image)');
   }
+  let seq = 0;
   if ((route === 'cloudroom' || route === 'auto') && cloudroom && cloudroom.image) {
     for (const peer of selected) {
       if (!node && isLaptopTarget(peer)) continue;
       if (cloudroomReady[peer.name] !== true) continue;
       if (!accesses[peer.name]?.user || !accesses[peer.name]?.host) continue;
-      ordered.push({ kind: 'cloudroom', node: peer.name, reason: 'cloudroom-core-ready' });
+      const isCloud = isProductionTarget(peer);
+      const cap = lookupPeerCapacity(capacities, peer);
+      const scored = scoreCapacitySample(cap, { isCloud, kind: 'cloudroom' });
+      if (scored.observed && !scored.eligible) {
+        recordRejection('cloudroom', peer.name, scored.reasons);
+        continue;
+      }
+      ordered.push({ kind: 'cloudroom', node: peer.name, reason: 'cloudroom-core-ready',
+        ...(scored.observed ? { score: scored.score } : {}), _seq: seq++ });
     }
   }
   if (route === 'mesh' || route === 'auto') {
@@ -165,11 +186,37 @@ export function selectRouteTargets({ route = 'auto', peers = [], accesses = {},
       if (!node && isLaptopTarget(peer)) continue;
       const access = accesses[peer.name];
       if (!access?.user || !access?.host) continue;
-      ordered.push({ kind: 'mesh', node: peer.name, reason: 'mesh-access' });
+      const cap = lookupPeerCapacity(capacities, peer);
+      const scored = scoreCapacitySample(cap, { isCloud: false, kind: 'mesh' });
+      if (scored.observed && !scored.eligible) {
+        recordRejection('mesh', peer.name, scored.reasons);
+        continue;
+      }
+      ordered.push({ kind: 'mesh', node: peer.name, reason: 'mesh-access',
+        ...(scored.observed ? { score: scored.score } : {}), _seq: seq++ });
     }
   }
-  if (route === 'local') ordered.push({ kind: 'local', node: os.hostname(), reason: 'explicit-local' });
-  return ordered;
+  if (route === 'auto' && (includeLocal || localCapacity !== null) && !node) {
+    const localHost = os.hostname();
+    const scored = scoreCapacitySample(localCapacity, { isCloud: false, kind: 'local' });
+    if (scored.eligible) {
+      ordered.push({ kind: 'local', node: localHost, reason: 'local-capacity-admitted',
+        ...(scored.observed ? { score: scored.score } : {}), _seq: seq++ });
+    } else {
+      recordRejection('local', localHost, scored.reasons);
+    }
+  }
+  if (route === 'local') ordered.push({ kind: 'local', node: os.hostname(), reason: 'explicit-local', _seq: seq++ });
+
+  const hasObservedScores = ordered.some(entry => typeof entry.score === 'number');
+  if (hasObservedScores) {
+    ordered.sort((a, b) => {
+      const sa = typeof a.score === 'number' ? a.score : 1.25;
+      const sb = typeof b.score === 'number' ? b.score : 1.25;
+      return sa - sb || a._seq - b._seq;
+    });
+  }
+  return ordered.map(({ _seq, ...rest }) => rest);
 }
 
 /** Resolve recorded mesh access for each peer; an unrecorded login is not a target. */
@@ -207,6 +254,7 @@ export async function routeRun(args, {
   tr = trJson, trRaw = trCommand, snapshotFn = snapshot, runCloudroomFn = runCloudroom,
   readConfig = defaultReadConfig, probe = probePeers, access = resolveAccesses, now = Date.now,
   cwd = process.cwd(), sourceRootsFn = sourceRoots,
+  capacityFn = readFleetCapacities, localCapacityFn = readLocalCapacity, includeLocal = false,
 } = {}) {
   const options = parseRouteArgs(args);
   const root = fs.realpathSync(options.repo ? path.resolve(cwd, options.repo) : cwd);
@@ -221,39 +269,70 @@ export async function routeRun(args, {
   const image = options.image ?? policy.cloudroom?.image ?? null;
   const includePaths = options.includePaths.length ? options.includePaths : (policy.route?.includePaths ?? policy.cloudroom?.includePaths ?? []);
   const excludePaths = options.excludePaths.length ? options.excludePaths : (policy.route?.excludePaths ?? policy.cloudroom?.excludePaths ?? []);
+  const localCheckArgs = ['--tier', options.tier, ...(options.only ? ['--only', options.only] : [])];
   const evidence = { schema: 1, route, repoRoot: root, tier: options.tier, configDigest,
-    backend: null, node: null, startedAt: new Date(now()).toISOString(), attempts: [] };
+    backend: null, node: null, startedAt: new Date(now()).toISOString(), attempts: [], capacityRejected: [] };
   const finish = extra => ({ ...evidence, ...extra, finishedAt: new Date(now()).toISOString() });
 
   if (route === 'local') {
     evidence.backend = 'local';
     evidence.node = os.hostname();
-    return finish({ ok: true, fallback: false, local: true, repo: root, args: ['--tier', options.tier] });
+    return finish({ ok: true, fallback: false, local: true, repo: root, args: localCheckArgs });
+  }
+
+  let localCap = null;
+  if (route === 'auto' && includeLocal && !options.node) {
+    localCap = await localCapacityFn({ tr });
   }
 
   const nodesResult = await tr(['mesh', 'nodes', '--json'], { timeout: 30_000 });
   const peers = openPeers(nodesResult.data?.nodes);
-  const accesses = await access(peers, { tr });
-  const probes = await probe(peers, { tr });
+  const [accesses, probes, capacities] = await Promise.all([
+    access(peers, { tr }),
+    probe(peers, { tr }),
+    capacityFn({ tr }),
+  ]);
+  if (!localCap && capacities?.self) localCap = capacities.self;
   const cloudroomReady = {};
   for (const peer of peers) if (probes[peer.name]?.cloudroom === true) cloudroomReady[peer.name] = true;
 
-  let targets = selectRouteTargets({ route, peers, accesses, cloudroom: image ? { image } : null, cloudroomReady, node: options.node });
+  let targets = selectRouteTargets({
+    route,
+    peers,
+    accesses,
+    cloudroom: image ? { image } : null,
+    cloudroomReady,
+    node: options.node,
+    capacities,
+    localCapacity: localCap,
+    includeLocal,
+    rejected: evidence.capacityRejected,
+  });
   targets = targets.filter(target => target.kind !== 'mesh' || probes[target.node]?.cli !== false);
 
   if (!targets.length && localFallback) {
     evidence.backend = 'local';
     evidence.node = os.hostname();
     evidence.attempts.push({ kind: 'local', ok: true, reason: 'local-fallback' });
-    return finish({ ok: true, fallback: true, local: true, repo: root, args: ['--tier', options.tier] });
+    return finish({ ok: true, fallback: true, local: true, repo: root, args: localCheckArgs });
   }
   if (!targets.length) {
-    throw new Error(`No open machine or Cloudroom target is available for the ${route} route; refusing local fallback`);
+    const why = evidence.capacityRejected.length
+      ? ` (rejected by capacity: ${evidence.capacityRejected.map(r => `${r.kind}:${r.node}[${r.reasons.join(',')}]`).join(', ')})`
+      : '';
+    throw new Error(`No open machine or Cloudroom target is available for the ${route} route${why}; refusing local fallback`);
   }
 
   for (const target of targets) {
+    if (target.kind === 'local') {
+      evidence.backend = 'local';
+      evidence.node = target.node;
+      evidence.attempts.push({ kind: 'local', node: target.node, ok: true, reason: target.reason, ...(typeof target.score === 'number' ? { score: target.score } : {}) });
+      return finish({ ok: true, fallback: false, local: true, repo: root, args: localCheckArgs });
+    }
     if (target.kind === 'cloudroom') {
-      const argsForCloudroom = ['--tier', options.tier, '--backend', 'cloudroom', '--node', target.node,
+      const argsForCloudroom = ['--tier', options.tier, ...(options.only ? ['--only', options.only] : []),
+        '--backend', 'cloudroom', '--node', target.node,
         '--image', image, ...includePaths.flatMap(p => ['--include-path', p]), ...excludePaths.flatMap(p => ['--exclude-path', p])];
       try {
         const result = await runCloudroomFn(argsForCloudroom);
@@ -301,7 +380,7 @@ export async function routeRun(args, {
     evidence.backend = 'local';
     evidence.node = os.hostname();
     evidence.attempts.push({ kind: 'local', ok: true, reason: 'local-fallback-after-remote-failure' });
-    return finish({ ok: true, fallback: true, local: true, repo: root, args: ['--tier', options.tier] });
+    return finish({ ok: true, fallback: true, local: true, repo: root, args: localCheckArgs });
   }
   return finish({ ok: false, error: 'Every routed target failed', exitCode: 2 });
 }
@@ -372,7 +451,8 @@ export async function runMeshJob({ root, node, tier, only = null, wait = 540, co
     'export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"',
     'if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile >.cq-install.log 2>&1 || { tail -n 20 .cq-install.log; echo "CQ-JOB-INSTALL-FAILED"; exit 2; }; elif [ -f package-lock.json ]; then npm ci --include=dev --no-audit --no-fund >.cq-install.log 2>&1 || { tail -n 20 .cq-install.log; echo "CQ-JOB-INSTALL-FAILED"; exit 2; }; elif [ -f package.json ]; then npm install --include=dev --no-audit --no-fund >.cq-install.log 2>&1 || { tail -n 20 .cq-install.log; echo "CQ-JOB-INSTALL-FAILED"; exit 2; }; fi',
     'rm -f .cq-install.log',
-    'runner="$(dirname "$(dirname "$(readlink -f "$(command -v total-recall)")")")"/scaffold/.agent/skills/total-recall/plugins/code-quality/core/check.mjs',
+    'runner="$HOME/.agent/skills/total-recall/plugins/code-quality/core/check.mjs"',
+    'if [ ! -f "$runner" ]; then runner="$(node -e "const fs=require(\\"fs\\"),p=require(\\"path\\");try{const b=fs.realpathSync(process.argv[1]);console.log(p.join(p.dirname(p.dirname(b)),\\"scaffold/.agent/skills/total-recall/plugins/code-quality/core/check.mjs\\"))}catch{}" "$(command -v present || command -v total-recall)")"; fi',
     'test -f "$runner" || { echo "CQ-JOB-NO-RUNNER"; exit 2; }',
     `node "$runner" --tier ${tier}${only ? ` --only ${only}` : ''} --repo "$PWD" >&2`,
     'rc=$?',

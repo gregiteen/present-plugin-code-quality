@@ -1,6 +1,6 @@
 {
   "name": "tr-plugin-code-quality",
-  "version": "0.4.17",
+  "version": "0.4.18",
   "type": "module",
   "description": "Present code-quality plugin: shared gate runner core and per-repo gate configuration.",
   "license": "MIT",
