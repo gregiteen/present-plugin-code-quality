@@ -48,7 +48,20 @@
         "name": "home-summary",
         "description": "Minimized cached quality summary for the selected repository; no paths, findings or execution",
         "effect": "read",
-        "output": "json"
+        "output": "json",
+        "when_to_use": "Minimized cached quality summary for the selected repository; no paths, findings or execution.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality home-summary",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present code-quality home-summary --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
+        ]
       },
       {
         "name": "report",
@@ -67,6 +80,19 @@
             "type": "string",
             "label": "Verify named exact committed Cloudroom receipt"
           }
+        ],
+        "when_to_use": "Read the latest gate report, review diagnostics, or read up to 20 durable run receipts. Never starts a check.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality report",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present code-quality report --json"
+        ],
+        "next_commands": [
+          "present code-quality status --json"
         ]
       },
       {
@@ -86,6 +112,19 @@
             ],
             "label": "Gate tier"
           }
+        ],
+        "when_to_use": "Run configured gates locally or in a resource-limited isolated Cloudroom host container with an explicit source scope.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality run",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present code-quality run --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
         ]
       },
       {
@@ -93,7 +132,20 @@
         "effect": "write",
         "timeoutMs": 600000,
         "cli_timeout_ms": 5400000,
-        "description": "Run the repository test command locally or via capacity-scored --route auto|local|mesh|cloudroom with crash-safe compute admission."
+        "description": "Run the repository test command locally or via capacity-scored --route auto|local|mesh|cloudroom with crash-safe compute admission.",
+        "when_to_use": "Run the repository test command locally or via capacity-scored --route auto|local|mesh|cloudroom with crash-safe compute admission.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality test",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present code-quality test --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
+        ]
       },
       {
         "name": "cloudroom-prepare",
@@ -101,41 +153,132 @@
         "effect": "write",
         "output": "json",
         "timeoutMs": 1200000,
-        "cli_timeout_ms": 1200000
+        "cli_timeout_ms": 1200000,
+        "when_to_use": "Prepare an offline worker image from a reviewed standalone public npm lockfile, with lifecycle scripts disabled.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality cloudroom-prepare",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present code-quality cloudroom-prepare --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
+        ]
       },
       {
         "name": "cloudroom-check",
         "description": "Run concurrent deterministic Cloudroom test controls and verify transport, overlap and cleanup; not a repository gate pass",
         "effect": "write",
         "timeoutMs": 60000,
-        "cli_timeout_ms": 60000
+        "cli_timeout_ms": 60000,
+        "when_to_use": "Run concurrent deterministic Cloudroom test controls and verify transport, overlap and cleanup; not a repository gate pass.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality cloudroom-check",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present code-quality cloudroom-check --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
+        ]
       },
       {
         "name": "snapshot",
         "description": "Copy the reviewed source under test to the test node with a verified SHA-256 manifest and explicit source-only scope",
         "effect": "write",
         "timeoutMs": 1200000,
-        "cli_timeout_ms": 1200000
+        "cli_timeout_ms": 1200000,
+        "when_to_use": "Copy the reviewed source under test to the test node with a verified SHA-256 manifest and explicit source-only scope.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality snapshot",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present code-quality snapshot --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
+        ]
       },
       {
         "name": "gate",
         "description": "List, add or remove this repository's gates (validated, recorded in the project vault)",
-        "effect": "write"
+        "effect": "write",
+        "when_to_use": "List, add or remove this repository's gates (validated, recorded in the project vault).",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality gate",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present code-quality gate --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
+        ]
       },
       {
         "name": "config",
         "description": "Get, set, validate, check, rebuild or import the repo-layer config",
-        "effect": "write"
+        "effect": "write",
+        "when_to_use": "Get, set, validate, check, rebuild or import the repo-layer config.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality config",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present code-quality config --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
+        ]
       },
       {
         "name": "detect",
         "description": "Propose gates from the repository (--apply to record them)",
-        "effect": "write"
+        "effect": "write",
+        "when_to_use": "Propose gates from the repository (--apply to record them).",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality detect",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present code-quality detect --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
+        ]
       },
       {
         "name": "init",
         "description": "Create the repo-layer config from defaults, detection and prompts",
-        "effect": "write"
+        "effect": "write",
+        "when_to_use": "Create the repo-layer config from defaults, detection and prompts.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality init",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present code-quality init --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
+        ]
       },
       {
         "name": "ensure",
@@ -161,25 +304,77 @@
             "type": "boolean",
             "label": "Show what would change"
           }
+        ],
+        "when_to_use": "Set up gates where a repository has none (--all for every active registered project); imports or rebuilds a list and never overwrites one.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality ensure",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present code-quality ensure --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
         ]
       },
       {
         "name": "coverage",
         "description": "Which registered repositories have gates, and how old their last reports are",
         "effect": "read",
-        "timeoutMs": 120000
+        "timeoutMs": 120000,
+        "when_to_use": "Which registered repositories have gates, and how old their last reports are.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality coverage",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present code-quality coverage --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
+        ]
       },
       {
         "name": "gate-status",
         "description": "One line: whether this repository has gates and whether the last run passed",
         "effect": "read",
-        "output": "json"
+        "output": "json",
+        "when_to_use": "One line: whether this repository has gates and whether the last run passed.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality gate-status",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present code-quality gate-status --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
+        ]
       },
       {
         "name": "plugin-check",
         "description": "Validate the plugin in this repository: manifest, referenced files, UI blocks and versions. Exits 1 on a problem",
         "effect": "read",
-        "timeoutMs": 60000
+        "timeoutMs": 60000,
+        "when_to_use": "Validate the plugin in this repository: manifest, referenced files, UI blocks and versions. Exits 1 on a problem.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality plugin-check",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present code-quality plugin-check --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
+        ]
       },
       {
         "name": "status",
@@ -206,13 +401,40 @@
             "type": "boolean",
             "label": "Probe declared read-only plugin status operations"
           }
+        ],
+        "when_to_use": "Read this node's repository quality status and optionally list private findings.",
+        "returns": {
+          "ok": "boolean",
+          "status": "code-quality readiness and capability state",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present code-quality status --json"
+        ],
+        "next_commands": [
+          "present code-quality home-summary --json",
+          "present code-quality report --json"
         ]
       },
       {
         "name": "fleet-report",
         "description": "Read persisted Mesh quality, plugin inventory, and heartbeat evidence",
         "effect": "read",
-        "output": "json"
+        "output": "json",
+        "when_to_use": "Read persisted Mesh quality, plugin inventory, and heartbeat evidence.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality fleet-report",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present code-quality fleet-report --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
+        ]
       },
       {
         "name": "fleet-watch",
@@ -239,6 +461,19 @@
             "type": "boolean",
             "label": "Show the proposed observation without saving"
           }
+        ],
+        "when_to_use": "Collect authorized Mesh status and record quality and heartbeat transitions.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality fleet-watch",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present code-quality fleet-watch --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
         ]
       },
       {
@@ -266,6 +501,19 @@
             "type": "string",
             "label": "Verify a recorded repair case ID"
           }
+        ],
+        "when_to_use": "Inspect, dispatch, or independently verify a source-bound software quality case.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality repair",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present code-quality repair --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
         ]
       },
       {
@@ -287,6 +535,19 @@
             "type": "boolean",
             "label": "Deliver repair escalation alerts"
           }
+        ],
+        "when_to_use": "Dispatch and verify repairs for explicitly authorized registered checkouts.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for code-quality repair-watch",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present code-quality repair-watch --json"
+        ],
+        "next_commands": [
+          "present code-quality report --json"
         ]
       }
     ]
@@ -335,7 +596,9 @@
       "description": "Read the latest gate report and whether it is still current."
     }
   ],
-  "native_home_reads": ["home-summary"],
+  "native_home_reads": [
+    "home-summary"
+  ],
   "ui": {
     "home": "code-quality-home",
     "design_tokens": "DESIGN.md",
@@ -347,7 +610,10 @@
         "module": "ui/home.mjs",
         "description": "Home: verdict, freshness, coverage, findings and the declared operations for this repository. Data comes from `code-quality report --json`; absent data never renders as passing.",
         "props": {
-          "host": { "type": "object", "required": true },
+          "host": {
+            "type": "object",
+            "required": true
+          },
           "view": {
             "type": "object",
             "description": "Legacy dashboard report or selected scoped summary. Absent view renders as no data, never as passing."
